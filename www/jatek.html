@@ -1237,7 +1237,7 @@ const vo = (id) => VO[lang][id].replace("{n}", userName() ? ", " + userName() : 
 // students: the same moves, brisker
 // each move is a few repetitions (3, or 5 for the quick ones) after a short lead-in while the instruction is spoken
 function plan(fast) {
-  const k = fast ? 0.6 : 0.75, v = (id) => (fast ? "s_" : "") + id, Q = (a, b = a, head, extra) => pose(a, b, head, true, extra), q = (a, b = a, head = [0, 0, 0]) => pose(a, b, head, false);
+  const k = fast ? 0.72 : 0.9, v = (id) => (fast ? "s_" : "") + id, Q = (a, b = a, head, extra) => pose(a, b, head, true, extra), q = (a, b = a, head = [0, 0, 0]) => pose(a, b, head, false);
   const R = (id, reps, period, poses, lead = 1) => ({ voice: v(id), lead, period: period * k, poses, dur: lead + reps * poses.length * period * k });
   const H = (y, p, r, t = false) => pose(null, null, [y, p, r], t);
   const steps = [
