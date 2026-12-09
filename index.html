@@ -1460,6 +1460,7 @@ function applyLang() {
 }
 applyLang();
 if (!store.get("profileDone", false) && !params.get("demo") && !params.get("video")) showScreen("profile");
+else if (uiOpen()) $("btnStart").focus({ preventScroll: true });
 // TV remote / keyboard: arrows move between buttons, OK (Enter) chooses, Back returns
 function navMove(dir) {
   const root = ["profile", "setup"].map($).find((el) => !el.classList.contains("hidden"));
