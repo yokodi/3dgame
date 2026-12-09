@@ -1448,7 +1448,8 @@ const video = $("video");
 let pc = null, player = null, stream = null, demo = false, running = null, ipStall = 0, reconnecting = false;
 const canWebcam = !!navigator.mediaDevices?.getUserMedia;
 const defaultCamUrl = location.port === "1984" ? `rtsp://${location.hostname}:8554/cam` : (localStorage.getItem("ipUrl") || "rtsp://192.168.0.122:8554/cam");
-let cams = store.get("cams", null) || [{ name: "Kamera", url: defaultCamUrl }];
+const hosted = (location.protocol === "https:" && location.port !== "1984") || params.get("web") === "1";
+let cams = store.get("cams", null) || (hosted ? [] : [{ name: "Kamera", url: defaultCamUrl }]);
 let camSel = store.get("camSel", cams.length ? "c0" : canWebcam ? "webcam" : "demo");
 function renderCams() {
   const box = $("cams"); box.innerHTML = "";
@@ -1465,6 +1466,7 @@ function renderCams() {
   cams.forEach((c, i) => chip("c" + i, c.name, true));
   chip("webcam", t("webcam"));
   chip("demo", t("noCam"));
+  if (hosted && !cams.length) return;
   const add = document.createElement("button"); add.className = "chip add"; add.textContent = t("addCam");
   add.onclick = () => { $("addCam").hidden = !$("addCam").hidden; if (!$("addCam").hidden) $("camName").focus(); };
   box.appendChild(add);
@@ -1477,7 +1479,7 @@ $("camSave").onclick = () => {
 };
 renderCams();
 // when the game is served by go2rtc, its streams show up as cameras without typing anything
-if (/^https?:$/.test(location.protocol)) fetch("/api/streams").then((r) => (r.ok ? r.json() : null)).then((o) => {
+if (!hosted && /^https?:$/.test(location.protocol)) fetch("/api/streams").then((r) => (r.ok ? r.json() : null)).then((o) => {
   if (!o || typeof o !== "object") return;
   let added = false;
   for (const key of Object.keys(o)) {
@@ -1495,7 +1497,7 @@ function stopSource() {
 }
 async function startWebcam() {
   if (!canWebcam) throw new Error(t("errWebcam", { u: `http://127.0.0.1${location.port ? ":" + location.port : ""}/jatek.html` }));
-  stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: false });
+  stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: "user" }, audio: false });
   video.srcObject = stream; await video.play();
 }
 // RTSP cannot be played by a browser; go2rtc and MediaMTX re-publish the same stream over WebRTC (WHEP).
