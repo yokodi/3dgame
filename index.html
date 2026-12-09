@@ -588,7 +588,7 @@ chooseAnimal(params.get("animal") || localStorage.getItem("animal") || "fox");
 const video = $("video");
 let srcKind = localStorage.getItem("srcKind") || "webcam";
 let pc = null, stream = null, demo = false;
-$("ipUrl").value = localStorage.getItem("ipUrl") || "rtsp://192.168.0.122:8554/cam";
+$("ipUrl").value = localStorage.getItem("ipUrl") || (location.port === "1984" ? `rtsp://${location.hostname}:8554/cam` : "rtsp://192.168.0.122:8554/cam");
 function showSrc(kind) {
   srcKind = kind;
   document.querySelectorAll("[data-src]").forEach((b) => b.classList.toggle("on", b.dataset.src === kind));
@@ -612,6 +612,7 @@ function stopSource() {
   video.pause(); video.srcObject = null; video.removeAttribute("src");
 }
 async function startWebcam() {
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error("Ezen a címen a böngésző nem enged webkamerát. Válassza az IP kamerát.");
   const id = $("camSelect").value;
   stream = await navigator.mediaDevices.getUserMedia({ video: id ? { deviceId: { exact: id }, width: 640, height: 480 } : { width: 640, height: 480 }, audio: false });
   if (id) localStorage.setItem("camId", id);

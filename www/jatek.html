@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mozogjunk együtt!</title>
+<style>
+  :root { --ink: #3d3a35; --card: #fffaf2; --accent: #e8823a; --accent2: #6aa85a; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #bfe3f0; font-family: "Nunito", "Trebuchet MS", "Segoe UI", sans-serif; color: var(--ink); }
+  canvas#scene { display: block; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #bfe3f0cc; z-index: 10; }
+  .overlay.hidden { display: none; }
+  .card { background: var(--card); border-radius: 28px; padding: 28px 34px; box-shadow: 0 12px 40px #0002; max-width: 880px; width: calc(100% - 60px); max-height: calc(100% - 60px); overflow: auto; }
+  h1 { margin: 0 0 4px; font-size: 40px; color: #c0622a; }
+  h2 { font-size: 22px; margin: 22px 0 10px; }
+  .sub { margin: 0; font-size: 18px; opacity: .75; }
+  .pickers { display: flex; gap: 14px; flex-wrap: wrap; }
+  .pick { flex: 1 1 130px; border: 3px solid #0000; background: #fff; border-radius: 20px; padding: 12px 8px; font-size: 20px; cursor: pointer; box-shadow: 0 3px 10px #0001; color: var(--ink); font-family: inherit; }
+  .pick .em { font-size: 46px; display: block; line-height: 1.2; }
+  .pick.on { border-color: var(--accent); background: #fff1e4; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+  .btn { font-family: inherit; font-size: 19px; padding: 11px 20px; border-radius: 14px; border: 0; background: #ece4d6; color: var(--ink); cursor: pointer; }
+  .btn.on { background: #ffd9b8; outline: 3px solid var(--accent); }
+  .btn.big { background: var(--accent2); color: #fff; font-size: 26px; padding: 14px 40px; border-radius: 18px; margin-top: 18px; }
+  input[type=text], select { font-family: inherit; font-size: 18px; padding: 10px 12px; border-radius: 12px; border: 2px solid #d8cdbb; background: #fff; min-width: 0; }
+  #ipUrl { flex: 1 1 340px; }
+  .hint { font-size: 15px; opacity: .7; margin: 4px 0; }
+  #msg { min-height: 24px; font-size: 17px; margin-top: 10px; color: #a34b1c; }
+  #topbar { position: fixed; top: 12px; right: 12px; display: flex; gap: 8px; z-index: 5; }
+  #topbar .btn { background: #fffaf2dd; font-size: 22px; padding: 8px 14px; }
+  #charbar { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 5; }
+  #charbar button { font-size: 30px; background: #fffaf2cc; border: 3px solid #0000; border-radius: 16px; padding: 4px 10px; cursor: pointer; }
+  #charbar button.on { border-color: var(--accent); }
+  #status { position: fixed; top: 14px; left: 14px; background: #fffaf2cc; padding: 6px 12px; border-radius: 12px; font-size: 15px; z-index: 5; display: flex; align-items: center; gap: 8px; }
+  #dot { width: 11px; height: 11px; border-radius: 50%; background: #e9a23b; }
+  #previewBox { position: fixed; right: 14px; bottom: 14px; width: 300px; max-width: 35vw; border-radius: 14px; overflow: hidden; border: 3px solid #fffaf2; display: none; z-index: 5; background: #000; }
+  #previewBox canvas { width: 100%; display: block; }
+  body.clean #status, body.clean #topbar, body.clean #charbar { opacity: 0; transition: opacity .6s; }
+  body.clean #topbar:hover { opacity: 1; }
+  video { display: none; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "mediapipe": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs"
+} }
+</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<video id="video" playsinline muted></video>
+
+<div id="status"><span id="dot"></span><span id="statusText">Kamera nincs bekapcsolva</span></div>
+<div id="topbar">
+  <button class="btn" id="btnPreview" title="Kamerakép">📷</button>
+  <button class="btn" id="btnSound" title="Hang">🔔</button>
+  <button class="btn" id="btnSettings" title="Beállítások">⚙️</button>
+</div>
+<div id="charbar"></div>
+<div id="previewBox"><canvas id="preview"></canvas></div>
+
+<div class="overlay" id="setup">
+  <div class="card">
+    <h1>Mozogjunk együtt! 🌳</h1>
+    <p class="sub">Üljön le kényelmesen a kamera elé. A kis állat ugyanúgy mozog, mint Ön – tükörképként.</p>
+    <h2>Kivel tornázunk ma?</h2>
+    <div class="pickers" id="pickers"></div>
+    <h2>Kamera</h2>
+    <div class="row">
+      <button class="btn" data-src="webcam">💻 Webkamera</button>
+      <button class="btn" data-src="ip">📡 IP kamera</button>
+      <button class="btn" data-src="file">🎞️ Videófájl</button>
+      <button class="btn" data-src="demo">✨ Bemutató (kamera nélkül)</button>
+    </div>
+    <div class="row" id="rowWebcam" hidden><select id="camSelect"></select></div>
+    <div id="rowIp" hidden>
+      <div class="row"><input type="text" id="ipUrl" placeholder="rtsp://192.168.0.122:8554/cam" spellcheck="false"></div>
+      <p class="hint">Az RTSP címet a böngésző a kamera-szerver WebRTC kapuján keresztül nyitja meg (MediaMTX vagy go2rtc). Ehhez ezt a fájlt a saját gépen kell megnyitni, nem webes linkről.</p>
+    </div>
+    <div class="row" id="rowFile" hidden><input type="file" id="fileInput" accept="video/*"></div>
+    <div id="msg"></div>
+    <button class="btn big" id="btnStart">Indulás ▶</button>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from "three";
+
+// ---------------------------------------------------------------- settings
+const S = {
+  mirror: true, minConfidence: 0.3, keypointSmoothing: 0.5, holdSeconds: 0.6, follow: 6.0,
+  depthAmount: 1.0, neutralPitch: 0.25, headClearance: 0.9, detectFps: 20,
+};
+const params = new URLSearchParams(location.search);
+const $ = (id) => document.getElementById(id);
+
+// ---------------------------------------------------------------- renderer + scene
+const canvas = $("scene");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+let pixelRatio = Math.min(devicePixelRatio, 1.75);
+renderer.setPixelRatio(pixelRatio);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xcfe9e4, 9, 26);
+const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+camera.position.set(0, 1.3, 5.0);
+const camTarget = new THREE.Vector3(0, 1.0, 0);
+camera.lookAt(camTarget);
+
+// sky dome with a soft vertical gradient
+{
+  const g = new THREE.SphereGeometry(60, 32, 16);
+  const m = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { top: { value: new THREE.Color(0x8ccbea) }, bottom: { value: new THREE.Color(0xf7ead2) } },
+    vertexShader: "varying vec3 p; void main(){ p = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }",
+    fragmentShader: "uniform vec3 top; uniform vec3 bottom; varying vec3 p; void main(){ float t = smoothstep(-0.05, 0.55, p.y); gl_FragColor = vec4(mix(bottom, top, t), 1.); }",
+  });
+  scene.add(new THREE.Mesh(g, m));
+}
+scene.add(new THREE.HemisphereLight(0xfff6e8, 0x7da36a, 1.15));
+const sun = new THREE.DirectionalLight(0xfff1dc, 2.1);
+sun.position.set(3, 6, 4);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.camera.left = -3; sun.shadow.camera.right = 3; sun.shadow.camera.top = 3; sun.shadow.camera.bottom = -2;
+sun.shadow.radius = 4; sun.shadow.bias = -0.0005;
+scene.add(sun);
+const rim = new THREE.DirectionalLight(0xd8ecff, 0.8);
+rim.position.set(-3, 3, -4);
+scene.add(rim);
+
+const std = (color, rough = 0.8) => new THREE.MeshStandardMaterial({ color, roughness: rough });
+function shadowAll(o) { o.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } }); return o; }
+
+// rolling meadow
+{
+  const g = new THREE.PlaneGeometry(60, 60, 80, 80);
+  g.rotateX(-Math.PI / 2);
+  const pos = g.attributes.position, colors = [];
+  const c1 = new THREE.Color(0x9fd27f), c2 = new THREE.Color(0x7fbf6a), tmp = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i), d = Math.hypot(x, z);
+    const h = d < 4 ? 0 : (Math.sin(x * 0.35) * Math.cos(z * 0.3) * 0.6 + Math.sin(x * 0.11 + z * 0.17) * 0.9) * Math.min(1, (d - 4) / 6);
+    pos.setY(i, h);
+    tmp.copy(c1).lerp(c2, 0.5 + 0.5 * Math.sin(x * 0.8 + z * 0.6));
+    colors.push(tmp.r, tmp.g, tmp.b);
+  }
+  g.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  g.computeVertexNormals();
+  const ground = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
+  ground.receiveShadow = true;
+  scene.add(ground);
+}
+function tree(x, z, s = 1, hue = 0x6fb35a) {
+  const t = new THREE.Group();
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 1.2, 10), std(0x8a5a3b));
+  trunk.position.y = 0.6; t.add(trunk);
+  const leaf = std(hue, 0.9);
+  for (const [px, py, pz, r] of [[0, 1.55, 0, 0.75], [0.45, 1.3, 0.1, 0.5], [-0.42, 1.35, -0.05, 0.55], [0.1, 2.0, 0, 0.5]]) {
+    const b = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 2), leaf); b.position.set(px, py, pz); t.add(b);
+  }
+  t.position.set(x, 0, z); t.scale.setScalar(s);
+  scene.add(shadowAll(t));
+}
+tree(-3.2, -2.5, 1.3); tree(3.4, -3.2, 1.5, 0x5fa457); tree(-5.5, -6, 1.8, 0x7dbb62); tree(6, -7, 2, 0x69ad5c); tree(1.5, -9, 2.2, 0x78b860); tree(-1.8, -10, 1.9);
+// apple tree accents
+for (let i = 0; i < 7; i++) {
+  const a = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 8), std(0xe0483e, 0.5));
+  const ang = i * 0.9;
+  a.position.set(-3.2 + Math.cos(ang) * 0.75 * 1.3, 1.6 * 1.3 + Math.sin(i * 1.7) * 0.4, -2.5 + Math.sin(ang) * 0.6 + 0.4);
+  scene.add(a);
+}
+// flowers
+{
+  const petal = new THREE.SphereGeometry(0.045, 8, 6), center = new THREE.SphereGeometry(0.03, 8, 6);
+  const cols = [0xffffff, 0xf7c1d9, 0xfde58a, 0xc9b6f2, 0xffb08a];
+  const centerMat = std(0xf2b233);
+  for (let i = 0; i < 90; i++) {
+    const r = 1.4 + Math.random() * 6, a = Math.random() * Math.PI * 2;
+    const x = Math.cos(a) * r, z = Math.sin(a) * r - 1;
+    if (Math.abs(x) < 0.9 && z > -0.8 && z < 2.5) continue;
+    const f = new THREE.Group(), pm = std(cols[i % cols.length], 0.7);
+    for (let k = 0; k < 5; k++) { const p = new THREE.Mesh(petal, pm); p.position.set(Math.cos(k * 1.256) * 0.05, 0, Math.sin(k * 1.256) * 0.05); f.add(p); }
+    f.add(new THREE.Mesh(center, centerMat));
+    f.position.set(x, 0.05, z);
+    scene.add(f);
+  }
+}
+// tree stump to sit on
+{
+  const st = new THREE.Group();
+  const bark = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, 0.45, 20), std(0x8d5f3e));
+  bark.position.y = 0.225; st.add(bark);
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.02, 20), std(0xe2c08d));
+  top.position.y = 0.455; st.add(top);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.012, 6, 24), std(0xc49a68));
+  ring.rotation.x = Math.PI / 2; ring.position.y = 0.468; st.add(ring);
+  scene.add(shadowAll(st));
+}
+// butterflies
+const butterflies = [];
+for (let i = 0; i < 4; i++) {
+  const b = new THREE.Group();
+  const wm = new THREE.MeshStandardMaterial({ color: [0xffc857, 0xf28fb5, 0x9ad0f5, 0xffffff][i], side: THREE.DoubleSide, roughness: 0.6 });
+  const wg = new THREE.CircleGeometry(0.07, 12);
+  const l = new THREE.Mesh(wg, wm), r = new THREE.Mesh(wg, wm);
+  l.position.x = -0.06; r.position.x = 0.06;
+  const lp = new THREE.Group(), rp = new THREE.Group(); lp.add(l); rp.add(r);
+  b.add(lp, rp);
+  b.userData = { lp, rp, phase: i * 1.7, r: 1.6 + i * 0.5, h: 1.2 + i * 0.25, sp: 0.18 + i * 0.05 };
+  scene.add(b); butterflies.push(b);
+}
+
+// ---------------------------------------------------------------- animals
+const ANIMALS = [
+  { id: "fox", name: "Róka", em: "🦊" },
+  { id: "bunny", name: "Nyuszi", em: "🐰" },
+  { id: "frog", name: "Béka", em: "🐸" },
+  { id: "raccoon", name: "Mosómedve", em: "🦝" },
+  { id: "mouse", name: "Egérke", em: "🐭" },
+];
+const PALETTE = {
+  fox:     { fur: 0xe9823c, light: 0xfff3e2, dark: 0x4a3328, paw: 0x4a3328, inner: 0xfff3e2, nose: 0x2b2220, frog: false },
+  bunny:   { fur: 0xf4ede4, light: 0xffffff, dark: 0xe2d4c4, paw: 0xfdf8f2, inner: 0xf6b5c6, nose: 0xf08aa6, frog: false },
+  frog:    { fur: 0x7cc96b, light: 0xe8f5c4, dark: 0x5aa850, paw: 0x8fd57c, inner: 0xe8f5c4, nose: 0x3e7a35, frog: true },
+  raccoon: { fur: 0x9a95a0, light: 0xefeae6, dark: 0x3b3840, paw: 0x3b3840, inner: 0xefeae6, nose: 0x262428, frog: false },
+  mouse:   { fur: 0xc4b6ae, light: 0xf6efe9, dark: 0xa89890, paw: 0xf4b6c2, inner: 0xf4b6c2, nose: 0xf08aa6, frog: false },
+};
+function fur(color, frog) {
+  if (frog) return new THREE.MeshPhysicalMaterial({ color, roughness: 0.38, clearcoat: 0.4, clearcoatRoughness: 0.5 });
+  return new THREE.MeshPhysicalMaterial({ color, roughness: 0.9, sheen: 1, sheenRoughness: 0.5, sheenColor: new THREE.Color(color).lerp(new THREE.Color(0xffffff), 0.5) });
+}
+const eyeMat = new THREE.MeshStandardMaterial({ color: 0x1d1a1a, roughness: 0.12 });
+const shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+const blushMat = new THREE.MeshBasicMaterial({ color: 0xff9aa8, transparent: true, opacity: 0.55, depthWrite: false });
+const Z = new THREE.Vector3(0, 0, 1), DOWN = new THREE.Vector3(0, -1, 0);
+
+function mesh(geo, mat, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) {
+  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); return m;
+}
+// place a flattened feature on the head surface, facing outwards
+function onSurface(parent, obj, center, dir, r) {
+  const d = dir.clone().normalize();
+  obj.position.copy(center).addScaledVector(d, r);
+  obj.quaternion.setFromUnitVectors(Z, d);
+  parent.add(obj);
+  return obj;
+}
+function segment(parent, len, radius, mat, tipRadius = 0, tipMat = null, tipScale = [1, 1, 1], tipOffset = [0, 0, 0]) {
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.CapsuleGeometry(radius, Math.max(0.001, len - 2 * radius), 6, 14), mat, 0, -len / 2, 0));
+  if (tipRadius) g.add(mesh(new THREE.SphereGeometry(tipRadius, 18, 12), tipMat || mat, tipOffset[0], -len + tipOffset[1], tipOffset[2], ...tipScale));
+  g.userData.len = len;
+  parent.add(g);
+  return g;
+}
+
+function makeAnimal(id) {
+  const P = PALETTE[id], frog = P.frog;
+  const M = { fur: fur(P.fur, frog), light: fur(P.light, frog), dark: fur(P.dark, frog), paw: fur(P.paw, frog), inner: fur(P.inner, frog), nose: new THREE.MeshStandardMaterial({ color: P.nose, roughness: 0.3 }) };
+  const root = new THREE.Group();
+  const A = { root, id, blink: [], ears: [], tail: null, t0: Math.random() * 10 };
+
+  // body
+  const body = new THREE.Group(); body.position.y = 0.47; root.add(body); A.body = body;
+  body.add(mesh(new THREE.SphereGeometry(0.3, 32, 24), M.fur, 0, 0.3, 0, 1, frog ? 1.0 : 1.12, 0.9));
+  body.add(mesh(new THREE.SphereGeometry(0.22, 28, 20), M.light, 0, 0.26, 0.15, 1, 1.1, 0.55));
+
+  // head
+  const head = new THREE.Group(); head.position.set(0, 1.08, 0.02); root.add(head); A.head = head;
+  const hc = new THREE.Vector3(0, 0.27, 0), hr = 0.34;
+  const skull = mesh(new THREE.SphereGeometry(hr, 40, 28), M.fur, hc.x, hc.y, hc.z, frog ? 1.18 : 1.08, frog ? 0.86 : 1, 1);
+  head.add(skull);
+
+  // eyes
+  if (frog) {
+    for (const s of [-1, 1]) {
+      const eg = new THREE.Group(); eg.position.set(s * 0.17, 0.5, 0.12); head.add(eg);
+      eg.add(mesh(new THREE.SphereGeometry(0.12, 24, 16), M.fur));
+      eg.add(mesh(new THREE.SphereGeometry(0.095, 24, 16), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 }), 0, 0.01, 0.04));
+      const pupil = mesh(new THREE.SphereGeometry(0.06, 20, 14), eyeMat, 0, 0.01, 0.1, 1, 1, 0.6); eg.add(pupil);
+      pupil.add(mesh(new THREE.SphereGeometry(0.018, 10, 8), shineMat, 0.022, 0.025, 0.045));
+      A.blink.push(eg);
+    }
+    const smile = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.014, 8, 32, Math.PI * 0.8), M.nose);
+    smile.rotation.z = Math.PI + Math.PI * 0.1; smile.position.set(0, 0.24, 0.3); smile.rotation.x = -0.25; head.add(smile);
+    for (const s of [-1, 1]) onSurface(head, mesh(new THREE.SphereGeometry(0.06, 16, 10), blushMat, 0, 0, 0, 1, 0.7, 0.2), hc, new THREE.Vector3(s * 0.75, -0.2, 0.62), hr * 1.12);
+  } else {
+    for (const s of [-1, 1]) {
+      const dir = new THREE.Vector3(s * 0.36, 0.12, 0.92);
+      if (id === "raccoon") onSurface(head, mesh(new THREE.SphereGeometry(0.1, 20, 14), M.dark, 0, 0, 0, 1.35, 0.85, 0.25), hc, new THREE.Vector3(s * 0.4, 0.1, 0.9), hr * 0.98);
+      const eg = new THREE.Group(); onSurface(head, eg, hc, dir, hr * 0.97);
+      eg.add(mesh(new THREE.SphereGeometry(0.058, 20, 14), eyeMat, 0, 0, 0, 1, 1.12, 0.55));
+      eg.add(mesh(new THREE.SphereGeometry(0.019, 10, 8), shineMat, 0.018, 0.026, 0.03));
+      eg.add(mesh(new THREE.SphereGeometry(0.009, 8, 6), shineMat, -0.017, -0.018, 0.03));
+      A.blink.push(eg);
+      onSurface(head, mesh(new THREE.SphereGeometry(0.052, 16, 10), blushMat, 0, 0, 0, 1.2, 0.75, 0.2), hc, new THREE.Vector3(s * 0.62, -0.22, 0.75), hr * 1.0);
+    }
+  }
+
+  // muzzle, nose, mouth
+  if (id === "fox" || id === "raccoon") {
+    const mz = new THREE.Group(); mz.position.set(0, 0.19, 0.25); head.add(mz);
+    mz.add(mesh(new THREE.SphereGeometry(0.13, 24, 16), M.light, 0, 0, 0.02, 1.05, 0.72, id === "fox" ? 1.25 : 1.0));
+    mz.add(mesh(new THREE.SphereGeometry(0.038, 14, 10), M.nose, 0, 0.04, id === "fox" ? 0.17 : 0.135, 1.2, 0.9, 1));
+    if (id === "fox") for (const s of [-1, 1]) onSurface(head, mesh(new THREE.SphereGeometry(0.11, 16, 12), M.light, 0, 0, 0, 1, 0.8, 0.3), hc, new THREE.Vector3(s * 0.55, -0.35, 0.7), hr * 0.95);
+  } else if (id === "bunny" || id === "mouse") {
+    const mz = new THREE.Group(); mz.position.set(0, 0.18, 0.27); head.add(mz);
+    mz.add(mesh(new THREE.SphereGeometry(0.1, 20, 14), M.light, 0, 0, 0.02, 1.25, 0.8, id === "mouse" ? 1.15 : 0.8));
+    mz.add(mesh(new THREE.SphereGeometry(0.032, 14, 10), M.nose, 0, 0.04, id === "mouse" ? 0.13 : 0.09, 1.25, 0.9, 1));
+    if (id === "bunny") for (const s of [-1, 1]) mz.add(mesh(new THREE.BoxGeometry(0.03, 0.04, 0.012), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 }), s * 0.017, -0.06, 0.085));
+    const wm = new THREE.MeshBasicMaterial({ color: id === "mouse" ? 0x6b5d57 : 0xd8c8b8 });
+    for (const s of [-1, 1]) for (const a of [-0.15, 0.08]) {
+      const w = mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.2, 4), wm, s * 0.13, 0.02 + a * 0.2, 0.06);
+      w.rotation.z = Math.PI / 2 + a * s; mz.add(w);
+    }
+  }
+  if (!frog) {
+    const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.007, 6, 16, Math.PI), M.nose);
+    mouth.rotation.z = Math.PI; mouth.position.set(0, id === "fox" ? 0.14 : 0.13, id === "fox" ? 0.415 : 0.37); head.add(mouth);
+  }
+
+  // ears
+  const ear = (x, y, z, rotZ, rotX, build) => { const e = new THREE.Group(); e.position.set(x, y, z); e.rotation.set(rotX, 0, rotZ); build(e); head.add(e); A.ears.push(e); e.userData.base = rotZ; };
+  if (id === "fox") for (const s of [-1, 1]) ear(s * 0.2, 0.52, -0.02, -s * 0.38, 0, (e) => {
+    e.add(mesh(new THREE.ConeGeometry(0.12, 0.27, 24), M.fur, 0, 0.12, 0, 1, 1, 0.55));
+    e.add(mesh(new THREE.ConeGeometry(0.075, 0.17, 20), M.inner, 0, 0.09, 0.035, 1, 1, 0.4));
+    e.add(mesh(new THREE.ConeGeometry(0.052, 0.085, 20), M.dark, 0, 0.215, 0, 1, 1, 0.6));
+  });
+  if (id === "bunny") for (const s of [-1, 1]) ear(s * 0.11, 0.55, -0.03, -s * 0.16, -0.12, (e) => {
+    e.add(mesh(new THREE.CapsuleGeometry(0.068, 0.3, 6, 16), M.fur, 0, 0.21, 0, 1, 1, 0.6));
+    e.add(mesh(new THREE.CapsuleGeometry(0.04, 0.24, 6, 12), M.inner, 0, 0.2, 0.03, 1, 1, 0.4));
+  });
+  if (id === "raccoon") for (const s of [-1, 1]) ear(s * 0.22, 0.5, -0.02, -s * 0.45, 0, (e) => {
+    e.add(mesh(new THREE.SphereGeometry(0.1, 20, 14), M.dark, 0, 0.06, 0, 1, 1.15, 0.45));
+    e.add(mesh(new THREE.SphereGeometry(0.065, 16, 12), M.light, 0, 0.06, 0.03, 1, 1.1, 0.35));
+  });
+  if (id === "mouse") for (const s of [-1, 1]) ear(s * 0.27, 0.5, -0.04, -s * 0.3, 0, (e) => {
+    e.add(mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.035, 32), M.fur, 0, 0.1, 0, 1, 1, 1).rotateX(Math.PI / 2));
+    e.add(mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.02, 32), M.inner, 0, 0.1, 0.014, 1, 1, 1).rotateX(Math.PI / 2));
+  });
+
+  // tail
+  const tail = new THREE.Group(); tail.position.set(0, 0.56, -0.24); root.add(tail); A.tail = tail;
+  if (id === "fox" || id === "raccoon") {
+    const n = id === "fox" ? 6 : 7;
+    for (let i = 0; i < n; i++) {
+      const t = i / (n - 1);
+      const r = id === "fox" ? 0.08 + Math.sin(t * Math.PI) * 0.08 + t * 0.02 : 0.085 + Math.sin(t * Math.PI) * 0.03;
+      let m = M.fur;
+      if (id === "fox" && i >= n - 1) m = M.light;
+      if (id === "raccoon" && i % 2 === 1) m = M.dark;
+      tail.add(mesh(new THREE.SphereGeometry(r, 18, 12), m, Math.sin(t * 2.2) * 0.25, 0.1 + t * 0.55, -0.12 - Math.sin(t * 1.6) * 0.22));
+    }
+  } else if (id === "bunny") {
+    tail.add(mesh(new THREE.SphereGeometry(0.1, 18, 12), M.light, 0, 0.0, -0.06));
+  } else if (id === "mouse") {
+    const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.15, -0.1, -0.25), new THREE.Vector3(0.45, -0.3, -0.2), new THREE.Vector3(0.6, -0.15, 0.1), new THREE.Vector3(0.7, 0.05, 0.05)]);
+    tail.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.018, 8), M.paw));
+  }
+
+  // arms and legs (directions are in the root's space; root faces +z, its own left is +x)
+  A.arms = {};
+  for (const [side, s] of [["l", 1], ["r", -1]]) {
+    const shoulder = new THREE.Vector3(s * 0.29, 0.97, 0.02);
+    const up = segment(root, 0.22, 0.075, M.fur);
+    const lo = segment(root, 0.2, 0.068, M.fur, 0.09, M.paw, [1, 1.05, 0.95]);
+    A.arms[side] = { shoulder, up, lo, cur: { u: null, l: null }, goal: { u: null, l: null }, w: 0, gw: 0, seen: -100 };
+  }
+  A.legs = {};
+  for (const [side, s] of [["l", 1], ["r", -1]]) {
+    const hip = new THREE.Vector3(s * 0.14, 0.56, 0.1);
+    const th = segment(root, 0.32, 0.095, M.fur);
+    const sh = segment(root, 0.23, 0.08, M.fur, 0.1, M.paw, [0.95, 0.6, 1.35], [0, 0.0, 0.07]);
+    A.legs[side] = { hip, th, sh, cur: null, goal: null, w: 0, gw: 0, seen: -100 };
+  }
+  shadowAll(root);
+  root.traverse((c) => { if (c.isMesh && c.material === blushMat) c.castShadow = false; });
+  return A;
+}
+
+// ---------------------------------------------------------------- rig (LimbRig + PoseBridge, ported)
+const REST = {
+  upper: { l: new THREE.Vector3(0.38, -1, 0.25).normalize(), r: new THREE.Vector3(-0.38, -1, 0.25).normalize() },
+  lower: { l: new THREE.Vector3(-0.25, -0.3, 1).normalize(), r: new THREE.Vector3(0.25, -0.3, 1).normalize() },
+  thigh: new THREE.Vector3(0, -0.12, 1).normalize(),
+  shin: new THREE.Vector3(0, -1, 0.18).normalize(),
+};
+const outSign = { l: 1, r: -1 };
+function clearHead(d, side) {
+  if (S.headClearance <= 0 || d.y <= 0) return d;
+  const minOut = S.headClearance * d.y;
+  if (d.x * outSign[side] < minOut) d.x = outSign[side] * minOut;
+  return d.normalize();
+}
+function aim(seg, from, dir) {
+  seg.position.copy(from);
+  seg.quaternion.setFromUnitVectors(DOWN, dir);
+  return from.clone().addScaledVector(dir, seg.userData.len);
+}
+const tmpV = new THREE.Vector3();
+function blendDir(rest, v, w) { return v ? tmpV.copy(rest).lerp(v, w).normalize().clone() : rest.clone(); }
+const headCur = { yaw: 0, pitch: 0, roll: 0 }, headGoal = { yaw: 0, pitch: 0, roll: 0 };
+
+const filt = [], segRef = {};
+let clock = 0;
+const kp = (i) => (filt[i] && filt[i].c >= S.minConfidence ? filt[i] : null);
+function limbDir(a, b, key, shoulderW) {
+  const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+  const rel = len / Math.max(shoulderW, 1e-4);
+  let ref = segRef[key] ?? rel;
+  ref = rel > ref ? rel : ref - (ref - rel) * 0.001;
+  segRef[key] = ref;
+  const full = ref * shoulderW, z = Math.sqrt(Math.max(0, full * full - len * len)) * S.depthAmount;
+  const ax = S.mirror ? dx : -dx;                       // avatar's own space: +x = its right
+  return new THREE.Vector3(-ax, -dy, z).normalize();    // root space: its right is -x
+}
+function driveArm(side, sh, el, wr, sw) {
+  const s = kp(sh), e = kp(el), w = kp(wr), a = animal.arms[side];
+  if (s && e && w) { a.seen = clock; a.goal.u = limbDir(s, e, side + "u", sw); a.goal.l = limbDir(e, w, side + "l", sw); a.gw = 1; }
+  else if (clock - a.seen > S.holdSeconds) a.gw = 0;
+}
+function driveShin(side, kn, an, sw) {
+  const k = kp(kn), a = kp(an), L = animal.legs[side];
+  if (k && a) { L.seen = clock; L.goal = limbDir(k, a, side + "s", sw); L.gw = 1; }
+  else if (clock - L.seen > S.holdSeconds) L.gw = 0;
+}
+// frame: array of 17 {x, y, c}, normalised unmirrored image coords (COCO order)
+let lastPersonTime = -100;
+function pushFrame(frame) {
+  const k = Math.min(Math.max(S.keypointSmoothing, 0), 0.98);
+  for (let i = 0; i < 17; i++) {
+    const r = frame[i], f = filt[i];
+    if (!r) continue;
+    if (!f || f.c < S.minConfidence) filt[i] = { x: r.x, y: r.y, c: r.c };
+    else { f.x += (r.x - f.x) * (1 - k); f.y += (r.y - f.y) * (1 - k); f.c = r.c; }
+  }
+  const ls = kp(5), rs = kp(6);
+  if (!ls || !rs) {
+    if (clock - Math.max(animal.arms.l.seen, animal.arms.r.seen) > S.holdSeconds) {
+      animal.arms.l.gw = animal.arms.r.gw = 0; Object.assign(headGoal, { yaw: 0, pitch: 0, roll: 0 });
+    }
+    for (const s of ["l", "r"]) if (clock - animal.legs[s].seen > S.holdSeconds) animal.legs[s].gw = 0;
+    return;
+  }
+  lastPersonTime = clock;
+  const sw = Math.hypot(ls.x - rs.x, ls.y - rs.y);
+  if (S.mirror) { driveArm("l", 6, 8, 10, sw); driveArm("r", 5, 7, 9, sw); driveShin("l", 14, 16, sw); driveShin("r", 13, 15, sw); }
+  else { driveArm("l", 5, 7, 9, sw); driveArm("r", 6, 8, 10, sw); driveShin("l", 13, 15, sw); driveShin("r", 14, 16, sw); }
+  const n = kp(0), le = kp(1), re = kp(2), lear = kp(3), rear = kp(4);
+  const clamp = (x, a) => Math.max(-a, Math.min(a, x));
+  if (n && lear && rear) {
+    const midX = (lear.x + rear.x) / 2, midY = (lear.y + rear.y) / 2, ed = Math.max(Math.abs(lear.x - rear.x), 1e-4);
+    const t = (n.x - midX) / ed;
+    headGoal.yaw = clamp((S.mirror ? -t : t) * 90, 45);
+    headGoal.pitch = clamp(((n.y - midY) / ed - S.neutralPitch) * 60, 25);
+  }
+  if (le && re) {
+    const r = Math.atan2(le.y - re.y, le.x - re.x) * 180 / Math.PI;
+    headGoal.roll = clamp(S.mirror ? r : -r, 30);
+  }
+}
+// compatible with the Spark PoseBridge entry point
+window.pushFrameCSV = (csv) => {
+  const v = String(csv).split(/[,\s]+/).filter(Boolean).map(Number);
+  if (v.length < 51) return;
+  const f = [];
+  for (let i = 0; i < 17; i++) f.push({ x: v[i * 3] || 0, y: v[i * 3 + 1] || 0, c: v[i * 3 + 2] || 0 });
+  pushFrame(f);
+};
+
+function applyRig(A, k) {
+  for (const side of ["l", "r"]) {
+    const a = A.arms[side];
+    a.w += (a.gw - a.w) * k;
+    if (a.goal.u) a.cur.u = a.cur.u ? a.cur.u.lerp(a.goal.u, k).normalize() : a.goal.u.clone();
+    if (a.goal.l) a.cur.l = a.cur.l ? a.cur.l.lerp(a.goal.l, k).normalize() : a.goal.l.clone();
+    const upDir = clearHead(blendDir(REST.upper[side], a.cur.u, a.w), side);
+    const elbow = aim(a.up, a.shoulder, upDir);
+    let loDir = blendDir(REST.lower[side], a.cur.l, a.w);
+    if (upDir.x * outSign[side] < 0.7) loDir = clearHead(loDir, side);
+    a.hand = aim(a.lo, elbow, loDir);
+    const L = A.legs[side];
+    L.w += (L.gw - L.w) * k;
+    if (L.goal) L.cur = L.cur ? L.cur.lerp(L.goal, k).normalize() : L.goal.clone();
+    const knee = aim(L.th, L.hip, REST.thigh);
+    aim(L.sh, knee, blendDir(REST.shin, L.cur, L.w));
+  }
+  for (const key of ["yaw", "pitch", "roll"]) headCur[key] += (headGoal[key] - headCur[key]) * k;
+}
+
+// ---------------------------------------------------------------- idle life + rewards
+function idle(A, t, dt) {
+  const tt = t + A.t0;
+  A.body.scale.set(1 + Math.sin(tt * 1.6) * 0.008, 1 + Math.sin(tt * 1.6) * 0.016, 1);
+  const d = Math.PI / 180;
+  A.head.rotation.set(headCur.pitch * d + Math.sin(tt * 0.9) * 0.02, headCur.yaw * d, headCur.roll * d + Math.sin(tt * 0.7) * 0.025, "YXZ");
+  // blink every few seconds
+  const bp = tt % 4.2, bl = bp < 0.14 ? Math.max(0.08, Math.abs(bp - 0.07) / 0.07) : 1;
+  for (const e of A.blink) e.scale.y = bl;
+  for (const [i, e] of A.ears.entries()) {
+    const tw = (tt + i * 0.4) % 7 < 0.3 ? Math.sin(((tt + i * 0.4) % 7) / 0.3 * Math.PI) * 0.18 : 0;
+    e.rotation.z = e.userData.base + tw * (i % 2 ? 1 : -1) + Math.sin(tt * 1.3 + i) * 0.02;
+  }
+  if (A.tail) { A.tail.rotation.y = Math.sin(tt * 1.4) * 0.35; A.tail.rotation.z = Math.sin(tt * 0.9) * 0.08; }
+}
+// floating hearts and sparkles when a paw is raised above the head
+const heartTex = (() => {
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  const g = c.getContext("2d"); g.font = "100px serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("💖", 64, 70);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+const starTex = (() => {
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  const g = c.getContext("2d"); g.font = "100px serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("✨", 64, 70);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+const particles = [];
+function spawn(pos, tex) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+  s.position.copy(pos); s.scale.setScalar(0.18);
+  s.userData = { life: 0, vx: (Math.random() - 0.5) * 0.25, vy: 0.35 + Math.random() * 0.2 };
+  scene.add(s); particles.push(s);
+}
+let audioCtx = null, soundOn = true, lastChime = 0;
+const notes = [523.25, 587.33, 659.25, 783.99, 880.0];
+function chime() {
+  if (!soundOn || !audioCtx || clock - lastChime < 0.6) return;
+  lastChime = clock;
+  const f = notes[Math.floor(Math.random() * notes.length)], now = audioCtx.currentTime;
+  for (const [mult, vol] of [[1, 0.12], [2, 0.04]]) {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "sine"; o.frequency.value = f * mult;
+    g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(vol, now + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
+    o.connect(g).connect(audioCtx.destination); o.start(now); o.stop(now + 1.7);
+  }
+}
+let spawnTimer = 0;
+function rewards(A, dt) {
+  spawnTimer -= dt;
+  const headTop = A.root.position.y + 1.3;
+  for (const side of ["l", "r"]) {
+    const a = A.arms[side];
+    if (a.hand && a.w > 0.5 && a.hand.y > headTop && spawnTimer <= 0) {
+      spawn(a.hand.clone().add(A.root.position), Math.random() < 0.5 ? heartTex : starTex);
+      spawnTimer = 0.25; chime();
+    }
+  }
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i], u = p.userData;
+    u.life += dt;
+    p.position.x += u.vx * dt; p.position.y += u.vy * dt;
+    p.material.opacity = Math.max(0, 1 - u.life / 1.8);
+    p.scale.setScalar(0.18 + u.life * 0.06);
+    if (u.life > 1.8) { scene.remove(p); p.material.dispose(); particles.splice(i, 1); }
+  }
+}
+
+// ---------------------------------------------------------------- character choice
+const animals = {};
+let animal = null;
+function chooseAnimal(id) {
+  if (!animals[id]) { animals[id] = makeAnimal(id); scene.add(animals[id].root); }
+  for (const k in animals) animals[k].root.visible = k === id;
+  const prev = animal;
+  animal = animals[id];
+  if (prev && prev !== animal) for (const s of ["l", "r"]) {
+    Object.assign(animal.arms[s], { goal: { ...prev.arms[s].goal }, gw: prev.arms[s].gw, seen: prev.arms[s].seen });
+    Object.assign(animal.legs[s], { goal: prev.legs[s].goal, gw: prev.legs[s].gw, seen: prev.legs[s].seen });
+  }
+  localStorage.setItem("animal", id);
+  document.querySelectorAll("[data-animal]").forEach((b) => b.classList.toggle("on", b.dataset.animal === id));
+}
+for (const a of ANIMALS) {
+  const b = document.createElement("button"); b.className = "pick"; b.dataset.animal = a.id;
+  b.innerHTML = `<span class="em">${a.em}</span>${a.name}`; b.onclick = () => chooseAnimal(a.id); $("pickers").appendChild(b);
+  const s = document.createElement("button"); s.dataset.animal = a.id; s.textContent = a.em; s.title = a.name; s.onclick = () => chooseAnimal(a.id); $("charbar").appendChild(s);
+}
+chooseAnimal(params.get("animal") || localStorage.getItem("animal") || "fox");
+
+// ---------------------------------------------------------------- camera sources
+const video = $("video");
+let srcKind = localStorage.getItem("srcKind") || "webcam";
+let pc = null, stream = null, demo = false;
+$("ipUrl").value = localStorage.getItem("ipUrl") || (location.port === "1984" ? `rtsp://${location.hostname}:8554/cam` : "rtsp://192.168.0.122:8554/cam");
+function showSrc(kind) {
+  srcKind = kind;
+  document.querySelectorAll("[data-src]").forEach((b) => b.classList.toggle("on", b.dataset.src === kind));
+  $("rowWebcam").hidden = kind !== "webcam"; $("rowIp").hidden = kind !== "ip"; $("rowFile").hidden = kind !== "file";
+  if (kind === "webcam") listCams();
+}
+document.querySelectorAll("[data-src]").forEach((b) => (b.onclick = () => showSrc(b.dataset.src)));
+async function listCams() {
+  try {
+    const devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "videoinput");
+    const sel = $("camSelect"), keep = sel.value || localStorage.getItem("camId");
+    sel.innerHTML = devs.map((d, i) => `<option value="${d.deviceId}">${d.label || "Kamera " + (i + 1)}</option>`).join("");
+    if (keep && devs.some((d) => d.deviceId === keep)) sel.value = keep;
+    $("rowWebcam").hidden = srcKind !== "webcam" || devs.length < 2;
+  } catch { /* no camera API */ }
+}
+function stopSource() {
+  demo = false;
+  if (pc) { pc.close(); pc = null; }
+  if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
+  video.pause(); video.srcObject = null; video.removeAttribute("src");
+}
+async function startWebcam() {
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error("Ezen a címen a böngésző nem enged webkamerát. Válassza az IP kamerát.");
+  const id = $("camSelect").value;
+  stream = await navigator.mediaDevices.getUserMedia({ video: id ? { deviceId: { exact: id }, width: 640, height: 480 } : { width: 640, height: 480 }, audio: false });
+  if (id) localStorage.setItem("camId", id);
+  video.srcObject = stream; await video.play();
+  listCams();
+}
+// RTSP cannot be played by a browser; MediaMTX and go2rtc re-publish the same stream over WebRTC (WHEP).
+function whepCandidates(text) {
+  text = text.trim();
+  if (/^https?:\/\//i.test(text)) {
+    if (/\/whep\/?$/i.test(text) || /\/api\/webrtc/i.test(text)) return [text];
+    return [text.replace(/\/$/, "") + "/whep", text];
+  }
+  const m = text.match(/^rtsps?:\/\/(?:[^@/]*@)?([^:/?#]+)(?::\d+)?\/?([^?#]*)/i);
+  if (!m) return [];
+  const host = m[1], path = m[2] || "cam";
+  return [`http://${host}:1984/api/webrtc?src=${encodeURIComponent(path)}`, `http://${host}:8889/${path}/whep`];
+}
+async function whep(url) {
+  const p = new RTCPeerConnection({ iceServers: [] });
+  p.addTransceiver("video", { direction: "recvonly" });
+  const gotTrack = new Promise((res) => (p.ontrack = (e) => res(e.streams[0] || new MediaStream([e.track]))));
+  await p.setLocalDescription(await p.createOffer());
+  await new Promise((res) => { if (p.iceGatheringState === "complete") res(); p.onicegatheringstatechange = () => p.iceGatheringState === "complete" && res(); setTimeout(res, 1500); });
+  const ctl = new AbortController(); setTimeout(() => ctl.abort(), 5000);
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/sdp" }, body: p.localDescription.sdp, signal: ctl.signal });
+  if (!r.ok) { p.close(); throw new Error("HTTP " + r.status); }
+  await p.setRemoteDescription({ type: "answer", sdp: await r.text() });
+  const ms = await Promise.race([gotTrack, new Promise((_, rej) => setTimeout(() => rej(new Error("nincs kép")), 6000))]);
+  return { p, ms };
+}
+async function startIp() {
+  const text = $("ipUrl").value; localStorage.setItem("ipUrl", text);
+  const cands = whepCandidates(text);
+  if (!cands.length) throw new Error("Ez nem kamera-cím. Példa: rtsp://192.168.0.122:8554/cam");
+  if (location.protocol === "https:" && cands.every((c) => c.startsWith("http:")))
+    throw new Error("Webes linkről a böngésző nem enged otthoni kamerát. Töltse le ezt a fájlt, és a gépén nyissa meg (dupla kattintás).");
+  let lastErr;
+  for (const c of cands) {
+    try { const { p, ms } = await whep(c); pc = p; video.srcObject = ms; await video.play(); return; }
+    catch (e) { lastErr = e; }
+  }
+  throw new Error("A kamera nem érhető el WebRTC-n (" + (lastErr?.message || "hiba") + "). Kell hozzá MediaMTX vagy go2rtc a kamera mellett.");
+}
+async function startFile(urlOrFile) {
+  video.src = typeof urlOrFile === "string" ? urlOrFile : URL.createObjectURL(urlOrFile);
+  video.loop = true; await video.play();
+}
+
+// ---------------------------------------------------------------- pose detection (MediaPipe, 33 -> COCO 17)
+const MP2COCO = [0, 2, 5, 7, 8, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];
+let landmarker = null, loadingModel = null;
+async function loadModel() {
+  if (landmarker) return landmarker;
+  if (loadingModel) return loadingModel;
+  loadingModel = (async () => {
+    const { FilesetResolver, PoseLandmarker } = await import("mediapipe");
+    const fileset = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+    const opts = (delegate) => ({
+      baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task", delegate },
+      runningMode: "VIDEO", numPoses: 3, minPoseDetectionConfidence: 0.4, minPosePresenceConfidence: 0.4, minTrackingConfidence: 0.4,
+    });
+    try { landmarker = await PoseLandmarker.createFromOptions(fileset, opts("GPU")); }
+    catch { landmarker = await PoseLandmarker.createFromOptions(fileset, opts("CPU")); }
+    return landmarker;
+  })();
+  return loadingModel;
+}
+let tracked = null, trackedSeen = -100;
+function pickPerson(poses) {
+  if (!poses.length) return null;
+  const boxes = poses.map((lm) => {
+    let x0 = 1, y0 = 1, x1 = 0, y1 = 0;
+    for (const p of lm) if ((p.visibility ?? 1) > 0.3) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
+    return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, area: Math.max(0, x1 - x0) * Math.max(0, y1 - y0) };
+  });
+  let best = -1;
+  if (tracked && clock - trackedSeen < 1.0) {
+    let bd = 0.25;
+    boxes.forEach((b, i) => { const d = Math.hypot(b.cx - tracked.cx, b.cy - tracked.cy); if (d < bd) { bd = d; best = i; } });
+    if (best < 0) return null;
+  } else {
+    let bs = -1;
+    boxes.forEach((b, i) => { const s = b.area * (1 - 0.7 * Math.hypot(b.cx - 0.5, b.cy - 0.5) / 0.707); if (s > bs) { bs = s; best = i; } });
+  }
+  tracked = boxes[best]; trackedSeen = clock;
+  return poses[best];
+}
+const ZERO = Array.from({ length: 17 }, () => ({ x: 0, y: 0, c: 0 }));
+let lastDetect = 0, lastVideoTime = -1, detFrames = 0, detPerson = 0, detMs = 0, lastLm = null;
+function detect(now) {
+  if (!landmarker || demo || video.readyState < 2 || now - lastDetect < 1000 / S.detectFps) return;
+  if (video.currentTime === lastVideoTime && !video.srcObject) return;
+  lastVideoTime = video.currentTime; lastDetect = now;
+  const t0 = performance.now();
+  let res;
+  try { res = landmarker.detectForVideo(video, now); } catch { return; }
+  detMs += performance.now() - t0; detFrames++;
+  const lm = pickPerson(res.landmarks || []);
+  lastLm = lm;
+  if (!lm) { pushFrame(ZERO); return; }
+  detPerson++;
+  pushFrame(MP2COCO.map((j) => { const p = lm[j]; return { x: p.x, y: p.y, c: p.visibility ?? 1 }; }));
+}
+
+// demo mode: the PoseBridge test poses, eased into each other
+const basePose = () => ({ 0: [0.5, 0.33], 1: [0.52, 0.31], 2: [0.48, 0.31], 3: [0.545, 0.32], 4: [0.455, 0.32], 5: [0.58, 0.45], 6: [0.42, 0.45], 7: [0.6, 0.6], 8: [0.4, 0.6], 9: [0.58, 0.66], 10: [0.42, 0.66], 11: [0.55, 0.8], 12: [0.45, 0.8], 13: [0.56, 0.92], 14: [0.44, 0.92], 15: [0.56, 1.05], 16: [0.44, 1.05] });
+const demoPoses = [
+  (p) => p,
+  (p) => { p[8] = [0.36, 0.33]; p[10] = [0.35, 0.2]; p[0] = [0.49, 0.335]; return p; },
+  (p) => { p[7] = [0.7, 0.45]; p[8] = [0.3, 0.45]; p[9] = [0.82, 0.45]; p[10] = [0.18, 0.45]; return p; },
+  (p) => { p[15] = [0.56, 0.95]; return p; },
+  (p) => { p[7] = [0.6, 0.3]; p[8] = [0.4, 0.3]; p[9] = [0.59, 0.17]; p[10] = [0.41, 0.17]; p[1] = [0.52, 0.32]; p[2] = [0.48, 0.3]; return p; },
+];
+const fixedPose = params.get("pose");
+function demoFrame(t) {
+  const i = fixedPose !== null ? Number(fixedPose) % demoPoses.length : Math.floor(t / 3.5) % demoPoses.length, p = demoPoses[i](basePose());
+  pushFrame(Array.from({ length: 17 }, (_, j) => ({ x: p[j][0], y: p[j][1], c: 0.9 })));
+}
+
+// ---------------------------------------------------------------- preview (camera image + skeleton)
+const SKEL = [[5, 6], [5, 7], [7, 9], [6, 8], [8, 10], [5, 11], [6, 12], [11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [0, 1], [0, 2], [1, 3], [2, 4]];
+const pv = $("preview"), pctx = pv.getContext("2d");
+function drawPreview() {
+  if ($("previewBox").style.display !== "block" || video.readyState < 2) return;
+  const w = 320, h = Math.round(320 * (video.videoHeight || 480) / (video.videoWidth || 640));
+  if (pv.width !== w || pv.height !== h) { pv.width = w; pv.height = h; }
+  pctx.save(); pctx.translate(w, 0); pctx.scale(-1, 1); pctx.drawImage(video, 0, 0, w, h);   // shown mirrored, like a mirror
+  if (lastLm) {
+    const P = MP2COCO.map((j) => lastLm[j]);
+    pctx.lineWidth = 3; pctx.strokeStyle = "#7CFC9A";
+    for (const [a, b] of SKEL) if ((P[a].visibility ?? 1) > S.minConfidence && (P[b].visibility ?? 1) > S.minConfidence) {
+      pctx.beginPath(); pctx.moveTo(P[a].x * w, P[a].y * h); pctx.lineTo(P[b].x * w, P[b].y * h); pctx.stroke();
+    }
+    P.forEach((p, i) => { if ((p.visibility ?? 1) > S.minConfidence) { pctx.fillStyle = i % 2 ? "#5ab0ff" : "#ffa64d"; if (i === 0) pctx.fillStyle = "#fff"; pctx.beginPath(); pctx.arc(p.x * w, p.y * h, 4, 0, 7); pctx.fill(); } });
+  }
+  pctx.restore();
+}
+
+// ---------------------------------------------------------------- UI wiring
+const setStatus = (text, color) => { $("statusText").textContent = text; $("dot").style.background = color; };
+showSrc(srcKind);
+$("btnSettings").onclick = () => { $("setup").classList.remove("hidden"); showSrc(srcKind); };
+$("btnPreview").onclick = () => { const b = $("previewBox"); b.style.display = b.style.display === "block" ? "none" : "block"; };
+$("btnSound").onclick = () => { soundOn = !soundOn; $("btnSound").textContent = soundOn ? "🔔" : "🔕"; };
+addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT") return;
+  const n = Number(e.key); if (n >= 1 && n <= ANIMALS.length) chooseAnimal(ANIMALS[n - 1].id);
+  if (e.key === "h" || e.key === "H") document.body.classList.toggle("clean");
+});
+$("btnStart").onclick = async () => {
+  $("msg").textContent = "";
+  if (!audioCtx) try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch {}
+  localStorage.setItem("srcKind", srcKind);
+  stopSource();
+  $("btnStart").disabled = true; $("btnStart").textContent = "Indul…";
+  try {
+    if (srcKind === "demo") { demo = true; }
+    else {
+      setStatus("Mozgásfelismerő betöltése…", "#e9a23b");
+      const model = loadModel();
+      if (srcKind === "webcam") await startWebcam();
+      else if (srcKind === "ip") await startIp();
+      else if (srcKind === "file") { const f = $("fileInput").files[0]; if (!f) throw new Error("Válasszon egy videófájlt."); await startFile(f); }
+      await model;
+    }
+    $("setup").classList.add("hidden");
+  } catch (e) {
+    $("msg").textContent = (e && e.name === "NotAllowedError") ? "A böngésző nem engedte a kamerát. Kattintson a címsorban a kamera ikonra, és engedélyezze." : (e.message || String(e));
+  }
+  $("btnStart").disabled = false; $("btnStart").textContent = "Indulás ▶";
+};
+// test hooks: ?video=URL plays a file, ?demo=1 runs the demo poses, ?start=1 skips the setup screen
+if (params.get("video")) { $("setup").classList.add("hidden"); loadModel().then(() => startFile(params.get("video"))); }
+else if (params.get("demo")) { demo = true; $("setup").classList.add("hidden"); }
+
+setInterval(() => {
+  if (demo) setStatus("Bemutató mód", "#6aa85a");
+  else if (!landmarker && video.readyState >= 2) setStatus("Mozgásfelismerő betöltése…", "#e9a23b");
+  else if (video.readyState < 2) setStatus("Kamera nincs bekapcsolva", "#e9a23b");
+  else {
+    const fps = detFrames, ms = detFrames ? Math.round(detMs / detFrames) : 0;
+    const seen = clock - lastPersonTime < 1;
+    setStatus(`${seen ? "Látom Önt! 🙂" : "Nem látok senkit – üljön a kamera elé"} · ${fps} kép/mp · ${ms} ms`, seen ? "#4caf50" : "#e9a23b");
+  }
+  detFrames = detPerson = 0; detMs = 0;
+}, 1000);
+
+// ---------------------------------------------------------------- loop
+function resize() { renderer.setSize(innerWidth, innerHeight, false); canvas.style.width = innerWidth + "px"; canvas.style.height = innerHeight + "px"; camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < 1 ? 52 : 36; camera.updateProjectionMatrix(); }
+addEventListener("resize", resize); resize();
+let prev = performance.now(), slowTime = 0, renderAvg = 16;
+renderer.setAnimationLoop(() => {
+  const now = performance.now();
+  const dt = Math.min(Math.max((now - prev) / 1000, 0), 0.1); prev = now; clock += dt;
+  if (demo) demoFrame(clock);
+  else detect(now);
+  const k = 1 - Math.exp(-S.follow * dt);
+  applyRig(animal, k);
+  idle(animal, clock, dt);
+  rewards(animal, dt);
+  for (const b of butterflies) {
+    const u = b.userData, t = clock * u.sp + u.phase;
+    b.position.set(Math.cos(t) * u.r, u.h + Math.sin(t * 2.3) * 0.25, Math.sin(t) * u.r * 0.6 - 0.8);
+    b.rotation.y = -t + Math.PI;
+    const f = Math.sin(clock * 14 + u.phase) * 0.9;
+    u.lp.rotation.y = f; u.rp.rotation.y = -f;
+  }
+  camera.position.x = Math.sin(clock * 0.15) * 0.15; camera.lookAt(camTarget);
+  renderer.render(scene, camera);
+  drawPreview();
+  // old computers: drop shadows and resolution if rendering is slow
+  renderAvg = renderAvg * 0.95 + dt * 1000 * 0.05;
+  if (renderAvg > 45) { slowTime += dt; if (slowTime > 4 && renderer.shadowMap.enabled) { renderer.shadowMap.enabled = false; scene.traverse((o) => o.material && (o.material.needsUpdate = true)); pixelRatio = 1; renderer.setPixelRatio(1); resize(); } }
+  else slowTime = 0;
+});
+</script>
+</body>
+</html>

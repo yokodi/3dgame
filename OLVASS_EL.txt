@@ -24,3 +24,16 @@ GOMBOK JÁTÉK KÖZBEN
   🔔  hang be/ki (csilingel, ha fent van a kéz)
   ⚙️  beállítások (állat, kamera)
   1-5 billentyű: állat váltása,  H: gombok elrejtése
+
+MÁS GÉPRŐL, TABLETRŐL, TÉVÉRŐL (ugyanazon a wifin)
+1) A "www" mappát másold a go2rtc.exe mellé.
+2) A go2rtc.yaml "api:" része legyen ilyen:
+
+api:
+  origin: "*"
+  static_dir: "www"
+
+3) Indítsd újra a go2rtc-t. Ha a Windows rákérdez, engedd meg (magánhálózat).
+4) Bármelyik eszköz böngészőjében nyisd meg:  http://192.168.0.122:1984/jatek.html
+   A go2rtc saját oldala továbbra is megvan itt:  http://192.168.0.122:1984/
+   Más eszközön az "IP kamera" gombot válaszd.
