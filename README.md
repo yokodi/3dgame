@@ -12,4 +12,16 @@ Online (laptop/telefon kamerájával): https://yokodi.github.io/3dgame/
 
 Otthon go2rtc-vel: `http://<go2rtc-gép>:1984/jatek.html`. Bemutató kamera nélkül: `jatek.html?demo=1`.
 
+
+## Képek
+
+| | |
+|---|---|
+| ![Kezdőképernyő](kepek/01_kezdo.jpg) | ![Torna](kepek/02_torna.jpg) |
+| Kezdés: a társ és a te figurád a tisztáson | Torna: a társ mutatja, a hang elmondja |
+| ![Pózolás](kepek/03_pozolas.jpg) | ![Matrica](kepek/04_matrica.jpg) |
+| A végén közös pózolás, a társ mindig más mutatványt csinál | Szelfi évszakos és különleges matricával |
+| ![Fotóalbum](kepek/05_album.jpg) | ![Beállítások](kepek/06_beallitasok.jpg) |
+| Fotóalbum hónapok szerint, a havi haladással | Beállítások (a gondozónak) |
+
 A matricák képei: Twemoji (Twitter), CC-BY 4.0 – https://github.com/twitter/twemoji
