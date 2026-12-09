@@ -11,6 +11,10 @@
   :root { --ink: #263244; --soft: #5d6b80; --glass: rgba(255,255,255,.58); --line: rgba(255,255,255,.75); --accent: linear-gradient(135deg, #ff9b6a, #ff6f91); --ring: #ff7f7a; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #bfe3f0; font-family: "Fredoka", "Segoe UI", system-ui, sans-serif; color: var(--ink); }
+  body { -webkit-user-select: none; user-select: none; }
+  input { -webkit-user-select: text; user-select: text; }
+  button { caret-color: transparent; }
+  .go::after { content: ""; display: inline-block; margin-left: .45em; border-left: .55em solid currentColor; border-top: .34em solid transparent; border-bottom: .34em solid transparent; vertical-align: -.02em; }
   canvas#scene { display: block; }
   button, input { font-family: inherit; color: inherit; }
   video { display: none; }
@@ -117,7 +121,7 @@
 <div class="tag glass" id="tagMe" hidden></div>
 <div class="tag glass" id="tagTeacher" hidden></div>
 <div id="bubble"></div>
-<div id="coach" class="glass" hidden><div class="bar"><i id="coachBar"></i></div><button class="go" id="btnAgain" hidden>Még egyszer ▶</button></div>
+<div id="coach" class="glass" hidden><div class="bar"><i id="coachBar"></i></div><button class="go" id="btnAgain" hidden>Még egyszer</button></div>
 
 <div class="overlay hidden" id="profile">
   <div class="panel glass prof">
@@ -166,8 +170,8 @@ const I18N = {
   hu: {
     profileTitle: "Szia! Ismerkedjünk meg", profileLead: "Ezt csak egyszer kell beállítani, a játék megjegyzi.", name: "Hogy hívnak?", namePh: "",
     lang: "Nyelv", audience: "Kinek szól?", senior: "Nyugodt torna", student: "Frissítő szünet", meQ: "Melyik figurát választod?", season: "Évszak", camera: "Kamera",
-    preview: "Kamerakép a sarokban", sound: "Hangok", next: "Tovább ▶", settings: "Beállítások", hi: "Szia!", hiName: "Szia, {n}!",
-    dailyQ: "Kivel szeretnél tornázni ma?", start: "Kezdjük! ▶", cont: "Folytassuk ▶", wait: "Egy pillanat…", again: "Még egyszer ▶", you: "Te",
+    preview: "Kamerakép a sarokban", sound: "Hangok", next: "Tovább", settings: "Beállítások", hi: "Szia!", hiName: "Szia, {n}!",
+    dailyQ: "Kivel szeretnél tornázni ma?", start: "Kezdjük!", cont: "Folytassuk", wait: "Egy pillanat…", again: "Még egyszer", you: "Te",
     soon: "Mindjárt kezdünk!", doneH: "Kész is vagyunk! Ma {h} szívecskét gyűjtöttél.", done0: "Kész is vagyunk! Holnap is tornázunk?",
     webcam: "Webkamera", noCam: "Kamera nélkül", addCam: "+ Új kamera", camPh: "Neve, pl. Nappali", save: "Mentés", del: "Törlés", pcCam: "Gép kamerája",
     stHello: "Szia! Válassz egy kis barátot", stDemo: "Bemutató – így mozog a kis barátod", stPrep: "Készülődöm…", stWait: "Várom a kamera képét…",
@@ -179,8 +183,8 @@ const I18N = {
   en: {
     profileTitle: "Hi! Let's get to know you", profileLead: "You only need to set this once, the game remembers it.", name: "What's your name?", namePh: "",
     lang: "Language", audience: "Who is it for?", senior: "Calm exercise", student: "Refreshing break", meQ: "Which character do you choose?", season: "Season", camera: "Camera",
-    preview: "Camera picture in the corner", sound: "Sounds", next: "Next ▶", settings: "Settings", hi: "Hi!", hiName: "Hi, {n}!",
-    dailyQ: "Who would you like to exercise with today?", start: "Let's start! ▶", cont: "Let's continue ▶", wait: "Just a moment…", again: "Once more ▶", you: "You",
+    preview: "Camera picture in the corner", sound: "Sounds", next: "Next", settings: "Settings", hi: "Hi!", hiName: "Hi, {n}!",
+    dailyQ: "Who would you like to exercise with today?", start: "Let's start!", cont: "Let's continue", wait: "Just a moment…", again: "Once more", you: "You",
     soon: "Starting in a moment!", doneH: "All done! You collected {h} hearts today.", done0: "All done! Shall we exercise again tomorrow?",
     webcam: "Webcam", noCam: "No camera", addCam: "+ Add camera", camPh: "Name, e.g. Living room", save: "Save", del: "Delete", pcCam: "Computer camera",
     stHello: "Hi! Pick a little friend", stDemo: "Demo – this is how your friend moves", stPrep: "Getting ready…", stWait: "Waiting for the camera…",
