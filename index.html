@@ -4,47 +4,60 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mozogjunk együtt!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root { --ink: #3d3a35; --card: #fffaf2; --accent: #e8823a; --accent2: #6aa85a; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #bfe3f0; font-family: "Nunito", "Trebuchet MS", "Segoe UI", sans-serif; color: var(--ink); }
+  :root { --ink: #263244; --soft: #5d6b80; --glass: rgba(255,255,255,.58); --line: rgba(255,255,255,.75); --accent: linear-gradient(135deg, #ff9b6a, #ff6f91); --ring: #ff7f7a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #bfe3f0; font-family: "Fredoka", "Segoe UI", system-ui, sans-serif; color: var(--ink); }
   canvas#scene { display: block; }
-  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #bfe3f0cc; z-index: 10; }
-  .overlay.hidden { display: none; }
-  .card { background: var(--card); border-radius: 28px; padding: 28px 34px; box-shadow: 0 12px 40px #0002; max-width: 880px; width: calc(100% - 60px); max-height: calc(100% - 60px); overflow: auto; }
-  h1 { margin: 0 0 4px; font-size: 40px; color: #c0622a; }
-  h2 { font-size: 22px; margin: 22px 0 10px; }
-  .sub { margin: 0; font-size: 18px; opacity: .75; }
-  .pickers { display: flex; gap: 14px; flex-wrap: wrap; }
-  .pick { flex: 1 1 130px; border: 3px solid #0000; background: #fff; border-radius: 20px; padding: 12px 8px; font-size: 20px; cursor: pointer; box-shadow: 0 3px 10px #0001; color: var(--ink); font-family: inherit; }
-  .pick .em { font-size: 46px; display: block; line-height: 1.2; }
-  .pick.on { border-color: var(--accent); background: #fff1e4; }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
-  .btn { font-family: inherit; font-size: 19px; padding: 11px 20px; border-radius: 14px; border: 0; background: #ece4d6; color: var(--ink); cursor: pointer; }
-  .btn.on { background: #ffd9b8; outline: 3px solid var(--accent); }
-  .btn.big { background: var(--accent2); color: #fff; font-size: 26px; padding: 14px 40px; border-radius: 18px; margin-top: 18px; }
-  input[type=text], select { font-family: inherit; font-size: 18px; padding: 10px 12px; border-radius: 12px; border: 2px solid #d8cdbb; background: #fff; min-width: 0; }
-  #ipUrl { flex: 1 1 340px; }
-  .hint { font-size: 15px; opacity: .7; margin: 4px 0; }
-  #msg { min-height: 24px; font-size: 17px; margin-top: 10px; color: #a34b1c; }
-  #topbar { position: fixed; top: 12px; right: 12px; display: flex; gap: 8px; z-index: 5; }
-  #topbar .btn { background: #fffaf2dd; font-size: 22px; padding: 8px 14px; }
-  #charbar { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 5; }
-  #charbar button { font-size: 30px; background: #fffaf2cc; border: 3px solid #0000; border-radius: 16px; padding: 4px 10px; cursor: pointer; }
-  #charbar button.on { border-color: var(--accent); }
-  #status { position: fixed; top: 14px; left: 14px; background: #fffaf2cc; padding: 6px 12px; border-radius: 12px; font-size: 15px; z-index: 5; display: flex; align-items: center; gap: 8px; }
-  #dot { width: 11px; height: 11px; border-radius: 50%; background: #e9a23b; }
-  #previewBox { position: fixed; right: 14px; bottom: 14px; width: 300px; max-width: 35vw; border-radius: 14px; overflow: hidden; border: 3px solid #fffaf2; display: none; z-index: 5; background: #000; }
-  #previewBox canvas { width: 100%; display: block; }
-  body.clean #status, body.clean #topbar, body.clean #charbar { opacity: 0; transition: opacity .6s; }
-  body.clean #topbar:hover { opacity: 1; }
+  button, input { font-family: inherit; color: inherit; }
   video { display: none; }
   [hidden] { display: none !important; }
-  #startRow { position: sticky; bottom: -28px; background: var(--card); padding: 6px 0 4px; display: flex; align-items: center; gap: 16px; }
-  #startRow .btn.big { margin-top: 0; }
-  @media (max-height: 700px) {
-    .card { padding: 16px 26px; } h1 { font-size: 30px; } h2 { margin: 12px 0 8px; font-size: 20px; }
-    .pick { padding: 6px; font-size: 18px; } .pick .em { font-size: 34px; } .btn { padding: 8px 16px; font-size: 17px; }
-  }
+  .glass { background: var(--glass); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); border: 1px solid var(--line); box-shadow: 0 10px 40px rgba(30, 45, 70, .16); }
+
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10; background: radial-gradient(ellipse at center, rgba(255,255,255,.05), rgba(20,35,60,.25)); }
+  .overlay.hidden { display: none; }
+  .panel { width: min(540px, 94vw); max-height: 94vh; overflow: auto; border-radius: 26px; padding: 20px 22px 16px; }
+  .panel h1 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: .2px; }
+  .panel p.lead { margin: 4px 0 0; font-size: 15px; color: var(--soft); line-height: 1.35; }
+  .panel h2 { margin: 14px 0 8px; font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: 1.2px; color: var(--soft); }
+  .chars { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 7px; }
+  .char { border: 0; background: rgba(255,255,255,.55); border-radius: 16px; padding: 6px 2px 5px; cursor: pointer; transition: transform .15s, background .15s, box-shadow .15s; }
+  .char:hover { transform: translateY(-2px); background: rgba(255,255,255,.85); }
+  .char .em { font-size: 27px; display: block; line-height: 1.15; }
+  .char .nm { font-size: 11.5px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .char.on { background: #fff; box-shadow: 0 0 0 2.5px var(--ring), 0 6px 16px rgba(255,111,145,.25); }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip { border: 0; background: rgba(255,255,255,.6); border-radius: 999px; padding: 7px 14px; font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: background .15s; }
+  .chip:hover { background: rgba(255,255,255,.9); }
+  .chip.on { background: var(--accent); color: #fff; box-shadow: 0 4px 14px rgba(255,111,145,.35); }
+  .chip .x { margin-left: 2px; opacity: .55; font-size: 13px; padding: 0 2px; border-radius: 50%; }
+  .chip .x:hover { opacity: 1; }
+  .chip.add { background: transparent; border: 1.5px dashed rgba(38,50,68,.3); }
+  .addcam { display: flex; gap: 7px; margin-top: 8px; flex-wrap: wrap; }
+  .addcam input { flex: 1 1 150px; min-width: 0; font-size: 15px; padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(38,50,68,.15); background: rgba(255,255,255,.85); outline: none; }
+  .addcam input:focus { border-color: var(--ring); }
+  .addcam #camName { flex: 0 1 130px; }
+  .opts { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 12px; font-size: 15px; color: var(--soft); }
+  .opts label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  .opts input { width: 17px; height: 17px; accent-color: #ff7f7a; }
+  .foot { display: flex; align-items: center; gap: 14px; margin-top: 14px; position: sticky; bottom: -16px; padding: 6px 0 2px; }
+  .go { border: 0; background: var(--accent); color: #fff; font-size: 20px; font-weight: 600; padding: 11px 30px; border-radius: 999px; cursor: pointer; box-shadow: 0 8px 22px rgba(255,111,145,.4); transition: transform .15s; }
+  .go:hover { transform: translateY(-1px) scale(1.02); }
+  .go:disabled { opacity: .6; }
+  #msg { font-size: 14px; color: #c0392b; line-height: 1.3; }
+
+  #status { position: fixed; top: 12px; left: 12px; padding: 6px 13px; border-radius: 999px; font-size: 14px; z-index: 5; display: flex; align-items: center; gap: 8px; transition: opacity .6s; }
+  #dot { width: 9px; height: 9px; border-radius: 50%; background: #f0a83b; }
+  #btnSettings { position: fixed; top: 10px; right: 10px; width: 46px; height: 46px; border-radius: 50%; cursor: pointer; z-index: 5; display: grid; place-items: center; padding: 0; transition: opacity .6s; }
+  #btnSettings svg { width: 22px; height: 22px; stroke: var(--ink); }
+  #previewBox { position: fixed; right: 12px; bottom: 12px; width: 260px; max-width: 32vw; border-radius: 16px; overflow: hidden; border: 2px solid rgba(255,255,255,.8); display: none; z-index: 5; background: #000; box-shadow: 0 8px 26px rgba(0,0,0,.2); }
+  #previewBox canvas { width: 100%; display: block; }
+  body.clean #status, body.clean #btnSettings { opacity: 0; }
+  body.clean #btnSettings:hover { opacity: 1; }
+  @media (max-height: 560px) { .panel { padding: 14px 18px 10px; } .panel h1 { font-size: 23px; } .panel h2 { margin: 9px 0 6px; } .char .em { font-size: 22px; } }
 </style>
 <script type="importmap">
 { "imports": {
@@ -57,35 +70,30 @@
 <canvas id="scene"></canvas>
 <video id="video" playsinline muted></video>
 
-<div id="status"><span id="dot"></span><span id="statusText">Kamera nincs bekapcsolva</span></div>
-<div id="topbar">
-  <button class="btn" id="btnPreview" title="Kamerakép">📷</button>
-  <button class="btn" id="btnSound" title="Hang">🔔</button>
-  <button class="btn" id="btnSettings" title="Beállítások">⚙️</button>
-</div>
-<div id="charbar"></div>
+<div id="status" class="glass"><span id="dot"></span><span id="statusText">Szia!</span></div>
+<button id="btnSettings" class="glass" title="Beállítások"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 <div id="previewBox"><canvas id="preview"></canvas></div>
 
 <div class="overlay" id="setup">
-  <div class="card">
-    <h1>Mozogjunk együtt! 🌳</h1>
-    <p class="sub">Üljön le kényelmesen a kamera elé. A kis állat ugyanúgy mozog, mint Ön – tükörképként.</p>
-    <h2>Kivel tornázunk ma?</h2>
-    <div class="pickers" id="pickers"></div>
+  <div class="panel glass">
+    <h1>Mozogjunk együtt!</h1>
+    <p class="lead">Ülj le kényelmesen a kamera elé. A kis barátod mindent utánoz, amit csinálsz, mint egy tükörkép.</p>
+    <h2>Kivel tornázol ma?</h2>
+    <div class="chars" id="chars"></div>
+    <h2>Évszak</h2>
+    <div class="chips" id="seasons"></div>
     <h2>Kamera</h2>
-    <div class="row">
-      <button class="btn" data-src="webcam">💻 Webkamera</button>
-      <button class="btn" data-src="ip">📡 IP kamera</button>
-      <button class="btn" data-src="file">🎞️ Videófájl</button>
-      <button class="btn" data-src="demo">✨ Bemutató (kamera nélkül)</button>
+    <div class="chips" id="cams"></div>
+    <div class="addcam" id="addCam" hidden>
+      <input id="camName" placeholder="Neve, pl. Nappali" maxlength="24">
+      <input id="camUrl" placeholder="rtsp://192.168.0.122:8554/cam" spellcheck="false">
+      <button class="chip on" id="camSave">Mentés</button>
     </div>
-    <div class="row" id="rowWebcam" hidden><select id="camSelect"></select></div>
-    <div id="rowIp" hidden>
-      <div class="row"><input type="text" id="ipUrl" placeholder="rtsp://192.168.0.122:8554/cam" spellcheck="false"></div>
-      <p class="hint">A kamera címe a go2rtc-ből. Ha nem tudja, hagyja így, és nyomja meg az Indulás gombot.</p>
+    <div class="opts">
+      <label><input type="checkbox" id="optPreview"> Kamerakép a sarokban</label>
+      <label><input type="checkbox" id="optSound" checked> Csilingelés</label>
     </div>
-    <div class="row" id="rowFile" hidden><input type="file" id="fileInput" accept="video/*"></div>
-    <div id="startRow"><button class="btn big" id="btnStart">Indulás ▶</button><div id="msg"></div></div>
+    <div class="foot"><button class="go" id="btnStart">Kezdjük! ▶</button><div id="msg"></div></div>
   </div>
 </div>
 
@@ -99,8 +107,9 @@ const S = {
 };
 const params = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
+const store = { get: (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
-// ---------------------------------------------------------------- renderer + scene
+// ---------------------------------------------------------------- renderer + fixed scene parts
 const canvas = $("scene");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 let pixelRatio = Math.min(devicePixelRatio, 1.75);
@@ -118,18 +127,15 @@ camera.position.set(0, 1.3, 5.0);
 const camTarget = new THREE.Vector3(0, 1.0, 0);
 camera.lookAt(camTarget);
 
-// sky dome with a soft vertical gradient
-{
-  const g = new THREE.SphereGeometry(60, 32, 16);
-  const m = new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { top: { value: new THREE.Color(0x8ccbea) }, bottom: { value: new THREE.Color(0xf7ead2) } },
-    vertexShader: "varying vec3 p; void main(){ p = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }",
-    fragmentShader: "uniform vec3 top; uniform vec3 bottom; varying vec3 p; void main(){ float t = smoothstep(-0.05, 0.55, p.y); gl_FragColor = vec4(mix(bottom, top, t), 1.); }",
-  });
-  scene.add(new THREE.Mesh(g, m));
-}
-scene.add(new THREE.HemisphereLight(0xfff6e8, 0x7da36a, 1.15));
+const skyMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: { top: { value: new THREE.Color() }, bottom: { value: new THREE.Color() } },
+  vertexShader: "varying vec3 p; void main(){ p = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }",
+  fragmentShader: "uniform vec3 top; uniform vec3 bottom; varying vec3 p; void main(){ float t = smoothstep(-0.05, 0.55, p.y); gl_FragColor = vec4(mix(bottom, top, t), 1.); }",
+});
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(60, 32, 16), skyMat));
+const hemi = new THREE.HemisphereLight(0xfff6e8, 0x7da36a, 1.15);
+scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff1dc, 2.1);
 sun.position.set(3, 6, 4);
 sun.castShadow = true;
@@ -142,255 +148,487 @@ rim.position.set(-3, 3, -4);
 scene.add(rim);
 
 const std = (color, rough = 0.8) => new THREE.MeshStandardMaterial({ color, roughness: rough });
+const at = (m, x, y, z) => { m.position.set(x, y, z); return m; };
 function shadowAll(o) { o.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } }); return o; }
 
-// rolling meadow
+const groundGeo = new THREE.PlaneGeometry(60, 60, 80, 80);
+groundGeo.rotateX(-Math.PI / 2);
 {
-  const g = new THREE.PlaneGeometry(60, 60, 80, 80);
-  g.rotateX(-Math.PI / 2);
-  const pos = g.attributes.position, colors = [];
-  const c1 = new THREE.Color(0x9fd27f), c2 = new THREE.Color(0x7fbf6a), tmp = new THREE.Color();
+  const pos = groundGeo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i), d = Math.hypot(x, z);
-    const h = d < 4 ? 0 : (Math.sin(x * 0.35) * Math.cos(z * 0.3) * 0.6 + Math.sin(x * 0.11 + z * 0.17) * 0.9) * Math.min(1, (d - 4) / 6);
-    pos.setY(i, h);
-    tmp.copy(c1).lerp(c2, 0.5 + 0.5 * Math.sin(x * 0.8 + z * 0.6));
-    colors.push(tmp.r, tmp.g, tmp.b);
+    pos.setY(i, d < 4 ? 0 : (Math.sin(x * 0.35) * Math.cos(z * 0.3) * 0.6 + Math.sin(x * 0.11 + z * 0.17) * 0.9) * Math.min(1, (d - 4) / 6));
   }
-  g.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-  g.computeVertexNormals();
-  const ground = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
-  ground.receiveShadow = true;
-  scene.add(ground);
+  groundGeo.setAttribute("color", new THREE.Float32BufferAttribute(new Float32Array(pos.count * 3), 3));
+  groundGeo.computeVertexNormals();
 }
-function tree(x, z, s = 1, hue = 0x6fb35a) {
-  const t = new THREE.Group();
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 1.2, 10), std(0x8a5a3b));
-  trunk.position.y = 0.6; t.add(trunk);
-  const leaf = std(hue, 0.9);
-  for (const [px, py, pz, r] of [[0, 1.55, 0, 0.75], [0.45, 1.3, 0.1, 0.5], [-0.42, 1.35, -0.05, 0.55], [0.1, 2.0, 0, 0.5]]) {
-    const b = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 2), leaf); b.position.set(px, py, pz); t.add(b);
-  }
-  t.position.set(x, 0, z); t.scale.setScalar(s);
-  scene.add(shadowAll(t));
-}
-tree(-3.2, -2.5, 1.3); tree(3.4, -3.2, 1.5, 0x5fa457); tree(-5.5, -6, 1.8, 0x7dbb62); tree(6, -7, 2, 0x69ad5c); tree(1.5, -9, 2.2, 0x78b860); tree(-1.8, -10, 1.9);
-// apple tree accents
-for (let i = 0; i < 7; i++) {
-  const a = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 8), std(0xe0483e, 0.5));
-  const ang = i * 0.9;
-  a.position.set(-3.2 + Math.cos(ang) * 0.75 * 1.3, 1.6 * 1.3 + Math.sin(i * 1.7) * 0.4, -2.5 + Math.sin(ang) * 0.6 + 0.4);
-  scene.add(a);
-}
-// flowers
-{
-  const petal = new THREE.SphereGeometry(0.045, 8, 6), center = new THREE.SphereGeometry(0.03, 8, 6);
-  const cols = [0xffffff, 0xf7c1d9, 0xfde58a, 0xc9b6f2, 0xffb08a];
-  const centerMat = std(0xf2b233);
-  for (let i = 0; i < 90; i++) {
-    const r = 1.4 + Math.random() * 6, a = Math.random() * Math.PI * 2;
-    const x = Math.cos(a) * r, z = Math.sin(a) * r - 1;
-    if (Math.abs(x) < 0.9 && z > -0.8 && z < 2.5) continue;
-    const f = new THREE.Group(), pm = std(cols[i % cols.length], 0.7);
-    for (let k = 0; k < 5; k++) { const p = new THREE.Mesh(petal, pm); p.position.set(Math.cos(k * 1.256) * 0.05, 0, Math.sin(k * 1.256) * 0.05); f.add(p); }
-    f.add(new THREE.Mesh(center, centerMat));
-    f.position.set(x, 0.05, z);
-    scene.add(f);
-  }
+const ground = new THREE.Mesh(groundGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
+ground.receiveShadow = true;
+scene.add(ground);
+function paintGround(a, b) {
+  const pos = groundGeo.attributes.position, col = groundGeo.attributes.color, c1 = new THREE.Color(a), c2 = new THREE.Color(b), t = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) { t.copy(c1).lerp(c2, 0.5 + 0.5 * Math.sin(pos.getX(i) * 0.8 + pos.getZ(i) * 0.6)); col.setXYZ(i, t.r, t.g, t.b); }
+  col.needsUpdate = true;
 }
 // tree stump to sit on
 {
   const st = new THREE.Group();
-  const bark = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, 0.45, 20), std(0x8d5f3e));
-  bark.position.y = 0.225; st.add(bark);
-  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.02, 20), std(0xe2c08d));
-  top.position.y = 0.455; st.add(top);
+  st.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, 0.45, 20), std(0x8d5f3e)), 0, 0.225, 0));
+  st.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.02, 20), std(0xe2c08d)), 0, 0.455, 0));
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.012, 6, 24), std(0xc49a68));
   ring.rotation.x = Math.PI / 2; ring.position.y = 0.468; st.add(ring);
   scene.add(shadowAll(st));
 }
-// butterflies
+
+// ---------------------------------------------------------------- seasons
+const SEASONS = {
+  spring: { name: "Tavasz", em: "🌷", sky: [0x9fd6f2, 0xfbe6ee], fog: 0xe8efe6, ground: [0xb2de8f, 0x93cc79], hemi: [0xfff4f2, 0x8fbf7a], sun: 0xfff0e6, sunI: 2.0,
+            leaves: [0x9fd884, 0xf7c4d8, 0xa9dc8a, 0xf3b3cc, 0x8fcf78, 0xb9e39a], flowers: [0xffffff, 0xf7c1d9, 0xfde58a, 0xc9b6f2], fall: "petal", butterflies: true },
+  summer: { name: "Nyár", em: "☀️", sky: [0x8ccbea, 0xf7ead2], fog: 0xcfe9e4, ground: [0x9fd27f, 0x7fbf6a], hemi: [0xfff6e8, 0x7da36a], sun: 0xfff1dc, sunI: 2.1,
+            leaves: [0x6fb35a, 0x5fa457, 0x7dbb62, 0x69ad5c, 0x78b860, 0x6fb35a], flowers: [0xffffff, 0xf7c1d9, 0xfde58a, 0xc9b6f2, 0xffb08a], apples: true, butterflies: true },
+  autumn: { name: "Ősz", em: "🍂", sky: [0x9cc3df, 0xf8d8b4], fog: 0xeedcc6, ground: [0xbfb36a, 0xa99a58], hemi: [0xfff0dc, 0x9a8a5a], sun: 0xffe2bd, sunI: 2.0,
+            leaves: [0xe58a3a, 0xd35d3a, 0xe8b84a, 0xc8502f, 0xf0a347, 0xd9733a], fall: "leaf", pumpkins: true },
+  winter: { name: "Tél", em: "🎄", sky: [0x7d9ccc, 0xf6dbe4], fog: 0xe3e8f3, ground: [0xf7fafd, 0xe3ecf6], hemi: [0xf2f5ff, 0xb9c6dc], sun: 0xfff1e4, sunI: 1.6,
+            pines: true, fall: "snow", xmas: true },
+};
+function autoSeason() { const m = new Date().getMonth() + 1; return m >= 3 && m <= 5 ? "spring" : m <= 8 && m >= 6 ? "summer" : m >= 9 && m <= 11 ? "autumn" : "winter"; }
+
+const TREE_SPOTS = [[-3.2, -2.5, 1.3], [3.4, -3.2, 1.5], [-5.5, -6, 1.8], [6, -7, 2], [1.5, -9, 2.2], [-1.8, -10, 1.9], [-7.5, -3.5, 1.6], [8, -4, 1.7]];
+function leafyTree(g, x, z, s, color) {
+  const t = new THREE.Group();
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 1.2, 10), std(0x8a5a3b)); trunk.position.y = 0.6; t.add(trunk);
+  const leaf = std(color, 0.9);
+  for (const [px, py, pz, r] of [[0, 1.55, 0, 0.75], [0.45, 1.3, 0.1, 0.5], [-0.42, 1.35, -0.05, 0.55], [0.1, 2.0, 0, 0.5]]) {
+    const b = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 2), leaf); b.position.set(px, py, pz); t.add(b);
+  }
+  t.position.set(x, 0, z); t.scale.setScalar(s); g.add(shadowAll(t)); return t;
+}
+function pineTree(g, x, z, s, snowy = true) {
+  const t = new THREE.Group();
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 0.6, 8), std(0x6e4a33)); trunk.position.y = 0.3; t.add(trunk);
+  const green = std(0x2f6f55, 0.85), snow = std(0xffffff, 0.7);
+  [[0.85, 1.0, 0.75], [0.66, 0.9, 1.35], [0.45, 0.8, 1.9]].forEach(([r, h, y]) => {
+    const c = new THREE.Mesh(new THREE.ConeGeometry(r, h, 14), green); c.position.y = y; t.add(c);
+    if (snowy) { const sc = new THREE.Mesh(new THREE.ConeGeometry(r * 0.55, h * 0.5, 14), snow); sc.position.y = y + h * 0.27; t.add(sc); }
+  });
+  t.position.set(x, 0, z); t.scale.setScalar(s); g.add(shadowAll(t)); return t;
+}
+function flowers(g, colors, count = 90) {
+  const petal = new THREE.SphereGeometry(0.045, 8, 6), center = new THREE.SphereGeometry(0.03, 8, 6), centerMat = std(0xf2b233);
+  const mats = colors.map((c) => std(c, 0.7));
+  for (let i = 0; i < count; i++) {
+    const r = 1.4 + Math.random() * 6, a = Math.random() * Math.PI * 2, x = Math.cos(a) * r, z = Math.sin(a) * r - 1;
+    if (Math.abs(x) < 0.9 && z > -0.8 && z < 2.5) continue;
+    const f = new THREE.Group(), pm = mats[i % mats.length];
+    for (let k = 0; k < 5; k++) { const p = new THREE.Mesh(petal, pm); p.position.set(Math.cos(k * 1.256) * 0.05, 0, Math.sin(k * 1.256) * 0.05); f.add(p); }
+    f.add(new THREE.Mesh(center, centerMat)); f.position.set(x, 0.05, z); g.add(f);
+  }
+}
+function scatter(g, count, make) {
+  for (let i = 0; i < count; i++) {
+    const r = 1.2 + Math.random() * 6, a = Math.random() * Math.PI * 2, x = Math.cos(a) * r, z = Math.sin(a) * r - 1;
+    if (Math.abs(x) < 0.8 && z > -0.7 && z < 2.6) continue;
+    const m = make(i); m.position.x = x; m.position.z = z; m.rotation.y = Math.random() * 6.28; g.add(m);
+  }
+}
+function pumpkin(g, x, z, s) {
+  const p = new THREE.Group(), m = std(0xf08a2c, 0.6);
+  for (let k = 0; k < 6; k++) { const seg = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), m); seg.scale.set(0.6, 0.85, 1); seg.position.set(Math.cos(k * 1.047) * 0.07, 0.13, Math.sin(k * 1.047) * 0.07); seg.rotation.y = -k * 1.047; p.add(seg); }
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 0.08, 6), std(0x5d7a3a)); stem.position.y = 0.28; p.add(stem);
+  p.position.set(x, 0, z); p.scale.setScalar(s); g.add(shadowAll(p));
+}
+function mushroom(g, x, z, s) {
+  const m = new THREE.Group();
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.12, 10), std(0xfff4e6)); stem.position.y = 0.06; m.add(stem);
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), std(0xd9443a, 0.5)); cap.position.y = 0.11; m.add(cap);
+  for (let k = 0; k < 4; k++) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.014, 6, 4), std(0xffffff)); const a = k * 1.6; d.position.set(Math.cos(a) * 0.05, 0.17, Math.sin(a) * 0.05); m.add(d); }
+  m.position.set(x, 0, z); m.scale.setScalar(s); g.add(shadowAll(m));
+}
+const twinkles = [];
+function christmasTree(g, x, z, s) {
+  const t = pineTree(g, x, z, s, false);
+  const cols = [0xff4d4d, 0xffd34d, 0x4dc3ff, 0xff8de1, 0x7dff8a, 0xffffff];
+  const bulb = new THREE.SphereGeometry(0.045, 8, 6);
+  for (let i = 0; i < 46; i++) {
+    const h = 0.5 + (i / 46) * 1.75, r = 0.82 * (1 - (h - 0.4) / 2.0) + 0.05, a = i * 2.4;
+    const m = new THREE.Mesh(bulb, new THREE.MeshBasicMaterial({ color: cols[i % cols.length] }));
+    m.position.set(Math.cos(a) * r, h, Math.sin(a) * r); t.add(m);
+    twinkles.push({ m, base: new THREE.Color(cols[i % cols.length]), ph: Math.random() * 6.28 });
+  }
+  for (let i = 0; i < 10; i++) {
+    const h = 0.6 + i * 0.16, r = 0.82 * (1 - (h - 0.4) / 2.0) + 0.06, a = i * 1.9 + 1;
+    const o = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 10), new THREE.MeshStandardMaterial({ color: [0xd8322f, 0xe8b33a, 0x3f7fd8][i % 3], roughness: 0.2, metalness: 0.4 }));
+    o.position.set(Math.cos(a) * r, h, Math.sin(a) * r); t.add(o);
+  }
+  const starShape = new THREE.Shape();
+  for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.08 : 0.19, a = i / 10 * Math.PI * 2 + Math.PI / 2; i ? starShape.lineTo(Math.cos(a) * r, Math.sin(a) * r) : starShape.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+  const star = new THREE.Mesh(new THREE.ExtrudeGeometry(starShape, { depth: 0.05, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.015, bevelSegments: 2 }), new THREE.MeshStandardMaterial({ color: 0xffd34d, emissive: 0xffb300, emissiveIntensity: 0.9, roughness: 0.3 }));
+  star.position.set(0, 2.42, -0.025); t.add(star);
+  const glow = new THREE.PointLight(0xffc27a, 2.2, 4.5); glow.position.set(0, 1.2, 0.8); t.add(glow);
+  const presents = [[0.55, 0.35, 0xd8322f, 0xffd34d], [-0.5, 0.42, 0x3f8fd8, 0xffffff], [0.05, 0.62, 0x58b36a, 0xd8322f], [0.75, -0.25, 0xf2c94c, 0xd8322f]];
+  for (const [px, pz, c, rc] of presents) {
+    const b = new THREE.Group(), sz = 0.22 + Math.random() * 0.1;
+    b.add(new THREE.Mesh(new THREE.BoxGeometry(sz, sz * 0.85, sz), std(c, 0.6)));
+    const rm = std(rc, 0.4);
+    b.add(new THREE.Mesh(new THREE.BoxGeometry(sz * 1.02, sz * 0.87, sz * 0.18), rm));
+    b.add(new THREE.Mesh(new THREE.BoxGeometry(sz * 0.18, sz * 0.87, sz * 1.02), rm));
+    for (const sgn of [-1, 1]) { const bow = new THREE.Mesh(new THREE.TorusGeometry(sz * 0.14, sz * 0.05, 6, 12), rm); bow.position.set(sgn * sz * 0.12, sz * 0.5, 0); bow.rotation.y = Math.PI / 2; bow.rotation.z = sgn * 0.6; b.add(bow); }
+    b.position.set(px, sz * 0.425, pz); b.rotation.y = Math.random(); t.add(shadowAll(b));
+  }
+}
+function snowman(g, x, z, s) {
+  const m = new THREE.Group(), snow = std(0xffffff, 0.75);
+  [[0.38, 0.33], [0.28, 0.85], [0.21, 1.25]].forEach(([r, y]) => m.add(at(new THREE.Mesh(new THREE.SphereGeometry(r, 24, 18), snow), 0, y, 0)));
+  const coal = std(0x222222, 0.4);
+  for (const sx of [-1, 1]) m.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 6), coal), sx * 0.075, 1.31, 0.18));
+  for (let i = 0; i < 3; i++) m.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), coal), 0, 0.98 - i * 0.13, 0.26 - i * 0.012));
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.18, 10), std(0xf28b2c, 0.5)); nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.25, 0.28); m.add(nose);
+  const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.055, 10, 24), std(0xd8322f, 0.9)); scarf.rotation.x = Math.PI / 2; scarf.position.y = 1.07; m.add(scarf);
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.26, 0.04), std(0xd8322f, 0.9)); tail.position.set(0.12, 0.95, 0.17); tail.rotation.z = 0.2; m.add(tail);
+  const hat = new THREE.Group(); hat.position.y = 1.42;
+  hat.add(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.025, 20), std(0x2b2b33, 0.6)));
+  hat.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.22, 20), std(0x2b2b33, 0.6)), 0, 0.11, 0));
+  hat.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.133, 0.133, 0.045, 20), std(0xd8322f, 0.6)), 0, 0.04, 0));
+  hat.rotation.z = -0.12; m.add(hat);
+  for (const sx of [-1, 1]) { const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.018, 0.45, 5), std(0x6e4a33)); arm.position.set(sx * 0.42, 0.95, 0); arm.rotation.z = sx * -1.0; m.add(arm); }
+  m.position.set(x, 0, z); m.scale.setScalar(s); m.rotation.y = 0.35; g.add(shadowAll(m));
+}
+// falling petals / leaves / snow
+function spriteTex(kind) {
+  const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d");
+  if (kind === "snow") { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 30); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.5, "rgba(255,255,255,.8)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }
+  else { g.fillStyle = "#fff"; g.beginPath(); g.ellipse(32, 32, kind === "leaf" ? 26 : 18, kind === "leaf" ? 14 : 12, 0.6, 0, 7); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+let fallers = null;
+function makeFallers(g, kind) {
+  const n = kind === "snow" ? 1100 : 140, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), ph = new Float32Array(n);
+  const palette = kind === "snow" ? [0xffffff] : kind === "leaf" ? [0xe58a3a, 0xd35d3a, 0xe8b84a, 0xc8502f] : [0xffd1e0, 0xf7b6cf, 0xffffff];
+  const c = new THREE.Color();
+  for (let i = 0; i < n; i++) {
+    pos[i * 3] = (Math.random() - 0.5) * 12; pos[i * 3 + 1] = Math.random() * 5; pos[i * 3 + 2] = -7 + Math.random() * 10;
+    c.set(palette[i % palette.length]); col.set([c.r, c.g, c.b], i * 3); ph[i] = Math.random() * 6.28;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: kind === "snow" ? 0.06 : 0.11, map: spriteTex(kind), vertexColors: true, transparent: true, depthWrite: false, alphaTest: 0.02 }));
+  g.add(pts);
+  fallers = { pts, ph, speed: kind === "snow" ? 0.35 : 0.3, sway: kind === "snow" ? 0.15 : 0.35 };
+}
+function updateFallers(dt, t) {
+  if (!fallers) return;
+  const p = fallers.pts.geometry.attributes.position, a = p.array;
+  for (let i = 0; i < fallers.ph.length; i++) {
+    a[i * 3 + 1] -= fallers.speed * dt * (0.7 + (i % 5) * 0.12);
+    a[i * 3] += Math.sin(t * 0.9 + fallers.ph[i]) * fallers.sway * dt;
+    if (a[i * 3 + 1] < 0) { a[i * 3 + 1] = 5; a[i * 3] = (Math.random() - 0.5) * 12; }
+  }
+  p.needsUpdate = true;
+}
 const butterflies = [];
-for (let i = 0; i < 4; i++) {
-  const b = new THREE.Group();
-  const wm = new THREE.MeshStandardMaterial({ color: [0xffc857, 0xf28fb5, 0x9ad0f5, 0xffffff][i], side: THREE.DoubleSide, roughness: 0.6 });
-  const wg = new THREE.CircleGeometry(0.07, 12);
-  const l = new THREE.Mesh(wg, wm), r = new THREE.Mesh(wg, wm);
-  l.position.x = -0.06; r.position.x = 0.06;
-  const lp = new THREE.Group(), rp = new THREE.Group(); lp.add(l); rp.add(r);
-  b.add(lp, rp);
-  b.userData = { lp, rp, phase: i * 1.7, r: 1.6 + i * 0.5, h: 1.2 + i * 0.25, sp: 0.18 + i * 0.05 };
-  scene.add(b); butterflies.push(b);
+function makeButterflies(g) {
+  for (let i = 0; i < 4; i++) {
+    const b = new THREE.Group();
+    const wm = new THREE.MeshStandardMaterial({ color: [0xffc857, 0xf28fb5, 0x9ad0f5, 0xffffff][i], side: THREE.DoubleSide, roughness: 0.6 });
+    const wg = new THREE.CircleGeometry(0.07, 12), lp = new THREE.Group(), rp = new THREE.Group();
+    const l = new THREE.Mesh(wg, wm), r = new THREE.Mesh(wg, wm); l.position.x = -0.06; r.position.x = 0.06; lp.add(l); rp.add(r); b.add(lp, rp);
+    b.userData = { lp, rp, phase: i * 1.7, r: 1.6 + i * 0.5, h: 1.2 + i * 0.25, sp: 0.18 + i * 0.05 };
+    g.add(b); butterflies.push(b);
+  }
+}
+let seasonGroup = null, seasonId = null;
+function setSeason(id) {
+  const P = SEASONS[id] || SEASONS.summer;
+  seasonId = id;
+  if (seasonGroup) { scene.remove(seasonGroup); seasonGroup.traverse((o) => { o.geometry?.dispose(); if (o.material) { o.material.map?.dispose(); o.material.dispose(); } }); }
+  fallers = null; butterflies.length = 0; twinkles.length = 0;
+  const g = seasonGroup = new THREE.Group(); scene.add(g);
+  skyMat.uniforms.top.value.set(P.sky[0]); skyMat.uniforms.bottom.value.set(P.sky[1]);
+  scene.fog.color.set(P.fog); hemi.color.set(P.hemi[0]); hemi.groundColor.set(P.hemi[1]); sun.color.set(P.sun); sun.intensity = P.sunI;
+  paintGround(P.ground[0], P.ground[1]);
+  if (P.pines) TREE_SPOTS.forEach(([x, z, s]) => pineTree(g, x, z, s * 0.95));
+  else TREE_SPOTS.forEach(([x, z, s], i) => leafyTree(g, x, z, s, P.leaves[i % P.leaves.length]));
+  if (P.apples) for (let i = 0; i < 7; i++) {
+    const a = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 8), std(0xe0483e, 0.5)), ang = i * 0.9;
+    a.position.set(-3.2 + Math.cos(ang) * 0.97, 2.08 + Math.sin(i * 1.7) * 0.4, -2.5 + Math.sin(ang) * 0.6 + 0.4); g.add(a);
+  }
+  if (P.flowers) flowers(g, P.flowers);
+  if (P.pumpkins) {
+    pumpkin(g, -1.6, -0.6, 1.1); pumpkin(g, -2.0, -0.2, 0.75); pumpkin(g, 1.8, -0.9, 0.9);
+    mushroom(g, 1.3, 0.3, 1.2); mushroom(g, 1.45, 0.2, 0.8); mushroom(g, -1.2, 0.6, 1);
+    const lg = new THREE.CircleGeometry(0.06, 6), lm = P.leaves.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, side: THREE.DoubleSide }));
+    scatter(g, 160, (i) => { const m = new THREE.Mesh(lg, lm[i % lm.length]); m.rotation.x = -Math.PI / 2; m.scale.set(1, 0.6, 1); m.position.y = 0.012; return m; });
+  }
+  if (P.xmas) {
+    christmasTree(g, 2.0, -1.6, 0.85); snowman(g, -2.0, -1.2, 0.8);
+    const snow = std(0xffffff, 0.8), mg = new THREE.SphereGeometry(0.3, 14, 10);
+    scatter(g, 26, () => { const m = new THREE.Mesh(mg, snow); m.scale.set(1 + Math.random(), 0.25, 1 + Math.random()); return m; });
+    const cap = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.04, 8, 28), snow); cap.rotation.x = Math.PI / 2; cap.position.y = 0.465; g.add(cap);
+  }
+  if (P.fall) makeFallers(g, P.fall);
+  if (P.butterflies) makeButterflies(g);
 }
 
-// ---------------------------------------------------------------- animals
-const ANIMALS = [
-  { id: "fox", name: "Róka", em: "🦊" },
-  { id: "bunny", name: "Nyuszi", em: "🐰" },
-  { id: "frog", name: "Béka", em: "🐸" },
-  { id: "raccoon", name: "Mosómedve", em: "🦝" },
-  { id: "mouse", name: "Egérke", em: "🐭" },
+// ---------------------------------------------------------------- characters
+const CHARS = [
+  { id: "fox", name: "Róka", em: "🦊" }, { id: "bunny", name: "Nyuszi", em: "🐰" }, { id: "cat", name: "Cica", em: "🐱" },
+  { id: "vizsla", name: "Vizsla", em: "🐕" }, { id: "frog", name: "Béka", em: "🐸" }, { id: "raccoon", name: "Mosómedve", em: "🦝" },
+  { id: "mouse", name: "Egérke", em: "🐭" }, { id: "reindeer", name: "Rénszarvas", em: "🦌" }, { id: "santa", name: "Mikulás", em: "🎅" },
+  { id: "mrsclaus", name: "Mikulásné", em: "🤶" }, { id: "penguin", name: "Pingvin", em: "🐧" }, { id: "polarbear", name: "Jegesmedve", em: "🐻" },
+  { id: "owl", name: "Bagoly", em: "🦉" },
 ];
-const PALETTE = {
-  fox:     { fur: 0xe9823c, light: 0xfff3e2, dark: 0x4a3328, paw: 0x4a3328, inner: 0xfff3e2, nose: 0x2b2220, frog: false },
-  bunny:   { fur: 0xf4ede4, light: 0xffffff, dark: 0xe2d4c4, paw: 0xfdf8f2, inner: 0xf6b5c6, nose: 0xf08aa6, frog: false },
-  frog:    { fur: 0x7cc96b, light: 0xe8f5c4, dark: 0x5aa850, paw: 0x8fd57c, inner: 0xe8f5c4, nose: 0x3e7a35, frog: true },
-  raccoon: { fur: 0x9a95a0, light: 0xefeae6, dark: 0x3b3840, paw: 0x3b3840, inner: 0xefeae6, nose: 0x262428, frog: false },
-  mouse:   { fur: 0xc4b6ae, light: 0xf6efe9, dark: 0xa89890, paw: 0xf4b6c2, inner: 0xf4b6c2, nose: 0xf08aa6, frog: false },
+// head, body, belly, arm, hand, leg, foot, muzzle, nose, inner, dark (unset values fall back sensibly)
+const PAL = {
+  fox:       { head: 0xe9823c, belly: 0xfff3e2, hand: 0x4a3328, muzzle: 0xfff3e2, nose: 0x2b2220, inner: 0xfff3e2, dark: 0x4a3328 },
+  bunny:     { head: 0xf4ede4, belly: 0xffffff, hand: 0xfdf8f2, muzzle: 0xffffff, nose: 0xf08aa6, inner: 0xf6b5c6 },
+  cat:       { head: 0xf2b475, belly: 0xfff4e8, hand: 0xfff4e8, muzzle: 0xfff4e8, nose: 0xf08aa6, inner: 0xf6b5c6, dark: 0xd98a45 },
+  vizsla:    { head: 0xc9773d, belly: 0xdc9560, hand: 0xc9773d, muzzle: 0xd78c56, nose: 0x7a4030, inner: 0xa65a2a, dark: 0xa65a2a },
+  frog:      { head: 0x7cc96b, belly: 0xe8f5c4, hand: 0x8fd57c, nose: 0x3e7a35, gloss: true },
+  raccoon:   { head: 0x9a95a0, belly: 0xefeae6, hand: 0x3b3840, muzzle: 0xefeae6, nose: 0x262428, inner: 0xefeae6, dark: 0x3b3840 },
+  mouse:     { head: 0xc4b6ae, belly: 0xf6efe9, hand: 0xf4b6c2, muzzle: 0xf6efe9, nose: 0xf08aa6, inner: 0xf4b6c2 },
+  reindeer:  { head: 0x9b6b4a, belly: 0xf1e2cc, hand: 0x4f382b, muzzle: 0xe9d4b6, nose: 0xe0302e, inner: 0xf1e2cc, dark: 0xd2b48a },
+  santa:     { head: 0xf6d2bc, body: 0xd6302e, belly: 0xffffff, arm: 0xd6302e, hand: 0xffffff, leg: 0xd6302e, foot: 0x2b2626, nose: 0xf0a994, skin: true },
+  mrsclaus:  { head: 0xf6d2bc, body: 0xc8302e, belly: 0xfbf6ee, arm: 0xc8302e, hand: 0xf6d2bc, leg: 0xc8302e, foot: 0x3a2a24, nose: 0xf0a994, skin: true },
+  penguin:   { head: 0x2f3644, belly: 0xfbfbf8, hand: 0x2f3644, foot: 0xf2a33a, nose: 0xf2a33a, gloss: true },
+  polarbear: { head: 0xf6f3ec, belly: 0xfffefa, hand: 0xf6f3ec, muzzle: 0xfffdf7, nose: 0x2b2626, inner: 0xe9e2d6 },
+  owl:       { head: 0xa47b5a, belly: 0xefdcc0, arm: 0x8a6446, hand: 0x8a6446, foot: 0xf2a33a, nose: 0xf2a33a, inner: 0xefdcc0, dark: 0x7a573c },
 };
-function fur(color, frog) {
-  if (frog) return new THREE.MeshPhysicalMaterial({ color, roughness: 0.38, clearcoat: 0.4, clearcoatRoughness: 0.5 });
+function furMat(color, kind) {
+  if (kind === "gloss") return new THREE.MeshPhysicalMaterial({ color, roughness: 0.4, clearcoat: 0.4, clearcoatRoughness: 0.5 });
+  if (kind === "skin") return new THREE.MeshPhysicalMaterial({ color, roughness: 0.6, sheen: 0.4, sheenColor: new THREE.Color(0xffd8c8) });
   return new THREE.MeshPhysicalMaterial({ color, roughness: 0.9, sheen: 1, sheenRoughness: 0.5, sheenColor: new THREE.Color(color).lerp(new THREE.Color(0xffffff), 0.5) });
 }
 const eyeMat = new THREE.MeshStandardMaterial({ color: 0x1d1a1a, roughness: 0.12 });
+const whiteEye = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 });
 const shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
 const blushMat = new THREE.MeshBasicMaterial({ color: 0xff9aa8, transparent: true, opacity: 0.55, depthWrite: false });
-const Z = new THREE.Vector3(0, 0, 1), DOWN = new THREE.Vector3(0, -1, 0);
+const goldMat = new THREE.MeshStandardMaterial({ color: 0xe8b84a, roughness: 0.25, metalness: 0.7 });
+const Z = new THREE.Vector3(0, 0, 1), DOWN = new THREE.Vector3(0, -1, 0), V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-function mesh(geo, mat, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) {
-  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); return m;
-}
-// place a flattened feature on the head surface, facing outwards
+function mesh(geo, mat, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); return m; }
+const sph = (r, seg = 20) => new THREE.SphereGeometry(r, seg, Math.max(8, Math.round(seg * 0.7)));
 function onSurface(parent, obj, center, dir, r) {
-  const d = dir.clone().normalize();
-  obj.position.copy(center).addScaledVector(d, r);
-  obj.quaternion.setFromUnitVectors(Z, d);
-  parent.add(obj);
-  return obj;
+  const d = dir.clone().normalize(); obj.position.copy(center).addScaledVector(d, r); obj.quaternion.setFromUnitVectors(Z, d); parent.add(obj); return obj;
+}
+function capsuleBetween(parent, a, b, r, mat) {
+  const d = b.clone().sub(a), len = d.length();
+  const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, Math.max(0.001, len), 5, 10), mat);
+  m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); parent.add(m); return m;
 }
 function segment(parent, len, radius, mat, tipRadius = 0, tipMat = null, tipScale = [1, 1, 1], tipOffset = [0, 0, 0]) {
   const g = new THREE.Group();
   g.add(mesh(new THREE.CapsuleGeometry(radius, Math.max(0.001, len - 2 * radius), 6, 14), mat, 0, -len / 2, 0));
-  if (tipRadius) g.add(mesh(new THREE.SphereGeometry(tipRadius, 18, 12), tipMat || mat, tipOffset[0], -len + tipOffset[1], tipOffset[2], ...tipScale));
-  g.userData.len = len;
-  parent.add(g);
-  return g;
+  if (tipRadius) g.add(mesh(sph(tipRadius, 18), tipMat || mat, tipOffset[0], -len + tipOffset[1], tipOffset[2], ...tipScale));
+  g.userData.len = len; parent.add(g); return g;
 }
 
 function makeAnimal(id) {
-  const P = PALETTE[id], frog = P.frog;
-  const M = { fur: fur(P.fur, frog), light: fur(P.light, frog), dark: fur(P.dark, frog), paw: fur(P.paw, frog), inner: fur(P.inner, frog), nose: new THREE.MeshStandardMaterial({ color: P.nose, roughness: 0.3 }) };
+  const P = PAL[id], kind = P.gloss ? "gloss" : null;
+  const mk = (c, k = kind) => furMat(c, k);
+  const M = {
+    head: mk(P.head, P.skin ? "skin" : kind), body: mk(P.body ?? P.head), belly: mk(P.belly ?? P.head), arm: mk(P.arm ?? P.body ?? P.head),
+    hand: mk(P.hand ?? P.head, id === "mrsclaus" ? "skin" : kind), leg: mk(P.leg ?? P.body ?? P.head), foot: mk(P.foot ?? P.hand ?? P.head),
+    muzzle: mk(P.muzzle ?? P.belly ?? P.head), inner: mk(P.inner ?? P.belly ?? P.head), dark: mk(P.dark ?? P.head),
+    nose: new THREE.MeshStandardMaterial({ color: P.nose ?? 0x222222, roughness: id === "reindeer" ? 0.15 : 0.35, emissive: id === "reindeer" ? 0x7a0000 : 0x000000 }),
+  };
   const root = new THREE.Group();
-  const A = { root, id, blink: [], ears: [], tail: null, t0: Math.random() * 10 };
+  const A = { root, id, blink: [], ears: [], tail: null, wag: id === "vizsla" ? 6 : 1.4, t0: Math.random() * 10 };
 
   // body
   const body = new THREE.Group(); body.position.y = 0.47; root.add(body); A.body = body;
-  body.add(mesh(new THREE.SphereGeometry(0.3, 32, 24), M.fur, 0, 0.3, 0, 1, frog ? 1.0 : 1.12, 0.9));
-  body.add(mesh(new THREE.SphereGeometry(0.22, 28, 20), M.light, 0, 0.26, 0.15, 1, 1.1, 0.55));
+  const round = id === "frog" || id === "penguin" || id === "owl";
+  body.add(mesh(sph(0.3, 32), M.body, 0, 0.3, 0, id === "santa" ? 1.08 : 1, round ? 1.05 : 1.12, id === "santa" ? 1.0 : 0.9));
+  if (id === "penguin") body.add(mesh(sph(0.26, 28), M.belly, 0, 0.28, 0.09, 1, 1.15, 0.85));
+  else if (id === "santa") {
+    body.add(mesh(new THREE.BoxGeometry(0.1, 0.62, 0.05), M.belly, 0, 0.32, 0.27, 1, 1, 1).rotateX(-0.08));
+    const belt = mesh(new THREE.TorusGeometry(0.3, 0.035, 8, 32), new THREE.MeshStandardMaterial({ color: 0x1f1b1b, roughness: 0.4 }), 0, 0.2, 0, 1.08, 1, 1.0); belt.rotation.x = Math.PI / 2; body.add(belt);
+    body.add(mesh(new THREE.BoxGeometry(0.11, 0.09, 0.03), goldMat, 0, 0.2, 0.33));
+  } else if (id === "mrsclaus") {
+    body.add(mesh(sph(0.22, 28), M.belly, 0, 0.22, 0.15, 1, 1.15, 0.55));
+    const hem = mesh(new THREE.TorusGeometry(0.29, 0.04, 8, 32), M.belly, 0, 0.02, 0, 1, 1, 0.92); hem.rotation.x = Math.PI / 2; body.add(hem);
+  } else body.add(mesh(sph(0.22, 28), M.belly, 0, 0.26, 0.15, 1, 1.1, 0.55));
 
   // head
   const head = new THREE.Group(); head.position.set(0, 1.08, 0.02); root.add(head); A.head = head;
-  const hc = new THREE.Vector3(0, 0.27, 0), hr = 0.34;
-  const skull = mesh(new THREE.SphereGeometry(hr, 40, 28), M.fur, hc.x, hc.y, hc.z, frog ? 1.18 : 1.08, frog ? 0.86 : 1, 1);
-  head.add(skull);
+  const hc = V(0, 0.27, 0), hr = 0.34;
+  const hs = { frog: [1.18, 0.86, 1], owl: [1.12, 0.95, 1], penguin: [1.0, 1.0, 1], santa: [1.0, 1.02, 1], mrsclaus: [1.0, 1.02, 1] }[id] || [1.08, 1, 1];
+  head.add(mesh(sph(hr, 40), M.head, hc.x, hc.y, hc.z, ...hs));
 
   // eyes
-  if (frog) {
+  const beadEyes = (spread = 0.36, up = 0.12, size = 0.058, out = 0.97) => {
+    for (const s of [-1, 1]) {
+      const eg = new THREE.Group(); onSurface(head, eg, hc, V(s * spread, up, 0.92), hr * out);
+      eg.add(mesh(sph(size, 20), eyeMat, 0, 0, 0, 1, 1.12, 0.55));
+      eg.add(mesh(sph(size * 0.33, 10), shineMat, size * 0.31, size * 0.45, size * 0.5));
+      eg.add(mesh(sph(size * 0.16, 8), shineMat, -size * 0.3, -size * 0.3, size * 0.5));
+      A.blink.push(eg);
+    }
+  };
+  const blush = (x = 0.62, y = -0.22, z = 0.75, r = 1.0) => { for (const s of [-1, 1]) onSurface(head, mesh(sph(0.052, 16), blushMat, 0, 0, 0, 1.2, 0.75, 0.2), hc, V(s * x, y, z), hr * r); };
+  if (id === "frog") {
     for (const s of [-1, 1]) {
       const eg = new THREE.Group(); eg.position.set(s * 0.17, 0.5, 0.12); head.add(eg);
-      eg.add(mesh(new THREE.SphereGeometry(0.12, 24, 16), M.fur));
-      eg.add(mesh(new THREE.SphereGeometry(0.095, 24, 16), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 }), 0, 0.01, 0.04));
-      const pupil = mesh(new THREE.SphereGeometry(0.06, 20, 14), eyeMat, 0, 0.01, 0.1, 1, 1, 0.6); eg.add(pupil);
-      pupil.add(mesh(new THREE.SphereGeometry(0.018, 10, 8), shineMat, 0.022, 0.025, 0.045));
-      A.blink.push(eg);
+      eg.add(mesh(sph(0.12, 24), M.head)); eg.add(mesh(sph(0.095, 24), whiteEye, 0, 0.01, 0.04));
+      const pupil = mesh(sph(0.06, 20), eyeMat, 0, 0.01, 0.1, 1, 1, 0.6); eg.add(pupil);
+      pupil.add(mesh(sph(0.018, 10), shineMat, 0.022, 0.025, 0.045)); A.blink.push(eg);
     }
     const smile = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.014, 8, 32, Math.PI * 0.8), M.nose);
-    smile.rotation.z = Math.PI + Math.PI * 0.1; smile.position.set(0, 0.24, 0.3); smile.rotation.x = -0.25; head.add(smile);
-    for (const s of [-1, 1]) onSurface(head, mesh(new THREE.SphereGeometry(0.06, 16, 10), blushMat, 0, 0, 0, 1, 0.7, 0.2), hc, new THREE.Vector3(s * 0.75, -0.2, 0.62), hr * 1.12);
-  } else {
+    smile.rotation.set(-0.25, 0, Math.PI * 1.1); smile.position.set(0, 0.24, 0.3); head.add(smile);
+    for (const s of [-1, 1]) onSurface(head, mesh(sph(0.06, 16), blushMat, 0, 0, 0, 1, 0.7, 0.2), hc, V(s * 0.75, -0.2, 0.62), hr * 1.12);
+  } else if (id === "owl") {
     for (const s of [-1, 1]) {
-      const dir = new THREE.Vector3(s * 0.36, 0.12, 0.92);
-      if (id === "raccoon") onSurface(head, mesh(new THREE.SphereGeometry(0.1, 20, 14), M.dark, 0, 0, 0, 1.35, 0.85, 0.25), hc, new THREE.Vector3(s * 0.4, 0.1, 0.9), hr * 0.98);
-      const eg = new THREE.Group(); onSurface(head, eg, hc, dir, hr * 0.97);
-      eg.add(mesh(new THREE.SphereGeometry(0.058, 20, 14), eyeMat, 0, 0, 0, 1, 1.12, 0.55));
-      eg.add(mesh(new THREE.SphereGeometry(0.019, 10, 8), shineMat, 0.018, 0.026, 0.03));
-      eg.add(mesh(new THREE.SphereGeometry(0.009, 8, 6), shineMat, -0.017, -0.018, 0.03));
-      A.blink.push(eg);
-      onSurface(head, mesh(new THREE.SphereGeometry(0.052, 16, 10), blushMat, 0, 0, 0, 1.2, 0.75, 0.2), hc, new THREE.Vector3(s * 0.62, -0.22, 0.75), hr * 1.0);
+      onSurface(head, mesh(sph(0.16, 24), M.inner, 0, 0, 0, 1, 1, 0.3), hc, V(s * 0.38, 0.05, 0.92), hr * 0.93);
+      const eg = new THREE.Group(); onSurface(head, eg, hc, V(s * 0.38, 0.05, 0.92), hr * 1.02);
+      eg.add(mesh(sph(0.1, 22), whiteEye, 0, 0, 0, 1, 1, 0.45));
+      eg.add(mesh(sph(0.075, 20), new THREE.MeshStandardMaterial({ color: 0xf2b84a, roughness: 0.3 }), 0, 0, 0.025, 1, 1, 0.4));
+      eg.add(mesh(sph(0.048, 18), eyeMat, 0, 0, 0.04, 1, 1, 0.4));
+      eg.add(mesh(sph(0.016, 8), shineMat, 0.02, 0.025, 0.06)); A.blink.push(eg);
     }
+    const beak = mesh(new THREE.ConeGeometry(0.045, 0.12, 12), M.nose, 0, 0.17, 0.35); beak.rotation.x = Math.PI * 0.62; head.add(beak);
+    blush(0.7, -0.3, 0.6, 1.0);
+  } else if (id === "penguin") {
+    for (const s of [-1, 1]) onSurface(head, mesh(sph(0.15, 24), M.belly, 0, 0, 0, 1, 1.15, 0.3), hc, V(s * 0.33, 0.0, 0.94), hr * 0.92);
+    beadEyes(0.33, 0.08, 0.056, 1.07);
+    const beak = mesh(new THREE.ConeGeometry(0.06, 0.15, 14), M.nose, 0, 0.19, 0.4, 1.3, 1, 0.8); beak.rotation.x = Math.PI / 2; head.add(beak);
+    blush(0.55, -0.28, 0.8, 1.0);
+  } else if (P.skin) {
+    beadEyes(0.3, 0.16, 0.045);
+    head.add(mesh(sph(0.055, 16), M.nose, 0, 0.25, 0.34));
+    blush(0.55, -0.05, 0.83, 1.0);
+  } else {
+    if (id === "raccoon") for (const s of [-1, 1]) onSurface(head, mesh(sph(0.1, 20), M.dark, 0, 0, 0, 1.35, 0.85, 0.25), hc, V(s * 0.4, 0.1, 0.9), hr * 0.98);
+    beadEyes();
+    blush();
   }
 
   // muzzle, nose, mouth
-  if (id === "fox" || id === "raccoon") {
+  if (["fox", "raccoon", "vizsla", "reindeer", "polarbear"].includes(id)) {
+    const long = id === "fox" || id === "vizsla";
     const mz = new THREE.Group(); mz.position.set(0, 0.19, 0.25); head.add(mz);
-    mz.add(mesh(new THREE.SphereGeometry(0.13, 24, 16), M.light, 0, 0, 0.02, 1.05, 0.72, id === "fox" ? 1.25 : 1.0));
-    mz.add(mesh(new THREE.SphereGeometry(0.038, 14, 10), M.nose, 0, 0.04, id === "fox" ? 0.17 : 0.135, 1.2, 0.9, 1));
-    if (id === "fox") for (const s of [-1, 1]) onSurface(head, mesh(new THREE.SphereGeometry(0.11, 16, 12), M.light, 0, 0, 0, 1, 0.8, 0.3), hc, new THREE.Vector3(s * 0.55, -0.35, 0.7), hr * 0.95);
-  } else if (id === "bunny" || id === "mouse") {
+    mz.add(mesh(sph(0.13, 24), M.muzzle, 0, 0, 0.02, 1.05, 0.72, long ? 1.3 : 1.0));
+    mz.add(mesh(sph(id === "reindeer" ? 0.05 : 0.038, 14), M.nose, 0, 0.04, long ? 0.175 : 0.135, 1.2, 0.9, 1));
+    if (id === "fox") for (const s of [-1, 1]) onSurface(head, mesh(sph(0.11, 16), M.muzzle, 0, 0, 0, 1, 0.8, 0.3), hc, V(s * 0.55, -0.35, 0.7), hr * 0.95);
+    if (id === "vizsla") { const tongue = mesh(sph(0.035, 12), new THREE.MeshStandardMaterial({ color: 0xf07d8c, roughness: 0.4 }), 0, -0.075, 0.14, 1, 0.5, 1.3); mz.add(tongue); }
+  } else if (["bunny", "mouse", "cat"].includes(id)) {
     const mz = new THREE.Group(); mz.position.set(0, 0.18, 0.27); head.add(mz);
-    mz.add(mesh(new THREE.SphereGeometry(0.1, 20, 14), M.light, 0, 0, 0.02, 1.25, 0.8, id === "mouse" ? 1.15 : 0.8));
-    mz.add(mesh(new THREE.SphereGeometry(0.032, 14, 10), M.nose, 0, 0.04, id === "mouse" ? 0.13 : 0.09, 1.25, 0.9, 1));
-    if (id === "bunny") for (const s of [-1, 1]) mz.add(mesh(new THREE.BoxGeometry(0.03, 0.04, 0.012), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 }), s * 0.017, -0.06, 0.085));
-    const wm = new THREE.MeshBasicMaterial({ color: id === "mouse" ? 0x6b5d57 : 0xd8c8b8 });
-    for (const s of [-1, 1]) for (const a of [-0.15, 0.08]) {
-      const w = mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.2, 4), wm, s * 0.13, 0.02 + a * 0.2, 0.06);
-      w.rotation.z = Math.PI / 2 + a * s; mz.add(w);
-    }
+    mz.add(mesh(sph(0.1, 20), M.muzzle, 0, 0, 0.02, id === "cat" ? 1.1 : 1.25, 0.8, id === "mouse" ? 1.15 : 0.8));
+    mz.add(mesh(sph(0.032, 14), M.nose, 0, 0.04, id === "mouse" ? 0.13 : 0.09, 1.25, 0.9, 1));
+    if (id === "bunny") for (const s of [-1, 1]) mz.add(mesh(new THREE.BoxGeometry(0.03, 0.04, 0.012), whiteEye, s * 0.017, -0.06, 0.085));
+    const wm = new THREE.MeshBasicMaterial({ color: id === "mouse" ? 0x6b5d57 : id === "cat" ? 0xffffff : 0xd8c8b8 });
+    for (const s of [-1, 1]) for (const a of [-0.15, 0.08]) { const w = mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.22, 4), wm, s * 0.14, 0.02 + a * 0.2, 0.06); w.rotation.z = Math.PI / 2 + a * s; mz.add(w); }
   }
-  if (!frog) {
-    const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.007, 6, 16, Math.PI), M.nose);
-    mouth.rotation.z = Math.PI; mouth.position.set(0, id === "fox" ? 0.14 : 0.13, id === "fox" ? 0.415 : 0.37); head.add(mouth);
+  if (!["frog", "owl", "penguin"].includes(id)) {
+    const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.007, 6, 16, Math.PI), P.skin ? new THREE.MeshStandardMaterial({ color: 0xb5534a }) : M.nose);
+    const long = id === "fox" || id === "vizsla";
+    mouth.rotation.z = Math.PI; mouth.position.set(0, long ? 0.14 : P.skin ? 0.17 : 0.13, long ? 0.415 : P.skin ? 0.33 : 0.37); head.add(mouth);
   }
+  if (id === "cat") for (let i = -1; i <= 1; i++) onSurface(head, mesh(sph(0.045, 12), M.dark, 0, 0, 0, 0.5, 1.4, 0.2), hc, V(i * 0.18, 0.75, 0.62), hr * 1.0);
 
-  // ears
+  // ears and head extras
   const ear = (x, y, z, rotZ, rotX, build) => { const e = new THREE.Group(); e.position.set(x, y, z); e.rotation.set(rotX, 0, rotZ); build(e); head.add(e); A.ears.push(e); e.userData.base = rotZ; };
-  if (id === "fox") for (const s of [-1, 1]) ear(s * 0.2, 0.52, -0.02, -s * 0.38, 0, (e) => {
-    e.add(mesh(new THREE.ConeGeometry(0.12, 0.27, 24), M.fur, 0, 0.12, 0, 1, 1, 0.55));
-    e.add(mesh(new THREE.ConeGeometry(0.075, 0.17, 20), M.inner, 0, 0.09, 0.035, 1, 1, 0.4));
-    e.add(mesh(new THREE.ConeGeometry(0.052, 0.085, 20), M.dark, 0, 0.215, 0, 1, 1, 0.6));
-  });
+  const pointy = (r, h, outerMat, innerMat, tipMat) => (e) => {
+    e.add(mesh(new THREE.ConeGeometry(r, h, 24), outerMat, 0, h * 0.45, 0, 1, 1, 0.55));
+    e.add(mesh(new THREE.ConeGeometry(r * 0.62, h * 0.63, 20), innerMat, 0, h * 0.33, 0.035, 1, 1, 0.4));
+    if (tipMat) e.add(mesh(new THREE.ConeGeometry(r * 0.43, h * 0.31, 20), tipMat, 0, h * 0.8, 0, 1, 1, 0.6));
+  };
+  const roundEar = (r, outerMat, innerMat) => (e) => { e.add(mesh(sph(r, 20), outerMat, 0, r * 0.6, 0, 1, 1.1, 0.45)); e.add(mesh(sph(r * 0.65, 16), innerMat, 0, r * 0.6, r * 0.3, 1, 1.05, 0.35)); };
+  if (id === "fox") for (const s of [-1, 1]) ear(s * 0.2, 0.52, -0.02, -s * 0.38, 0, pointy(0.12, 0.27, M.head, M.inner, M.dark));
+  if (id === "cat") for (const s of [-1, 1]) ear(s * 0.21, 0.5, -0.02, -s * 0.42, 0, pointy(0.11, 0.2, M.head, M.inner));
   if (id === "bunny") for (const s of [-1, 1]) ear(s * 0.11, 0.55, -0.03, -s * 0.16, -0.12, (e) => {
-    e.add(mesh(new THREE.CapsuleGeometry(0.068, 0.3, 6, 16), M.fur, 0, 0.21, 0, 1, 1, 0.6));
+    e.add(mesh(new THREE.CapsuleGeometry(0.068, 0.3, 6, 16), M.head, 0, 0.21, 0, 1, 1, 0.6));
     e.add(mesh(new THREE.CapsuleGeometry(0.04, 0.24, 6, 12), M.inner, 0, 0.2, 0.03, 1, 1, 0.4));
   });
-  if (id === "raccoon") for (const s of [-1, 1]) ear(s * 0.22, 0.5, -0.02, -s * 0.45, 0, (e) => {
-    e.add(mesh(new THREE.SphereGeometry(0.1, 20, 14), M.dark, 0, 0.06, 0, 1, 1.15, 0.45));
-    e.add(mesh(new THREE.SphereGeometry(0.065, 16, 12), M.light, 0, 0.06, 0.03, 1, 1.1, 0.35));
-  });
+  if (id === "raccoon") for (const s of [-1, 1]) ear(s * 0.22, 0.5, -0.02, -s * 0.45, 0, roundEar(0.1, M.dark, M.inner));
+  if (id === "polarbear") for (const s of [-1, 1]) ear(s * 0.25, 0.5, -0.02, -s * 0.5, 0, roundEar(0.095, M.head, M.inner));
   if (id === "mouse") for (const s of [-1, 1]) ear(s * 0.27, 0.5, -0.04, -s * 0.3, 0, (e) => {
-    e.add(mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.035, 32), M.fur, 0, 0.1, 0, 1, 1, 1).rotateX(Math.PI / 2));
-    e.add(mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.02, 32), M.inner, 0, 0.1, 0.014, 1, 1, 1).rotateX(Math.PI / 2));
+    e.add(mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.035, 32), M.head, 0, 0.1, 0).rotateX(Math.PI / 2));
+    e.add(mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.02, 32), M.inner, 0, 0.1, 0.014).rotateX(Math.PI / 2));
   });
+  if (id === "vizsla") for (const s of [-1, 1]) ear(s * 0.33, 0.42, -0.02, s * 0.28, 0, (e) => { e.add(mesh(new THREE.CapsuleGeometry(0.075, 0.22, 6, 14), M.dark, 0, -0.14, 0, 1, 1, 0.45)); });
+  if (id === "reindeer") {
+    for (const s of [-1, 1]) ear(s * 0.3, 0.42, -0.02, -s * 1.15, 0, (e) => { e.add(mesh(sph(0.08, 16), M.head, 0, 0.09, 0, 0.7, 1.5, 0.4)); e.add(mesh(sph(0.05, 12), M.inner, 0, 0.09, 0.02, 0.6, 1.3, 0.3)); });
+    for (const s of [-1, 1]) {
+      const b = V(s * 0.13, 0.55, -0.04), m1 = V(s * 0.22, 0.78, -0.06), top = V(s * 0.3, 0.98, -0.1);
+      capsuleBetween(head, b, m1, 0.025, M.dark); capsuleBetween(head, m1, top, 0.022, M.dark);
+      capsuleBetween(head, m1, V(s * 0.12, 0.92, -0.04), 0.018, M.dark);
+      capsuleBetween(head, V(s * 0.27, 0.9, -0.08), V(s * 0.41, 0.98, -0.08), 0.017, M.dark);
+    }
+    const scarf = mesh(new THREE.TorusGeometry(0.21, 0.055, 10, 28), furMat(0x3f8f5a), 0, 0.02, 0, 1, 1, 0.95); scarf.rotation.x = Math.PI / 2; head.add(scarf);
+  }
+  if (id === "owl") for (const s of [-1, 1]) ear(s * 0.25, 0.52, 0, -s * 0.5, 0, (e) => { e.add(mesh(new THREE.ConeGeometry(0.07, 0.17, 14), M.dark, 0, 0.06, 0, 1, 1, 0.5)); });
+  if (id === "santa") {
+    const beard = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.95, sheen: 1, sheenColor: new THREE.Color(0xffffff) });
+    head.add(mesh(sph(0.24, 28), beard, 0, 0.09, 0.17, 1.2, 1.05, 0.75));
+    for (const s of [-1, 1]) { head.add(mesh(sph(0.15, 20), beard, s * 0.2, 0.15, 0.13, 0.9, 1.1, 0.8)); const ms = mesh(sph(0.075, 16), beard, s * 0.07, 0.205, 0.335, 1.4, 0.7, 0.6); ms.rotation.z = s * 0.35; head.add(ms); }
+    for (const s of [-1, 1]) { const br = mesh(new THREE.CapsuleGeometry(0.018, 0.06, 4, 8), beard, s * 0.1, 0.4, 0.31); br.rotation.z = Math.PI / 2 + s * 0.2; head.add(br); }
+    const hat = new THREE.Group(); hat.position.set(0, 0.5, -0.02); head.add(hat);
+    const brim = mesh(new THREE.TorusGeometry(0.3, 0.07, 12, 32), beard); brim.rotation.x = Math.PI / 2 - 0.2; hat.add(brim);
+    const cg = new THREE.Group(); cg.rotation.set(-0.5, 0, -0.35); hat.add(cg);
+    cg.add(mesh(new THREE.ConeGeometry(0.29, 0.5, 28), furMat(0xd6302e), 0, 0.22, 0));
+    cg.add(mesh(sph(0.08, 16), beard, 0, 0.48, 0));
+    A.ears.push(Object.assign(cg, { userData: { base: -0.35 } }));
+  }
+  if (id === "mrsclaus") {
+    const hair = new THREE.MeshPhysicalMaterial({ color: 0xf1eeea, roughness: 0.85, sheen: 1, sheenColor: new THREE.Color(0xffffff) });
+    head.add(mesh(sph(0.36, 32), hair, 0, 0.33, -0.06, 1.04, 0.95, 0.95));
+    head.add(mesh(sph(0.14, 20), hair, 0, 0.64, -0.12));
+    for (const s of [-1, 1]) head.add(mesh(sph(0.12, 16), hair, s * 0.27, 0.35, 0.08, 0.8, 1, 0.9));
+    for (const s of [-1, 1]) { const r = mesh(new THREE.TorusGeometry(0.058, 0.008, 8, 24), goldMat, s * 0.1, 0.33, 0.335); head.add(r); }
+    head.add(mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.08, 6), goldMat, 0, 0.33, 0.34).rotateZ(Math.PI / 2));
+    const bow = new THREE.MeshStandardMaterial({ color: 0x3f8f5a, roughness: 0.6 });
+    for (const s of [-1, 1]) { const b = mesh(sph(0.05, 12), bow, s * 0.05, 0.7, -0.08, 1.2, 0.7, 0.5); head.add(b); }
+    head.add(mesh(sph(0.03, 10), new THREE.MeshStandardMaterial({ color: 0xd8322f }), 0, 0.7, -0.06));
+    const collar = mesh(new THREE.TorusGeometry(0.2, 0.045, 10, 28), M.belly, 0, 0.0, 0.0, 1, 1, 0.95); collar.rotation.x = Math.PI / 2; head.add(collar);
+  }
+  if (id === "penguin") {
+    const hat = new THREE.Group(); hat.position.set(0, 0.27, 0); head.add(hat);
+    hat.add(mesh(new THREE.SphereGeometry(0.355, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.42), furMat(0xd6453e), 0, 0.02, -0.02));
+    const rim = mesh(new THREE.TorusGeometry(0.29, 0.05, 10, 28), furMat(0xffffff), 0, 0.2, -0.02); rim.rotation.x = Math.PI / 2; hat.add(rim);
+    hat.add(mesh(sph(0.08, 16), furMat(0xffffff), 0, 0.4, -0.04));
+  }
+  if (id === "polarbear") { const scarf = mesh(new THREE.TorusGeometry(0.21, 0.06, 10, 28), furMat(0x6fb7e0), 0, 0.02, 0, 1, 1, 0.95); scarf.rotation.x = Math.PI / 2; head.add(scarf); head.add(mesh(new THREE.BoxGeometry(0.1, 0.24, 0.05), furMat(0x6fb7e0), 0.12, -0.1, 0.2).rotateZ(0.2)); }
+  if (id === "vizsla") { const c = mesh(new THREE.TorusGeometry(0.2, 0.03, 8, 28), new THREE.MeshStandardMaterial({ color: 0xd8322f, roughness: 0.5 }), 0, 0.0, 0, 1, 1, 0.95); c.rotation.x = Math.PI / 2; head.add(c); head.add(mesh(sph(0.035, 12), goldMat, 0, -0.04, 0.2)); }
 
   // tail
   const tail = new THREE.Group(); tail.position.set(0, 0.56, -0.24); root.add(tail); A.tail = tail;
   if (id === "fox" || id === "raccoon") {
     const n = id === "fox" ? 6 : 7;
     for (let i = 0; i < n; i++) {
-      const t = i / (n - 1);
-      const r = id === "fox" ? 0.08 + Math.sin(t * Math.PI) * 0.08 + t * 0.02 : 0.085 + Math.sin(t * Math.PI) * 0.03;
-      let m = M.fur;
-      if (id === "fox" && i >= n - 1) m = M.light;
-      if (id === "raccoon" && i % 2 === 1) m = M.dark;
-      tail.add(mesh(new THREE.SphereGeometry(r, 18, 12), m, Math.sin(t * 2.2) * 0.25, 0.1 + t * 0.55, -0.12 - Math.sin(t * 1.6) * 0.22));
+      const t = i / (n - 1), r = id === "fox" ? 0.08 + Math.sin(t * Math.PI) * 0.08 + t * 0.02 : 0.085 + Math.sin(t * Math.PI) * 0.03;
+      let m = M.head; if (id === "fox" && i >= n - 1) m = M.muzzle; if (id === "raccoon" && i % 2 === 1) m = M.dark;
+      tail.add(mesh(sph(r, 18), m, Math.sin(t * 2.2) * 0.25, 0.1 + t * 0.55, -0.12 - Math.sin(t * 1.6) * 0.22));
     }
-  } else if (id === "bunny") {
-    tail.add(mesh(new THREE.SphereGeometry(0.1, 18, 12), M.light, 0, 0.0, -0.06));
-  } else if (id === "mouse") {
-    const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.15, -0.1, -0.25), new THREE.Vector3(0.45, -0.3, -0.2), new THREE.Vector3(0.6, -0.15, 0.1), new THREE.Vector3(0.7, 0.05, 0.05)]);
-    tail.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.018, 8), M.paw));
-  }
+  } else if (id === "bunny" || id === "polarbear" || id === "reindeer") tail.add(mesh(sph(id === "bunny" ? 0.1 : 0.07, 18), id === "reindeer" ? M.belly : M.belly, 0, 0, -0.06));
+  else if (id === "mouse" || id === "cat") {
+    const pts = id === "mouse" ? [V(0, 0, 0), V(0.15, -0.1, -0.25), V(0.45, -0.3, -0.2), V(0.6, -0.15, 0.1), V(0.7, 0.05, 0.05)]
+                               : [V(0, 0, 0), V(0.12, 0.05, -0.22), V(0.25, 0.35, -0.3), V(0.3, 0.65, -0.2), V(0.22, 0.8, -0.1)];
+    tail.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, id === "mouse" ? 0.018 : 0.045, 10), id === "mouse" ? M.hand : M.head));
+    if (id === "cat") tail.add(mesh(sph(0.048, 12), M.belly, 0.22, 0.8, -0.1));
+  } else if (id === "vizsla") capsuleBetween(tail, V(0, 0, 0), V(0, 0.32, -0.25), 0.035, M.head);
+  else if (id === "penguin" || id === "owl") tail.add(mesh(new THREE.ConeGeometry(0.1, 0.16, 12), M.body, 0, -0.08, -0.04, 1, 1, 0.5).rotateX(-2.2));
 
   // arms and legs (directions are in the root's space; root faces +z, its own left is +x)
   A.arms = {};
   for (const [side, s] of [["l", 1], ["r", -1]]) {
-    const shoulder = new THREE.Vector3(s * 0.29, 0.97, 0.02);
-    const up = segment(root, 0.22, 0.075, M.fur);
-    const lo = segment(root, 0.2, 0.068, M.fur, 0.09, M.paw, [1, 1.05, 0.95]);
+    const shoulder = V(s * 0.29, 0.97, 0.02);
+    const up = segment(root, 0.22, 0.075, M.arm);
+    const lo = segment(root, 0.2, 0.068, M.arm, 0.09, M.hand, [1, 1.05, 0.95]);
+    if (id === "santa" || id === "mrsclaus") { const cuff = mesh(new THREE.TorusGeometry(0.07, 0.028, 8, 20), id === "santa" ? M.hand : M.belly, 0, -0.17, 0); cuff.rotation.x = Math.PI / 2; lo.add(cuff); }
+    if (id === "penguin" || id === "owl") { up.scale.set(1.15, 1, 0.65); lo.scale.set(1.15, 1, 0.65); }
     A.arms[side] = { shoulder, up, lo, cur: { u: null, l: null }, goal: { u: null, l: null }, w: 0, gw: 0, seen: -100 };
   }
   A.legs = {};
+  const shortLegs = id === "penguin" || id === "owl";
   for (const [side, s] of [["l", 1], ["r", -1]]) {
-    const hip = new THREE.Vector3(s * 0.14, 0.56, 0.1);
-    const th = segment(root, 0.32, 0.095, M.fur);
-    const sh = segment(root, 0.23, 0.08, M.fur, 0.1, M.paw, [0.95, 0.6, 1.35], [0, 0.0, 0.07]);
+    const hip = V(s * 0.14, 0.56, 0.1);
+    const th = segment(root, shortLegs ? 0.26 : 0.32, 0.095, M.leg);
+    const sh = segment(root, shortLegs ? 0.14 : 0.23, 0.08, M.leg, 0.1, M.foot, [0.95, 0.6, 1.35], [0, 0.0, 0.07]);
     A.legs[side] = { hip, th, sh, cur: null, goal: null, w: 0, gw: 0, seen: -100 };
   }
   shadowAll(root);
   root.traverse((c) => { if (c.isMesh && c.material === blushMat) c.castShadow = false; });
   return A;
 }
-
 // ---------------------------------------------------------------- rig (LimbRig + PoseBridge, ported)
 const REST = {
   upper: { l: new THREE.Vector3(0.38, -1, 0.25).normalize(), r: new THREE.Vector3(-0.38, -1, 0.25).normalize() },
@@ -501,32 +739,26 @@ function applyRig(A, k) {
   for (const key of ["yaw", "pitch", "roll"]) headCur[key] += (headGoal[key] - headCur[key]) * k;
 }
 
+
 // ---------------------------------------------------------------- idle life + rewards
-function idle(A, t, dt) {
-  const tt = t + A.t0;
+function idle(A, t) {
+  const tt = t + A.t0, d = Math.PI / 180;
   A.body.scale.set(1 + Math.sin(tt * 1.6) * 0.008, 1 + Math.sin(tt * 1.6) * 0.016, 1);
-  const d = Math.PI / 180;
   A.head.rotation.set(headCur.pitch * d + Math.sin(tt * 0.9) * 0.02, headCur.yaw * d, headCur.roll * d + Math.sin(tt * 0.7) * 0.025, "YXZ");
-  // blink every few seconds
   const bp = tt % 4.2, bl = bp < 0.14 ? Math.max(0.08, Math.abs(bp - 0.07) / 0.07) : 1;
   for (const e of A.blink) e.scale.y = bl;
   for (const [i, e] of A.ears.entries()) {
-    const tw = (tt + i * 0.4) % 7 < 0.3 ? Math.sin(((tt + i * 0.4) % 7) / 0.3 * Math.PI) * 0.18 : 0;
+    const ph = (tt + i * 0.4) % 7, tw = ph < 0.3 ? Math.sin(ph / 0.3 * Math.PI) * 0.18 : 0;
     e.rotation.z = e.userData.base + tw * (i % 2 ? 1 : -1) + Math.sin(tt * 1.3 + i) * 0.02;
   }
-  if (A.tail) { A.tail.rotation.y = Math.sin(tt * 1.4) * 0.35; A.tail.rotation.z = Math.sin(tt * 0.9) * 0.08; }
+  if (A.tail) { A.tail.rotation.y = Math.sin(tt * A.wag) * (A.wag > 3 ? 0.5 : 0.35); A.tail.rotation.z = Math.sin(tt * 0.9) * 0.08; }
 }
-// floating hearts and sparkles when a paw is raised above the head
-const heartTex = (() => {
+function emojiTex(ch) {
   const c = document.createElement("canvas"); c.width = c.height = 128;
-  const g = c.getContext("2d"); g.font = "100px serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("💖", 64, 70);
+  const g = c.getContext("2d"); g.font = "100px serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(ch, 64, 70);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-})();
-const starTex = (() => {
-  const c = document.createElement("canvas"); c.width = c.height = 128;
-  const g = c.getContext("2d"); g.font = "100px serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("✨", 64, 70);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-})();
+}
+const rewardTex = { heart: emojiTex("💖"), star: emojiTex("✨"), snow: emojiTex("❄️"), flower: emojiTex("🌸"), leaf: emojiTex("🍁") };
 const particles = [];
 function spawn(pos, tex) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
@@ -534,7 +766,7 @@ function spawn(pos, tex) {
   s.userData = { life: 0, vx: (Math.random() - 0.5) * 0.25, vy: 0.35 + Math.random() * 0.2 };
   scene.add(s); particles.push(s);
 }
-let audioCtx = null, soundOn = true, lastChime = 0;
+let audioCtx = null, soundOn = store.get("sound", true), lastChime = 0;
 const notes = [523.25, 587.33, 659.25, 783.99, 880.0];
 function chime() {
   if (!soundOn || !audioCtx || clock - lastChime < 0.6) return;
@@ -551,27 +783,27 @@ let spawnTimer = 0;
 function rewards(A, dt) {
   spawnTimer -= dt;
   const headTop = A.root.position.y + 1.3;
+  const extra = { winter: rewardTex.snow, spring: rewardTex.flower, autumn: rewardTex.leaf, summer: rewardTex.star }[seasonId] || rewardTex.star;
   for (const side of ["l", "r"]) {
     const a = A.arms[side];
     if (a.hand && a.w > 0.5 && a.hand.y > headTop && spawnTimer <= 0) {
-      spawn(a.hand.clone().add(A.root.position), Math.random() < 0.5 ? heartTex : starTex);
+      spawn(a.hand.clone().add(A.root.position), Math.random() < 0.5 ? rewardTex.heart : extra);
       spawnTimer = 0.25; chime();
     }
   }
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i], u = p.userData;
-    u.life += dt;
-    p.position.x += u.vx * dt; p.position.y += u.vy * dt;
-    p.material.opacity = Math.max(0, 1 - u.life / 1.8);
-    p.scale.setScalar(0.18 + u.life * 0.06);
+    u.life += dt; p.position.x += u.vx * dt; p.position.y += u.vy * dt;
+    p.material.opacity = Math.max(0, 1 - u.life / 1.8); p.scale.setScalar(0.18 + u.life * 0.06);
     if (u.life > 1.8) { scene.remove(p); p.material.dispose(); particles.splice(i, 1); }
   }
 }
 
-// ---------------------------------------------------------------- character choice
+// ---------------------------------------------------------------- character + season choice
 const animals = {};
 let animal = null;
 function chooseAnimal(id) {
+  if (!PAL[id]) id = "fox";
   if (!animals[id]) { animals[id] = makeAnimal(id); scene.add(animals[id].root); }
   for (const k in animals) animals[k].root.visible = k === id;
   const prev = animal;
@@ -580,58 +812,73 @@ function chooseAnimal(id) {
     Object.assign(animal.arms[s], { goal: { ...prev.arms[s].goal }, gw: prev.arms[s].gw, seen: prev.arms[s].seen });
     Object.assign(animal.legs[s], { goal: prev.legs[s].goal, gw: prev.legs[s].gw, seen: prev.legs[s].seen });
   }
-  localStorage.setItem("animal", id);
+  store.set("animal2", id);
   document.querySelectorAll("[data-animal]").forEach((b) => b.classList.toggle("on", b.dataset.animal === id));
 }
-for (const a of ANIMALS) {
-  const b = document.createElement("button"); b.className = "pick"; b.dataset.animal = a.id;
-  b.innerHTML = `<span class="em">${a.em}</span>${a.name}`; b.onclick = () => chooseAnimal(a.id); $("pickers").appendChild(b);
-  const s = document.createElement("button"); s.dataset.animal = a.id; s.textContent = a.em; s.title = a.name; s.onclick = () => chooseAnimal(a.id); $("charbar").appendChild(s);
+for (const a of CHARS) {
+  const b = document.createElement("button"); b.className = "char"; b.dataset.animal = a.id; b.title = a.name;
+  b.innerHTML = `<span class="em">${a.em}</span><span class="nm">${a.name}</span>`; b.onclick = () => chooseAnimal(a.id); $("chars").appendChild(b);
 }
-chooseAnimal(params.get("animal") || localStorage.getItem("animal") || "fox");
+let seasonChoice = params.get("season") || store.get("season", "auto");
+function chooseSeason(choice) {
+  seasonChoice = choice; store.set("season", choice);
+  const id = choice === "auto" ? autoSeason() : choice;
+  if (id !== seasonId) setSeason(id);
+  document.querySelectorAll("[data-season]").forEach((b) => b.classList.toggle("on", b.dataset.season === choice));
+}
+for (const [k, label] of [["auto", "✨ Mindig a mostani"], ...Object.entries(SEASONS).map(([k, v]) => [k, `${v.em} ${v.name}`])]) {
+  const b = document.createElement("button"); b.className = "chip"; b.dataset.season = k; b.textContent = label; b.onclick = () => chooseSeason(k); $("seasons").appendChild(b);
+}
+chooseSeason(seasonChoice);
+chooseAnimal(params.get("animal") || store.get("animal2", "fox"));
 
-// ---------------------------------------------------------------- camera sources
+// ---------------------------------------------------------------- cameras
 const video = $("video");
-let srcKind = localStorage.getItem("srcKind") || "webcam";
-let pc = null, stream = null, demo = false;
-$("ipUrl").value = localStorage.getItem("ipUrl") || (location.port === "1984" ? `rtsp://${location.hostname}:8554/cam` : "rtsp://192.168.0.122:8554/cam");
-function showSrc(kind) {
-  srcKind = kind;
-  document.querySelectorAll("[data-src]").forEach((b) => b.classList.toggle("on", b.dataset.src === kind));
-  $("rowWebcam").hidden = kind !== "webcam"; $("rowIp").hidden = kind !== "ip"; $("rowFile").hidden = kind !== "file";
-  if (kind === "webcam") listCams();
+let pc = null, stream = null, demo = false, running = null;
+const canWebcam = !!navigator.mediaDevices?.getUserMedia;
+const defaultCamUrl = location.port === "1984" ? `rtsp://${location.hostname}:8554/cam` : (localStorage.getItem("ipUrl") || "rtsp://192.168.0.122:8554/cam");
+let cams = store.get("cams", null) || [{ name: "Kamera", url: defaultCamUrl }];
+let camSel = store.get("camSel", cams.length ? "c0" : canWebcam ? "webcam" : "demo");
+function renderCams() {
+  const box = $("cams"); box.innerHTML = "";
+  const chip = (key, label, removable) => {
+    const b = document.createElement("button"); b.className = "chip" + (camSel === key ? " on" : ""); b.textContent = label;
+    b.onclick = () => { camSel = key; store.set("camSel", key); renderCams(); };
+    if (removable) {
+      const x = document.createElement("span"); x.className = "x"; x.textContent = "✕"; x.title = "Törlés";
+      x.onclick = (e) => { e.stopPropagation(); const i = Number(key.slice(1)); cams.splice(i, 1); store.set("cams", cams); if (camSel === key) camSel = cams.length ? "c0" : canWebcam ? "webcam" : "demo"; else if (camSel.startsWith("c") && Number(camSel.slice(1)) > i) camSel = "c" + (Number(camSel.slice(1)) - 1); store.set("camSel", camSel); renderCams(); };
+      b.appendChild(x);
+    }
+    box.appendChild(b);
+  };
+  cams.forEach((c, i) => chip("c" + i, "📡 " + c.name, true));
+  if (canWebcam) chip("webcam", "💻 Webkamera");
+  chip("demo", "✨ Kamera nélkül");
+  const add = document.createElement("button"); add.className = "chip add"; add.textContent = "+ Új kamera";
+  add.onclick = () => { $("addCam").hidden = !$("addCam").hidden; if (!$("addCam").hidden) $("camName").focus(); };
+  box.appendChild(add);
 }
-document.querySelectorAll("[data-src]").forEach((b) => (b.onclick = () => showSrc(b.dataset.src)));
-async function listCams() {
-  try {
-    const devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "videoinput");
-    const sel = $("camSelect"), keep = sel.value || localStorage.getItem("camId");
-    sel.innerHTML = devs.map((d, i) => `<option value="${d.deviceId}">${d.label || "Kamera " + (i + 1)}</option>`).join("");
-    if (keep && devs.some((d) => d.deviceId === keep)) sel.value = keep;
-    $("rowWebcam").hidden = srcKind !== "webcam" || devs.length < 2;
-  } catch { /* no camera API */ }
-}
+$("camSave").onclick = () => {
+  const url = $("camUrl").value.trim(), name = $("camName").value.trim() || "Kamera " + (cams.length + 1);
+  if (!whepCandidates(url).length) { $("msg").textContent = "Ez nem kamera-cím. Ilyesmi kell: rtsp://192.168.0.122:8554/cam"; return; }
+  cams.push({ name, url }); store.set("cams", cams); camSel = "c" + (cams.length - 1); store.set("camSel", camSel);
+  $("camName").value = $("camUrl").value = ""; $("addCam").hidden = true; $("msg").textContent = ""; renderCams();
+};
+renderCams();
 function stopSource() {
-  demo = false;
+  demo = false; running = null;
   if (pc) { pc.close(); pc = null; }
   if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
   video.pause(); video.srcObject = null; video.removeAttribute("src");
 }
 async function startWebcam() {
-  if (!navigator.mediaDevices?.getUserMedia) throw new Error("Ezen a címen a böngésző nem enged webkamerát. Válassza az IP kamerát.");
-  const id = $("camSelect").value;
-  stream = await navigator.mediaDevices.getUserMedia({ video: id ? { deviceId: { exact: id }, width: 640, height: 480 } : { width: 640, height: 480 }, audio: false });
-  if (id) localStorage.setItem("camId", id);
+  stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: false });
   video.srcObject = stream; await video.play();
-  listCams();
 }
-// RTSP cannot be played by a browser; MediaMTX and go2rtc re-publish the same stream over WebRTC (WHEP).
+// RTSP cannot be played by a browser; go2rtc and MediaMTX re-publish the same stream over WebRTC (WHEP).
 function whepCandidates(text) {
-  text = text.trim();
-  if (/^https?:\/\//i.test(text)) {
-    if (/\/whep\/?$/i.test(text) || /\/api\/webrtc/i.test(text)) return [text];
-    return [text.replace(/\/$/, "") + "/whep", text];
-  }
+  text = (text || "").trim();
+  if (/^https?:\/\//i.test(text)) return /\/whep\/?$/i.test(text) || /\/api\/webrtc/i.test(text) ? [text] : [text.replace(/\/$/, "") + "/whep", text];
   const m = text.match(/^rtsps?:\/\/(?:[^@/]*@)?([^:/?#]+)(?::\d+)?\/?([^?#]*)/i);
   if (!m) return [];
   const host = m[1], path = m[2] || "cam";
@@ -650,24 +897,22 @@ async function whep(url) {
   const ms = await Promise.race([gotTrack, new Promise((_, rej) => setTimeout(() => rej(new Error("nincs kép")), 6000))]);
   return { p, ms };
 }
-async function startIp() {
-  const text = $("ipUrl").value; localStorage.setItem("ipUrl", text);
-  const cands = whepCandidates(text);
-  if (!cands.length) throw new Error("Ez nem kamera-cím. Példa: rtsp://192.168.0.122:8554/cam");
+async function startIp(url) {
+  const cands = whepCandidates(url);
+  if (!cands.length) throw new Error("Ez nem kamera-cím. Ilyesmi kell: rtsp://192.168.0.122:8554/cam");
   if (location.protocol === "https:" && cands.every((c) => c.startsWith("http:")))
-    throw new Error("Webes linkről a böngésző nem enged otthoni kamerát. Töltse le ezt a fájlt, és a gépén nyissa meg (dupla kattintás).");
+    throw new Error("Webes linkről a böngésző nem engedi az otthoni kamerát. Nyisd meg a játékot a go2rtc címéről (http://…:1984/jatek.html).");
   let lastErr;
   for (const c of cands) {
     try { const { p, ms } = await whep(c); pc = p; video.srcObject = ms; await video.play(); return; }
     catch (e) { lastErr = e; }
   }
-  throw new Error("A kamera nem érhető el WebRTC-n (" + (lastErr?.message || "hiba") + "). Kell hozzá MediaMTX vagy go2rtc a kamera mellett.");
+  throw new Error("Nem érem el a kamerát (" + (lastErr?.message || "hiba") + "). Fut a go2rtc, és benne van az origin: \"*\" sor?");
 }
 async function startFile(urlOrFile) {
   video.src = typeof urlOrFile === "string" ? urlOrFile : URL.createObjectURL(urlOrFile);
   video.loop = true; await video.play();
 }
-
 // ---------------------------------------------------------------- pose detection (MediaPipe, 33 -> COCO 17)
 const MP2COCO = [0, 2, 5, 7, 8, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];
 let landmarker = null, loadingModel = null;
@@ -758,51 +1003,53 @@ function drawPreview() {
   pctx.restore();
 }
 
+
 // ---------------------------------------------------------------- UI wiring
 const setStatus = (text, color) => { $("statusText").textContent = text; $("dot").style.background = color; };
-showSrc(srcKind);
-$("btnSettings").onclick = () => { $("setup").classList.remove("hidden"); showSrc(srcKind); };
-$("btnPreview").onclick = () => { const b = $("previewBox"); b.style.display = b.style.display === "block" ? "none" : "block"; };
-$("btnSound").onclick = () => { soundOn = !soundOn; $("btnSound").textContent = soundOn ? "🔔" : "🔕"; };
+$("optPreview").checked = store.get("preview", false);
+$("optSound").checked = soundOn;
+const applyOpts = () => { $("previewBox").style.display = $("optPreview").checked && !demo ? "block" : "none"; soundOn = $("optSound").checked; store.set("preview", $("optPreview").checked); store.set("sound", soundOn); };
+$("optPreview").onchange = applyOpts; $("optSound").onchange = applyOpts;
+$("btnSettings").onclick = () => { $("setup").classList.remove("hidden"); $("btnStart").textContent = running ? "Kész ✓" : "Kezdjük! ▶"; };
 addEventListener("keydown", (e) => {
   if (e.target.tagName === "INPUT") return;
-  const n = Number(e.key); if (n >= 1 && n <= ANIMALS.length) chooseAnimal(ANIMALS[n - 1].id);
   if (e.key === "h" || e.key === "H") document.body.classList.toggle("clean");
+  if (e.key === "Escape" && running) $("setup").classList.add("hidden");
 });
 $("btnStart").onclick = async () => {
   $("msg").textContent = "";
   if (!audioCtx) try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch {}
-  localStorage.setItem("srcKind", srcKind);
+  if (running === camSel) { $("setup").classList.add("hidden"); applyOpts(); return; }
   stopSource();
-  $("btnStart").disabled = true; $("btnStart").textContent = "Indul…";
+  const btn = $("btnStart"); btn.disabled = true; btn.textContent = "Egy pillanat…";
   try {
-    if (srcKind === "demo") { demo = true; }
+    if (camSel === "demo") demo = true;
     else {
-      setStatus("Mozgásfelismerő betöltése…", "#e9a23b");
+      setStatus("Készülődöm…", "#f0a83b");
       const model = loadModel();
-      if (srcKind === "webcam") await startWebcam();
-      else if (srcKind === "ip") await startIp();
-      else if (srcKind === "file") { const f = $("fileInput").files[0]; if (!f) throw new Error("Válasszon egy videófájlt."); await startFile(f); }
+      if (camSel === "webcam") await startWebcam();
+      else await startIp(cams[Number(camSel.slice(1))]?.url);
       await model;
     }
+    running = camSel;
     $("setup").classList.add("hidden");
+    applyOpts();
   } catch (e) {
-    $("msg").textContent = (e && e.name === "NotAllowedError") ? "A böngésző nem engedte a kamerát. Kattintson a címsorban a kamera ikonra, és engedélyezze." : (e.message || String(e));
+    $("msg").textContent = e && e.name === "NotAllowedError" ? "A böngésző nem engedte a kamerát. Kattints a címsorban a kamera jelre, és engedélyezd." : (e.message || String(e));
   }
-  $("btnStart").disabled = false; $("btnStart").textContent = "Indulás ▶";
+  btn.disabled = false; btn.textContent = running ? "Kész ✓" : "Kezdjük! ▶";
 };
-// test hooks: ?video=URL plays a file, ?demo=1 runs the demo poses, ?start=1 skips the setup screen
-if (params.get("video")) { $("setup").classList.add("hidden"); loadModel().then(() => startFile(params.get("video"))); }
-else if (params.get("demo")) { demo = true; $("setup").classList.add("hidden"); }
+// test hooks: ?video=URL plays a file, ?demo=1 runs the demo poses
+if (params.get("video")) { $("setup").classList.add("hidden"); running = "video"; loadModel().then(() => startFile(params.get("video"))); }
+else if (params.get("demo")) { demo = true; running = "demo"; $("setup").classList.add("hidden"); }
 
 setInterval(() => {
-  if (demo) setStatus("Bemutató mód", "#6aa85a");
-  else if (!landmarker && video.readyState >= 2) setStatus("Mozgásfelismerő betöltése…", "#e9a23b");
-  else if (video.readyState < 2) setStatus("Kamera nincs bekapcsolva", "#e9a23b");
+  if (demo) setStatus("Bemutató – így mozog a kis barátod", "#6aa85a");
+  else if (!running) setStatus("Szia! Válassz egy kis barátot 🙂", "#f0a83b");
+  else if (!landmarker || video.readyState < 2) setStatus("Készülődöm…", "#f0a83b");
   else {
-    const fps = detFrames, ms = detFrames ? Math.round(detMs / detFrames) : 0;
     const seen = clock - lastPersonTime < 1;
-    setStatus(`${seen ? "Látom Önt! 🙂" : "Nem látok senkit – üljön a kamera elé"} · ${fps} kép/mp · ${ms} ms`, seen ? "#4caf50" : "#e9a23b");
+    setStatus(seen ? "Látlak! Mozogjunk együtt 🙂" : "Nem látlak – ülj a kamera elé", seen ? "#4caf50" : "#f0a83b");
   }
   detFrames = detPerson = 0; detMs = 0;
 }, 1000);
@@ -814,24 +1061,22 @@ let prev = performance.now(), slowTime = 0, renderAvg = 16;
 renderer.setAnimationLoop(() => {
   const now = performance.now();
   const dt = Math.min(Math.max((now - prev) / 1000, 0), 0.1); prev = now; clock += dt;
-  if (demo) demoFrame(clock);
-  else detect(now);
-  const k = 1 - Math.exp(-S.follow * dt);
-  applyRig(animal, k);
-  idle(animal, clock, dt);
+  if (demo) demoFrame(clock); else detect(now);
+  applyRig(animal, 1 - Math.exp(-S.follow * dt));
+  idle(animal, clock);
   rewards(animal, dt);
+  updateFallers(dt, clock);
   for (const b of butterflies) {
     const u = b.userData, t = clock * u.sp + u.phase;
     b.position.set(Math.cos(t) * u.r, u.h + Math.sin(t * 2.3) * 0.25, Math.sin(t) * u.r * 0.6 - 0.8);
     b.rotation.y = -t + Math.PI;
-    const f = Math.sin(clock * 14 + u.phase) * 0.9;
-    u.lp.rotation.y = f; u.rp.rotation.y = -f;
+    const f = Math.sin(clock * 14 + u.phase) * 0.9; u.lp.rotation.y = f; u.rp.rotation.y = -f;
   }
+  for (const tw of twinkles) tw.m.material.color.copy(tw.base).multiplyScalar(0.55 + 0.45 * Math.sin(clock * 2.2 + tw.ph));
   camera.position.x = Math.sin(clock * 0.15) * 0.15; camera.lookAt(camTarget);
   renderer.render(scene, camera);
   drawPreview();
-  // old computers: drop shadows and resolution if rendering is slow
-  renderAvg = renderAvg * 0.95 + dt * 1000 * 0.05;
+  renderAvg = renderAvg * 0.95 + dt * 1000 * 0.05;   // old computers: drop shadows and resolution if rendering is slow
   if (renderAvg > 45) { slowTime += dt; if (slowTime > 4 && renderer.shadowMap.enabled) { renderer.shadowMap.enabled = false; scene.traverse((o) => o.material && (o.material.needsUpdate = true)); pixelRatio = 1; renderer.setPixelRatio(1); resize(); } }
   else slowTime = 0;
 });

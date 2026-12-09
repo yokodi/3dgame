@@ -1,39 +1,29 @@
 MOZOGJUNK EGYÜTT! – rövid útmutató
 ==================================
 
-Telepíteni nem kell semmit. Internet kell hozzá (a böngésző innen tölti le a 3D-t és a mozgásfelismerőt).
+Telepíteni nem kell semmit, csak internet kell hozzá.
 
-1) Kicsomagolás után kattints duplán az index.html fájlra (Chrome vagy Edge).
-2) Válassz állatot: Róka, Nyuszi, Béka, Mosómedve, Egérke.
-3) Válassz kamerát:
-   - Webkamera: a gép saját kamerája.
-   - IP kamera: írd be: rtsp://192.168.0.122:8554/cam
-   - Bemutató: kamera nélkül mutatja a mozdulatokat.
-4) Indulás.
-
-IP KAMERÁHOZ (go2rtc) EGYSZER KELL BEÁLLÍTANI:
-A go2rtc.exe mellett van egy go2rtc.yaml fájl. Nyisd meg Jegyzettömbbel, és írd bele (ha már van "api:" sor, akkor csak az origin sort tedd alá):
-
-api:
-  origin: "*"
-
-Mentsd el, és indítsd újra a go2rtc-t. Ennyi.
-
-GOMBOK JÁTÉK KÖZBEN
-  📷  kamerakép a sarokban (látszik, mit lát a gép)
-  🔔  hang be/ki (csilingel, ha fent van a kéz)
-  ⚙️  beállítások (állat, kamera)
-  1-5 billentyű: állat váltása,  H: gombok elrejtése
+A JÁTÉK A GO2RTC-S GÉPEN
+  Kattints duplán az index.html fájlra (Chrome vagy Edge).
 
 MÁS GÉPRŐL, TABLETRŐL, TÉVÉRŐL (ugyanazon a wifin)
 1) A "www" mappát másold a go2rtc.exe mellé.
-2) A go2rtc.yaml "api:" része legyen ilyen:
+2) A go2rtc.yaml "api:" része legyen ilyen (az api: csak egyszer szerepeljen, a sorok elé 2 szóköz kell):
 
 api:
   origin: "*"
   static_dir: "www"
 
-3) Indítsd újra a go2rtc-t. Ha a Windows rákérdez, engedd meg (magánhálózat).
-4) Bármelyik eszköz böngészőjében nyisd meg:  http://192.168.0.122:1984/jatek.html
-   A go2rtc saját oldala továbbra is megvan itt:  http://192.168.0.122:1984/
-   Más eszközön az "IP kamera" gombot válaszd.
+3) Indítsd újra a go2rtc-t. Ha a Windows rákérdez, engedd meg.
+4) Bármelyik eszközön nyisd meg:  http://192.168.0.122:1984/jatek.html
+   A go2rtc saját oldala továbbra is itt van:  http://192.168.0.122:1984/
+
+FRISSÍTÉSKOR: csak a www/jatek.html fájlt kell kicserélni.
+
+A JÁTÉKBAN
+  - Válassz egy kis barátot (13 figura közül).
+  - Évszak: a „Mindig a mostani” magától a naptárhoz igazodik. Télen karácsonyi.
+  - Kamera: „+ Új kamera” gombbal több kamerát is elmenthetsz névvel. Az ✕ törli.
+    Kamera címe pl.: rtsp://192.168.0.122:8554/cam
+  - Kezdjük! ▶
+  - A jobb felső fogaskerékkel bármikor visszajössz ide. H billentyű: elrejti a gombokat.
