@@ -107,6 +107,18 @@
   #bubble { position: fixed; z-index: 4; left: 50%; top: 14px; max-width: min(760px, calc(100vw - 340px)); min-width: 200px; background: rgba(255,255,255,.92); color: var(--ink); border-radius: 26px; padding: 12px 26px; font-size: clamp(22px, 3.2vw, 36px); font-weight: 500; line-height: 1.2; text-align: center; box-shadow: 0 8px 28px rgba(30,45,70,.18); transform: translate(-50%, -8px); opacity: 0; transition: opacity .35s, transform .35s; pointer-events: none; }
   #bubble.show { opacity: 1; transform: translate(-50%, 0); }
   #bubble.praise { color: #e2557c; }
+  #bubble { white-space: pre-line; }
+  #stars { position: fixed; top: 10px; right: 66px; height: 46px; box-sizing: border-box; padding: 0 16px; border-radius: 999px; display: flex; align-items: center; gap: 6px; font-size: 22px; font-weight: 600; z-index: 5; color: var(--ink); transition: transform .25s; }
+  #stars i { font-style: normal; color: #ffb935; text-shadow: 0 1px 2px rgba(150,90,0,.35); }
+  #stars.pop { transform: scale(1.25); }
+  .week { display: flex; gap: 6px; justify-content: center; align-items: flex-end; height: 74px; margin: 4px 0 2px; }
+  .week div { width: 26px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 3px; font-size: 12px; color: var(--soft); }
+  .week b { display: block; width: 18px; min-height: 3px; border-radius: 6px 6px 3px 3px; background: rgba(38,50,68,.12); }
+  .week b.on { background: linear-gradient(#ffd36b, #ffb935); }
+  .week .today { color: var(--ink); font-weight: 600; }
+  #week { display: none; }
+  #week.show { display: block; }
+  .logline { font-size: 14px; color: var(--soft); line-height: 1.35; margin-top: 4px; }
   .bar { height: 6px; border-radius: 3px; background: rgba(38,50,68,.12); overflow: hidden; }
   .bar i { display: block; height: 100%; width: 0; background: var(--accent); }
   #btnAgain { margin-top: 8px; font-size: 17px; padding: 8px 24px; }
@@ -147,7 +159,8 @@
 <div class="tag glass" id="tagMe" hidden></div>
 <div class="tag glass" id="tagTeacher" hidden></div>
 <div id="bubble"></div>
-<div id="coach" class="glass" hidden><div class="bar"><i id="coachBar"></i></div><button class="go" id="btnAgain" hidden>Még egyszer</button></div>
+<div id="stars" class="glass" hidden><i>★</i><span id="starsN">0</span></div>
+<div id="coach" class="glass" hidden><div class="bar"><i id="coachBar"></i></div><div id="week"></div><button class="go" id="btnAgain" hidden>Még egyszer</button></div>
 
 <div class="overlay hidden" id="profile">
   <div class="panel glass prof">
@@ -177,6 +190,8 @@
       <label><input type="checkbox" id="optPreview"> <span data-t="preview"></span></label>
       <label><input type="checkbox" id="optSound" checked> <span data-t="sound"></span></label>
     </div>
+        <h2 data-t="log"></h2>
+        <div id="logBox"></div>
       </div>
     </div>
     <div class="foot"><button class="go" id="btnNext"></button><div id="msg2"></div></div>
@@ -208,6 +223,8 @@ const I18N = {
     lang: "Nyelv", audience: "Kinek szól?", senior: "Nyugodt torna", student: "Frissítő szünet", meQ: "Válassz figurát!", season: "Milyen évszak legyen?", camera: "Kamera",
     preview: "Kamerakép a sarokban", sound: "Hangok", next: "Tovább", settings: "Profil", tech: "Beállítások", workout: "Torna", back: "Vissza", ok: "Kész", hi: "Szia!", hiName: "Szia, {n}!",
     dailyQ: "Kivel szeretnél tornázni ma?", start: "Kezdjük!", cont: "Folytassuk", wait: "Egy pillanat…", again: "Még egyszer", you: "Te",
+    log: "Napló", logEmpty: "Még nincs torna a naplóban.", logWeek: "Ezen a héten: {d} nap, {m} perc mozgás", logReach: "Nyújtózás: {r}%", logPrev: " (múlt héten {r}%)",
+    days: ["V", "H", "K", "Sze", "Cs", "P", "Szo"], sDone: "Kész! ★ {s} / {n}", sBetter: "Tegnap {p} volt, ma még jobb lett!", sSame: "Pont annyi, mint tegnap!",     sFirst: "Ez volt az első frissítő szüneted!", sReach: "Ma magasabbra nyújtóztál!", sStreak: "{k} napja tornázol egymás után!",
     soon: "Mindjárt kezdünk!", doneH: "Kész is vagyunk! Ma {h} szívecskét gyűjtöttél.", done0: "Kész is vagyunk! Holnap is tornázunk?",
     webcam: "Webkamera", noCam: "Kamera nélkül", addCam: "+ Új kamera", camPh: "Neve, pl. Nappali", save: "Mentés", del: "Törlés", pcCam: "Gép kamerája",
     stHello: "Szia! Válassz egy kis barátot", stDemo: "Bemutató – így mozog a kis barátod", stPrep: "Készülődöm…", stWait: "Várom a kamera képét…",
@@ -221,6 +238,9 @@ const I18N = {
     lang: "Language", audience: "Who is it for?", senior: "Calm exercise", student: "Refreshing break", meQ: "Pick your character!", season: "Which season?", camera: "Camera",
     preview: "Camera picture in the corner", sound: "Sounds", next: "Next", settings: "Profile", tech: "Settings", workout: "Exercise", back: "Back", ok: "Done", hi: "Hi!", hiName: "Hi, {n}!",
     dailyQ: "Who would you like to exercise with today?", start: "Let's start!", cont: "Let's continue", wait: "Just a moment…", again: "Once more", you: "You",
+    log: "Diary", logEmpty: "No exercise in the diary yet.", logWeek: "This week: {d} days, {m} minutes of movement", logReach: "Reach: {r}%", logPrev: " (last week {r}%)",
+    days: ["S", "M", "T", "W", "T", "F", "S"], sDone: "Done! ★ {s} / {n}", sBetter: "Yesterday it was {p}, today even better!", sSame: "Same as yesterday!",
+    sFirst: "That was your first refreshing break!", sReach: "You reached higher today!", sStreak: "{k} days in a row!",
     soon: "Starting in a moment!", doneH: "All done! You collected {h} hearts today.", done0: "All done! Shall we exercise again tomorrow?",
     webcam: "Webcam", noCam: "No camera", addCam: "+ Add camera", camPh: "Name, e.g. Living room", save: "Save", del: "Delete", pcCam: "Computer camera",
     stHello: "Hi! Pick a little friend", stDemo: "Demo – this is how your friend moves", stPrep: "Getting ready…", stWait: "Waiting for the camera…",
@@ -232,7 +252,7 @@ const I18N = {
 };
 const store = { get: (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
-let lang = I18N[params.get("lang")] ? params.get("lang") : store.get("lang", "hu"), audience = store.get("aud", "senior");
+let lang = I18N[params.get("lang")] ? params.get("lang") : store.get("lang", "hu"), audience = params.get("aud") || store.get("aud", "senior");
 const t = (k, v = {}) => (I18N[lang][k] ?? I18N.hu[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? "");
 const SCREENS = ["profile", "setup"];
 const uiOpen = () => SCREENS.some((id) => !$(id).classList.contains("hidden"));
@@ -1210,6 +1230,8 @@ function speak(id, important = true) {
   voiceEl = new Audio(`hang/${lang}/${id}.mp3`); voiceEl.volume = 0.9;
   voiceEl.play().catch(() => {}); lastVoice = clock;
 }
+let countEl = null;
+function count(k) { if (!soundOn) return; if (countEl) countEl.pause(); countEl = new Audio(`hang/${lang}/c${k}.mp3`); countEl.volume = 0.8; countEl.play().catch(() => {}); }
 let bubbleText = "", bubblePraiseUntil = 0;
 function bubble(text, praise = false) {
   const b = $("bubble");
@@ -1219,11 +1241,21 @@ function bubble(text, praise = false) {
 }
 let lesson = null, lessonUsed = false, lastSeenSay = 0;
 function startLesson() {
-  lesson = { t: -9.5, step: -1, rep: -1, hit: false, hearts: 0, plan: PLANS[audience], lang, fly: false }; lessonUsed = true;
+  lesson = { t: -9.5, step: -1, rep: -1, hit: false, hearts: 0, plan: PLANS[audience], lang, fly: false, stepHits: 0, stars: 0, count: 0, active: 0, reach: 0, student: audience === "student" }; lessonUsed = true;
+  $("starsN").textContent = "0"; $("week").classList.remove("show");
   $("coach").hidden = true; $("btnAgain").hidden = true; $("btnAgain").textContent = t("again"); bubbleText = ""; bubble("");
 }
 function praise() {
   lesson.hearts++;
+  if (lesson.student) {   // students: a star for every move done twice; spoken praise only with the star
+    if (++lesson.stepHits !== 2) { chime(); return; }
+    lesson.stars++; $("starsN").textContent = lesson.stars;
+    const el = $("stars"); el.classList.add("pop"); setTimeout(() => el.classList.remove("pop"), 260);
+    const head = animal.root.position.clone().add(new THREE.Vector3(0, 1.45, 0.1));
+    for (let i = 0; i < 5; i++) spawn(head.clone().add(new THREE.Vector3((i - 2) * 0.18, Math.random() * 0.15, 0)), rewardTex.star);
+    chime(); const k = Math.floor(Math.random() * 6); bubble(VO[lang].praise[k], true); speak("p" + (k + 1), false);
+    return;
+  }
   const head = animal.root.position.clone().add(new THREE.Vector3(0, 1.45, 0.1));
   for (let i = 0; i < 3; i++) spawn(head.clone().add(new THREE.Vector3((i - 1) * 0.22, Math.random() * 0.1, 0)), rewardTex.heart);
   chime();
@@ -1231,9 +1263,42 @@ function praise() {
   bubble(nm && Math.random() < 0.3 ? text.replace(/!$/, `, ${nm}!`) : text, true);
   speak(id, false);
 }
+// ---------------------------------------------------------------- diary (stays in this browser only)
+const dayKey = (d = new Date()) => d.toLocaleDateString("sv");
+const daysAgo = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
+const readLog = () => store.get("log", []);
+function saveLog(e) { const L = readLog(); L.push(e); store.set("log", L.slice(-300)); }
+function dayStats(L, key, mode) { const E = L.filter((e) => e.d === key && (!mode || e.m === mode)); return E.length ? { a: E.reduce((x, e) => x + e.a, 0), r: Math.max(...E.map((e) => e.r)), s: Math.max(...E.map((e) => e.s || 0)) } : null; }
+function weekBars(L, val, mode) {
+  let html = "";
+  const vals = [...Array(7)].map((_, i) => { const st = dayStats(L, dayKey(daysAgo(6 - i)), mode); return st ? val(st) : 0; });
+  const max = Math.max(1, ...vals);
+  vals.forEach((v, i) => { const d = daysAgo(6 - i); html += `<div class="${i === 6 ? "today" : ""}"><b class="${v ? "on" : ""}" style="height:${Math.round(v / max * 48) + 3}px"></b>${I18N[lang].days[d.getDay()]}</div>`; });
+  return `<div class="week">${html}</div>`;
+}
+function streak(L) { let k = 0; while (L.some((e) => e.d === dayKey(daysAgo(k)))) k++; return k; }
+function renderLog() {
+  const L = readLog(), box = $("logBox");
+  if (!L.length) { box.innerHTML = `<div class="logline">${t("logEmpty")}</div>`; return; }
+  const wk = (from) => { const keys = [...Array(7)].map((_, i) => dayKey(daysAgo(from + i))); const E = L.filter((e) => keys.includes(e.d)); return { days: new Set(E.map((e) => e.d)).size, min: Math.round(E.reduce((x, e) => x + e.a, 0) / 60), reach: E.length ? Math.max(...E.map((e) => e.r)) : 0 }; };
+  const now = wk(0), prev = wk(7);
+  box.innerHTML = weekBars(L, (st) => st.a) + `<div class="logline">${t("logWeek", { d: now.days, m: now.min })}${now.reach ? "<br>" + t("logReach", { r: now.reach }) + (prev.reach ? t("logPrev", { r: prev.reach }) : "") : ""}</div>`;
+}
 function finishLesson() {
-  const h = lesson.hearts; lesson = null; showPose(teacher, RESTP);
-  bubbleText = ""; bubble(h ? t("doneH", { h }) : t("done0"));
+  const L0 = lesson, h = L0.hearts; lesson = null; showPose(teacher, RESTP); $("stars").hidden = true;
+  const n = L0.plan.steps.filter((st) => st.poses.some((p) => p.target)).length, mode = L0.student ? "student" : "senior";
+  const before = readLog(), today = dayKey();
+  const prevDay = [...new Set(before.filter((e) => e.m === mode && e.d < today).map((e) => e.d))].sort().pop();
+  const prev = prevDay && dayStats(before, prevDay, mode);
+  if (!demo || params.get("logtest")) saveLog({ d: today, m: mode, s: L0.stars, n, h: L0.hits || h, a: Math.round(L0.active), r: L0.reach });
+  bubbleText = "";
+  if (L0.student) {
+    // one short, always positive line under the stars
+    const k = streak(readLog());
+    const extra = !prev ? t("sFirst") : L0.stars > prev.s ? t("sBetter", { p: prev.s }) : L0.reach > prev.r + 3 ? t("sReach") : k >= 2 ? t("sStreak", { k }) : L0.stars === prev.s ? t("sSame") : "";
+    bubble(t("sDone", { s: L0.stars, n }) + (extra ? "\n" + extra : ""));
+    $("week").innerHTML = weekBars(readLog(), (st) => st.s, "student"); $("week").classList.add("show");
+  } else bubble(h ? t("doneH", { h }) : t("done0"));
   $("coach").hidden = false; $("btnAgain").hidden = false;
 }
 function updateLesson(dt) {
@@ -1246,9 +1311,18 @@ function updateLesson(dt) {
   if (lesson.t >= P.len) return finishLesson();
   let i = 0; while (i + 1 < P.steps.length && P.steps[i + 1].at <= lesson.t) i++;
   const st = P.steps[i], local = lesson.t - st.at;
-  if (i !== lesson.step) { lesson.step = i; lesson.rep = -1; bubble(vo(st.voice)); speak(st.voice); }
+  if (i !== lesson.step) { lesson.step = i; lesson.rep = -1; lesson.stepHits = 0; lesson.count = 0; bubble(vo(st.voice)); speak(st.voice); }
   const rep = Math.floor(local / st.period), p = st.poses[rep % st.poses.length];
-  if (rep !== lesson.rep) { lesson.rep = rep; lesson.hit = false; showPose(teacher, p); }
+  if (rep !== lesson.rep) {
+    lesson.rep = rep; lesson.hit = false; showPose(teacher, p);
+    // students: the friend counts the beat once the instruction has been said
+    if (lesson.student && st.poses.some((q) => q.target) && st.period > 1 && local > 3 && (!voiceEl || voiceEl.ended || voiceEl.paused)) count(lesson.count++ % 4 + 1);
+  }
+  $("stars").hidden = !lesson.student || uiOpen();
+  if (demo || clock - lastPersonTime < 0.5) {
+    lesson.active += dt;
+    for (const s of ["l", "r"]) { const a = animal.arms[s]; if (a.w > 0.5 && a.cur.u && a.cur.l) lesson.reach = Math.max(lesson.reach, Math.round(((a.cur.u.y + a.cur.l.y) / 2 + 1) * 50)); }
+  }
   if (!demo && clock - lastPersonTime > 6 && clock - lastSeenSay > 25) { lastSeenSay = clock; bubble(vo("where")); speak("where"); }
   else if (!demo && clock - lastPersonTime < 1 && bubbleText === vo("where")) bubble(vo(st.voice));
   if (p.target && !lesson.hit && local - rep * st.period > Math.min(0.5, st.period * 0.4) && matches(p)) { lesson.hit = true; praise(); }
@@ -1527,7 +1601,7 @@ const showScreen = (id) => {
   $("btnSettings").style.visibility = id ? "hidden" : "";
   for (const [i, x] of SCREENS.entries()) { $(x).classList.toggle("hidden", x !== id); if (id) $(x).classList.toggle("left", i < at); }
   if (!id) return;
-  profLabels(); startLabel(); fitPanel(); if (voiceEl) voiceEl.pause();
+  profLabels(); startLabel(); renderLog(); fitPanel(); if (voiceEl) voiceEl.pause();
   $({ profile: "userName", setup: "btnStart" }[id]).focus({ preventScroll: true });
 };
 // first time: a welcome title and "Next"; later the same card is the settings, with a back arrow
@@ -1548,7 +1622,7 @@ function applyLang() {
   document.querySelectorAll("[data-season]").forEach((b) => { const k = b.dataset.season; b.lastChild.textContent = lang === "en" ? EN_SEASONS[k] : SEASONS[k].name; });
   chips("langs", [["hu", "Magyar"], ["en", "English"]], lang, (k) => { lang = k; store.set("lang", k); applyLang(); });
   chips("auds", [["senior", t("senior")], ["student", t("student")]], audience, (k) => { audience = k; store.set("aud", k); applyLang(); });
-  renderCams(); updateHello(); profLabels(); startLabel(); fitPanel();
+  renderCams(); renderLog(); updateHello(); profLabels(); startLabel(); fitPanel();
 }
 applyLang();
 if (!store.get("profileDone", false) && !params.get("demo") && !params.get("video")) showScreen("profile");
