@@ -141,7 +141,7 @@
   .album { width: min(760px, 96vw); } .album h1 { padding: 0 52px; }
   .prof .col .foot { margin-top: 18px; } .prof .albumrow { margin-top: 16px; }
   .prof.closed { width: min(580px, 96vw); } .prof.closed .cols { grid-template-columns: 1fr; } .prof.closed .side { display: none; }
-  #sideTog svg { transition: transform .25s; } .prof:not(.closed) #sideTog svg { transform: rotate(180deg); }
+  #sideTog svg { transition: transform .25s; } .prof.closed #sideTog svg { transform: rotate(180deg); }
   .shots { max-height: 62vh; overflow-y: auto; padding: 4px; margin-top: 8px; }
   .shots h2 { margin: 14px 0 2px; font-size: 20px; } .shots h2:first-child { margin-top: 0; }
   .shots p { margin: 0 0 10px; color: var(--soft); }
