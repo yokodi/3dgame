@@ -129,6 +129,23 @@
     .overlay { justify-content: flex-start; padding-left: 2.2vw; background: linear-gradient(90deg, rgba(20,35,60,.18), rgba(20,35,60,0) 60%); }
     .panel { transform-origin: left center; }
   }
+  #count { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 6; font-size: 22vmin; font-weight: 700; color: #fff; text-shadow: 0 6px 30px rgba(20,35,60,.45); pointer-events: none; opacity: 0; }
+  #count.pop { animation: pop .9s ease-out; }
+  @keyframes pop { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.5); } 25% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1); } }
+  #flash { position: fixed; inset: 0; background: #fff; z-index: 7; pointer-events: none; opacity: 0; }
+  #flash.go { animation: flash .7s ease-out; }
+  @keyframes flash { 0% { opacity: .95; } 100% { opacity: 0; } }
+  #snapShow { position: fixed; left: 50%; top: 50%; z-index: 6; width: min(46vw, 520px); padding: 10px 10px 34px; background: #fff; border-radius: 6px; box-shadow: 0 18px 50px rgba(20,35,60,.35); transform: translate(-50%, -50%) rotate(-3deg) scale(.6); opacity: 0; transition: opacity .4s, transform .5s; pointer-events: none; }
+  #snapShow.show { opacity: 1; transform: translate(-50%, -50%) rotate(-3deg) scale(1); }
+  #snapShow img, .shots img { width: 100%; display: block; border-radius: 3px; }
+  .album { width: min(760px, 96vw); } .album h1 { padding: 0 52px; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; max-height: 58vh; overflow-y: auto; padding: 4px; margin-top: 8px; }
+  .shots button { border: 0; padding: 6px 6px 4px; background: #fff; border-radius: 6px; box-shadow: 0 4px 14px rgba(20,35,60,.18); cursor: pointer; font: inherit; color: var(--soft); font-size: 14px; }
+  .shots button:focus-visible, .shots button:hover { outline: 3px solid var(--accent); }
+  .shots span { display: block; margin-top: 4px; }
+  #albumBig { position: fixed; inset: 0; z-index: 12; display: grid; place-items: center; background: rgba(20,35,60,.6); }
+  #albumBig img { max-width: 92vw; max-height: 86vh; border: 10px solid #fff; border-radius: 6px; }
+  .empty { color: var(--soft); text-align: center; padding: 30px 0; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -143,6 +160,8 @@
 
 <div id="status" class="glass"><span id="dot"></span><span id="statusText">Szia!</span></div>
 <button id="btnSettings" class="glass" title="Beállítások"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+<div id="count"></div><div id="flash"></div><div id="snapShow"><img alt=""></div>
+<div id="albumBig" hidden><img alt=""></div>
 <div id="previewBox"><canvas id="preview"></canvas></div>
 <div class="tag glass" id="tagMe" hidden></div>
 <div class="tag glass" id="tagTeacher" hidden></div>
@@ -177,9 +196,17 @@
       <label><input type="checkbox" id="optPreview"> <span data-t="preview"></span></label>
       <label><input type="checkbox" id="optSound" checked> <span data-t="sound"></span></label>
     </div>
+    <div class="chips"><button class="chip" id="btnAlbum" data-t="album"></button></div>
       </div>
     </div>
     <div class="foot"><button class="go" id="btnNext"></button><div id="msg2"></div></div>
+  </div>
+</div>
+<div class="overlay hidden" id="album">
+  <div class="panel glass album">
+    <button class="iconbtn l" id="albumBack"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h1 data-t="album"></h1>
+    <div class="shots" id="shots"></div>
   </div>
 </div>
 <div class="overlay" id="setup">
@@ -207,6 +234,7 @@ const I18N = {
     profileTitle: "Szia! Ismerkedjünk meg", profileLead: "Ezt csak egyszer kell beállítani, a játék megjegyzi.", name: "Hogy hívnak?", namePh: "",
     lang: "Nyelv", audience: "Kinek szól?", senior: "Nyugodt torna", student: "Frissítő szünet", meQ: "Válassz figurát!", season: "Milyen évszak legyen?", camera: "Kamera",
     preview: "Kamerakép a sarokban", sound: "Hangok", next: "Tovább", settings: "Profil", tech: "Beállítások", workout: "Torna", back: "Vissza", ok: "Kész", hi: "Szia!", hiName: "Szia, {n}!",
+    album: "Fotóalbum", albumEmpty: "Még nincs fotó. A torna végén készül egy vicces szelfi!",
     dailyQ: "Kivel szeretnél tornázni ma?", start: "Kezdjük!", cont: "Folytassuk", wait: "Egy pillanat…", again: "Még egyszer", you: "Te",
     soon: "Mindjárt kezdünk!", doneH: "Kész is vagyunk! Ma {h} szívecskét gyűjtöttél.", done0: "Kész is vagyunk! Holnap is tornázunk?",
     webcam: "Webkamera", noCam: "Kamera nélkül", addCam: "+ Új kamera", camPh: "Neve, pl. Nappali", save: "Mentés", del: "Törlés", pcCam: "Gép kamerája",
@@ -220,6 +248,7 @@ const I18N = {
     profileTitle: "Hi! Let's get to know you", profileLead: "You only need to set this once, the game remembers it.", name: "What's your name?", namePh: "",
     lang: "Language", audience: "Who is it for?", senior: "Calm exercise", student: "Refreshing break", meQ: "Pick your character!", season: "Which season?", camera: "Camera",
     preview: "Camera picture in the corner", sound: "Sounds", next: "Next", settings: "Profile", tech: "Settings", workout: "Exercise", back: "Back", ok: "Done", hi: "Hi!", hiName: "Hi, {n}!",
+    album: "Photo album", albumEmpty: "No photos yet. A funny selfie is taken at the end of the exercise!",
     dailyQ: "Who would you like to exercise with today?", start: "Let's start!", cont: "Let's continue", wait: "Just a moment…", again: "Once more", you: "You",
     soon: "Starting in a moment!", doneH: "All done! You collected {h} hearts today.", done0: "All done! Shall we exercise again tomorrow?",
     webcam: "Webcam", noCam: "No camera", addCam: "+ Add camera", camPh: "Name, e.g. Living room", save: "Save", del: "Delete", pcCam: "Computer camera",
@@ -234,7 +263,7 @@ const store = { get: (k, d) => { try { const v = localStorage.getItem(k); return
 
 let lang = I18N[params.get("lang")] ? params.get("lang") : store.get("lang", "hu"), audience = store.get("aud", "senior");
 const t = (k, v = {}) => (I18N[lang][k] ?? I18N.hu[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? "");
-const SCREENS = ["profile", "setup"];
+const SCREENS = ["profile", "setup", "album"];
 const uiOpen = () => SCREENS.some((id) => !$(id).classList.contains("hidden"));
 
 // ---------------------------------------------------------------- renderer + fixed scene parts
@@ -593,7 +622,7 @@ function capsuleBetween(parent, a, b, r, mat) {
 function segment(parent, len, radius, mat, tipRadius = 0, tipMat = null, tipScale = [1, 1, 1], tipOffset = [0, 0, 0]) {
   const g = new THREE.Group();
   g.add(mesh(new THREE.CapsuleGeometry(radius, Math.max(0.001, len - 2 * radius), 6, 14), mat, 0, -len / 2, 0));
-  if (tipRadius) g.add(mesh(sph(tipRadius, 18), tipMat || mat, tipOffset[0], -len + tipOffset[1], tipOffset[2], ...tipScale));
+  if (tipRadius) { const tip = mesh(sph(tipRadius, 18), tipMat || mat, tipOffset[0], -len + tipOffset[1], tipOffset[2], ...tipScale); g.add(tip); g.userData.tip = tip; g.userData.tipY = tip.scale.y; }
   g.userData.len = len; parent.add(g); return g;
 }
 
@@ -812,7 +841,7 @@ function makeAnimal(id) {
     const lo = segment(root, 0.2, stick ? 0.025 : 0.068, M.arm, stick ? 0.085 : 0.09, M.hand, [1, 1.05, 0.95]);
     if (id === "santa" || id === "mrsclaus") { const cuff = mesh(new THREE.TorusGeometry(0.07, 0.028, 8, 20), id === "santa" ? M.hand : M.belly, 0, -0.17, 0); cuff.rotation.x = Math.PI / 2; lo.add(cuff); }
     if (id === "penguin" || id === "owl") { up.scale.set(1.15, 1, 0.65); lo.scale.set(1.15, 1, 0.65); }
-    A.arms[side] = { shoulder, up, lo, cur: { u: null, l: null }, goal: { u: null, l: null }, w: 0, gw: 0, seen: -100 };
+    A.arms[side] = { shoulder, up, lo, cur: { u: null, l: null }, goal: { u: null, l: null }, w: 0, gw: 0, seen: -100, sc: 1, gs: 1, free: false };
   }
   A.legs = {};
   const shortLegs = id === "penguin" || id === "owl";
@@ -851,7 +880,7 @@ function clearHead(d, side) {
 function aim(seg, from, dir) {
   seg.position.copy(from);
   seg.quaternion.setFromUnitVectors(DOWN, dir);
-  return from.clone().addScaledVector(dir, seg.userData.len);
+  return from.clone().addScaledVector(dir, seg.userData.len * seg.scale.y);
 }
 const tmpV = new THREE.Vector3();
 function blendDir(rest, v, w) { return v ? tmpV.copy(rest).lerp(v, w).normalize().clone() : rest.clone(); }
@@ -949,10 +978,13 @@ function applyRig(A, k) {
     a.w += (a.gw - a.w) * k;
     if (a.goal.u) a.cur.u = a.cur.u ? a.cur.u.lerp(a.goal.u, k).normalize() : a.goal.u.clone();
     if (a.goal.l) a.cur.l = a.cur.l ? a.cur.l.lerp(a.goal.l, k).normalize() : a.goal.l.clone();
-    const upDir = clearHead(blendDir(REST.upper[side], a.cur.u, a.w), side);
+    a.sc += (a.gs - a.sc) * k; a.up.scale.y = a.lo.scale.y = a.sc;
+    if (a.lo.userData.tip) a.lo.userData.tip.scale.y = a.lo.userData.tipY / a.sc;
+    const cl = a.free && a.gw ? (d) => d : clearHead;
+    const upDir = cl(blendDir(REST.upper[side], a.cur.u, a.w), side);
     const elbow = aim(a.up, a.shoulder, upDir);
     let loDir = blendDir(REST.lower[side], a.cur.l, a.w);
-    if (upDir.x * outSign[side] < 0.7) loDir = clearHead(loDir, side);
+    if (upDir.x * outSign[side] < 0.7) loDir = cl(loDir, side);
     a.hand = aim(a.lo, elbow, loDir).clone().applyEuler(A.lean.rotation).add(A.lean.position);
     const L = A.legs[side];
     L.w += (L.gw - L.w) * k;
@@ -1129,6 +1161,15 @@ chooseTeacher(params.get("teacher") || store.get("teacher", "bunny"));
 // ---------------------------------------------------------------- the teacher's short seated workout
 // arm directions in the root's space for the character's own left arm; the right arm is the mirror image
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z).normalize();
+// arm shape that puts the (left) hand at h, elbow bending towards hint; s = cartoon stretch
+function ik(h, hint, s = 1) {
+  const S0 = new THREE.Vector3(0.29, 0.97, 0.02), H = new THREE.Vector3(...h), L1 = 0.22 * s, L2 = 0.2 * s;
+  const d = H.clone().sub(S0), dist = Math.min(d.length(), (L1 + L2) * 0.999); d.normalize();
+  const a = (L1 * L1 - L2 * L2 + dist * dist) / (2 * dist), hh = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+  const n = new THREE.Vector3(...hint); n.addScaledVector(d, -n.dot(d)).normalize();
+  const elbow = S0.clone().addScaledVector(d, a).addScaledVector(n, hh), hand = S0.clone().addScaledVector(d, dist);
+  return [elbow.clone().sub(S0).normalize(), hand.sub(elbow).normalize(), { s, free: true }];
+}
 const ARM = {
   up: [v3(0.2, 1, 0.1), v3(0.1, 1, 0.05)],
   out: [v3(1, 0.05, 0.15), v3(1, 0.1, 0.15)],
@@ -1136,15 +1177,17 @@ const ARM = {
   open: [v3(0.6, -0.3, 0.75), v3(0.7, 0.2, 0.7)],
   clap: [v3(0.05, -0.3, 1), v3(-1, 0.1, 0.3)],
   strong: [v3(1, 0, 0.2), v3(0.1, 1, 0.1)],
-  clasp: [v3(0.35, 1, 0.05), v3(-0.6, 1, 0.1)],
+  clasp: ik([0.05, 1.74, 0.28], [1, 0.1, 0], 2),
+  clapF: ik([0.045, 0.98, 0.44], [1, -0.6, -0.1], 1.2),
+  pullB: ik([0.34, 0.92, 0.2], [1, 0, -1.1]),
+  shk1: [v3(0.45, -1, 0.3), v3(0.6, -1, 0.5)],
+  shk2: [v3(0.25, -1, 0.15), v3(0.05, -1, 0.6)],
   openUp: [v3(0.6, 1, 0.1), v3(0.55, 1, 0.1)],
   clapUp: [v3(0.3, 1, 0.05), v3(-0.75, 1, 0.1)],
   oUp: [v3(1, 0.35, 0.1), v3(1, 0.4, 0.1)],
   oBack: [v3(1, 0.05, -0.3), v3(1, 0.05, -0.35)],
   oDown: [v3(1, -0.3, 0.1), v3(1, -0.35, 0.1)],
   oFwd: [v3(1, 0.05, 0.45), v3(1, 0.05, 0.5)],
-  pullF: [v3(0.45, -0.35, 0.8), v3(-0.5, 0.3, 0.8)],
-  pullB: [v3(0.55, -0.45, -0.7), v3(0.05, 0.25, 1)],
   sU: [v3(0.75, 0.6, 0.1), v3(-0.75, 0.05, -0.1)],
   sB: [v3(0.75, 0, -0.65), v3(-0.75, 0.6, 0.65)],
   sD: [v3(0.7, -0.7, 0.1), v3(-0.7, 1.3, -0.1)],
@@ -1156,33 +1199,35 @@ const pose = (l, r, head = [0, 0, 0], target = true, extra = {}) => ({ l, r, hea
 const RESTP = pose(null, null, [0, 0, 0], false);
 const VO = {
   hu: {
-    hello: "Szia{n}! Tornázzunk együtt! Csináld velem!", up: "Emeljük fel a karunkat, magasra!", out: "Tárjuk ki a karunkat, mint a madárka a szárnyát!",
-    one: "Most az egyik kezünket, aztán a másikat!", fwd: "Nyújtsuk előre a karunkat!", turn: "Kitárt karral fordítsuk a fejünket egyik oldalra, aztán a másikra!",
-    shb: "Tegyük a kezünket a vállunkra, és körözzünk hátrafelé!", shf: "És most előre!", pull: "Hajlítsuk be a karunkat, és húzzuk hátra a könyökünket!", lean: "Döntsük a törzsünket jobbra, aztán balra!",
-    clasp: "Kulcsoljuk össze a kezünket, és nyújtózzunk fel a fejünk fölé!", circle: "Most körözzünk a karunkkal hátrafelé!", hcircle: "Körözzünk lassan a fejünkkel, háromszor!",
-    clap: "Tapsoljunk a fejünk fölött, háromszor!", strong: "Mutassuk meg, milyen erősek vagyunk!", tilt: "Billentsük a fejünket, mint egy kíváncsi madárka!",
+    selfie: "Csináljunk egy vicces pózt!", s_selfie: "Csináljunk egy vicces szelfit!", hcr: "Körözzünk lassan a fejünkkel jobbra, háromszor!", hcl: "Most balra, háromszor!", wave: "Emeljük fel az egyik kezünket, és integessünk!", wave2: "Most a másik kezünkkel!", fwd2: "Most mindkettőt, háromszor!", shake: "A végén rázzuk meg magunkat!", s_hcr: "Körözz lassan a fejeddel jobbra, háromszor!", s_hcl: "Most balra, háromszor!", s_wave: "Emeld fel az egyik kezed, és integess!", s_wave2: "Most a másikkal!", s_fwd2: "Most mindkettőt, háromszor!", s_shake: "A végén rázd meg magad!",
+    hello: "Szia{n}! Tornázzunk együtt! Csináld velem!", up: "Emeljük fel a karunkat magasra, háromszor!", out: "Tárjuk ki a karunkat, mint a madárka, háromszor!",
+    one: "Most az egyik kezünket, aztán a másikat!", fwd: "Nyújtsuk előre az egyik karunkat, aztán a másikat, háromszor!", turn: "Kitárt karral fordítsuk a fejünket jobbra, aztán balra, háromszor!",
+    shb: "Kezünk a vállunkon, körözzünk hátrafelé, ötször!", shf: "Most előre, ötször!", pull: "Hajlítsuk be a karunkat, és húzzuk hátra a könyökünket, ötször!", lean: "Döntsük a törzsünket jobbra, aztán balra, háromszor!",
+    clasp: "Kulcsoljuk össze a kezünket, és nyújtózzunk fel a fejünk fölé, háromszor!", circle: "Most körözzünk a karunkkal hátrafelé, ötször!", hcircle: "Körözzünk lassan a fejünkkel, háromszor!",
+    clap: "Tapsoljunk a fejünk fölött, háromszor!", strong: "Mutassuk meg, milyen erősek vagyunk, háromszor!", tilt: "Billentsük a fejünket, mint egy kíváncsi madárka!",
     breath: "Vegyünk egy nagy levegőt… és fújjuk ki!", bye: "Nagyon ügyes voltál{n}! Köszönöm, hogy tornáztál velem. Holnap is tornázunk?",
-    s_hello: "Szia{n}! Itt az ideje egy kis nyújtózásnak!", s_up: "Nyújtózz fel magasra, mintha a plafont akarnád elérni!", s_out: "Tárd ki a karod, és húzd hátra a lapockádat!",
-    s_one: "Váltott kézzel nyújtózz, egyik, aztán a másik!", s_fwd: "Nyújtsd előre a karod, mintha eltolnád a falat!", s_turn: "Kitárt karral fordítsd a fejed oldalra, lazítsd a nyakad!",
-    s_shb: "Kezed a válladon, körözz hátrafelé!", s_shf: "Most előre!", s_pull: "Hajlítsd be a karod, és húzd hátra a könyököd!", s_lean: "Döntsd a törzsed jobbra, aztán balra!",
-    s_clasp: "Kulcsold össze a kezed, és nyújtózz fel a fejed fölé!", s_circle: "Körözz a karoddal hátrafelé, lazítsd a vállad!", s_hcircle: "Körözz lassan a fejeddel, háromszor!",
-    s_clap: "Tapsolj a fejed fölött, háromszor!", s_strong: "Mutasd meg az izmaidat!", s_tilt: "Billentsd a fejed oldalra, nyújtsd a nyakad!",
+    s_hello: "Szia{n}! Itt az ideje egy kis nyújtózásnak!", s_up: "Nyújtózz fel magasra, háromszor!", s_out: "Tárd ki a karod, háromszor!",
+    s_one: "Váltott kézzel nyújtózz, egyik, aztán a másik!", s_fwd: "Nyújtsd előre az egyik karod, aztán a másikat, háromszor!", s_turn: "Kitárt karral fordítsd a fejed jobbra, aztán balra, háromszor!",
+    s_shb: "Kezed a válladon, körözz hátrafelé, ötször!", s_shf: "Most előre, ötször!", s_pull: "Hajlítsd be a karod, és húzd hátra a könyököd, ötször!", s_lean: "Döntsd a törzsed jobbra, aztán balra, háromszor!",
+    s_clasp: "Kulcsold össze a kezed, és nyújtózz fel a fejed fölé, háromszor!", s_circle: "Körözz a karoddal hátrafelé, ötször!", s_hcircle: "Körözz lassan a fejeddel, háromszor!",
+    s_clap: "Tapsolj a fejed fölött, háromszor!", s_strong: "Mutasd meg, milyen erős vagy, háromszor!", s_tilt: "Billentsd a fejed oldalra, nyújtsd a nyakad!",
     s_breath: "Vegyél egy mély levegőt… és fújd ki!", s_bye: "Szuper volt{n}! Most már frissebben megy a tanulás!",
     where: "Hol vagy? Gyere, tornázzunk!",
     praise: ["Hűűű, de ügyes vagy!", "Nagyon szép!", "Szuper!", "Így kell!", "Bravó!", "Ez gyönyörű volt!"],
   },
   en: {
-    hello: "Hi{n}! Let's exercise together! Do it with me!", up: "Let's raise our arms up high!", out: "Let's spread our arms like a little bird's wings!",
-    one: "Now one hand, and then the other!", fwd: "Let's stretch our arms forward!", turn: "Arms out wide, let's turn our head to one side, then the other!",
-    shb: "Hands on our shoulders, let's circle backwards!", shf: "And now forwards!", pull: "Let's bend our arms and pull our elbows back!", lean: "Let's lean our body to the right, then to the left!",
-    clasp: "Let's lace our fingers and stretch up above our head!", circle: "Now let's circle our arms backwards!", hcircle: "Let's slowly circle our head, three times!",
-    clap: "Let's clap above our head, three times!", strong: "Let's show how strong we are!", tilt: "Let's tilt our head like a curious little bird!",
+    selfie: "Let's strike a funny pose!", s_selfie: "Time for a funny selfie!", hcr: "Let's slowly circle our head to the right, three times!", hcl: "Now to the left, three times!", wave: "Let's raise one hand and wave!", wave2: "Now with the other hand!", fwd2: "Now both arms, three times!", shake: "To finish, let's give ourselves a good shake!", s_hcr: "Slowly circle your head to the right, three times!", s_hcl: "Now to the left, three times!", s_wave: "Raise one hand and wave!", s_wave2: "Now the other one!", s_fwd2: "Now both arms, three times!", s_shake: "To finish, shake it all out!",
+    hello: "Hi{n}! Let's exercise together! Do it with me!", up: "Let's raise our arms up high, three times!", out: "Let's open our arms like a little bird, three times!",
+    one: "Now one hand, and then the other!", fwd: "Let's reach one arm forward, then the other, three times!", turn: "Arms out wide, let's turn our head right, then left, three times!",
+    shb: "Hands on our shoulders, circle backwards, five times!", shf: "Now forwards, five times!", pull: "Let's bend our arms and pull our elbows back, five times!", lean: "Let's lean our body to the right, then to the left, three times!",
+    clasp: "Let's lace our fingers and stretch up above our head, three times!", circle: "Now let's circle our arms backwards, five times!", hcircle: "Let's slowly circle our head, three times!",
+    clap: "Let's clap above our head, three times!", strong: "Let's show how strong we are, three times!", tilt: "Let's tilt our head like a curious little bird!",
     breath: "Let's take a big breath in… and blow it out!", bye: "You did so well{n}! Thank you for exercising with me. Shall we do it again tomorrow?",
-    s_hello: "Hi{n}! Time for a quick stretch break!", s_up: "Reach up high, like you're touching the ceiling!", s_out: "Open your arms wide and squeeze your shoulder blades!",
-    s_one: "Reach up with one arm, then the other!", s_fwd: "Push your arms forward, like pushing a wall away!", s_turn: "Arms out wide, turn your head to the side and relax your neck!",
-    s_shb: "Hands on your shoulders, circle backwards!", s_shf: "Now forwards!", s_pull: "Bend your arms and pull your elbows back!", s_lean: "Lean your body to the right, then to the left!",
-    s_clasp: "Lace your fingers and stretch up above your head!", s_circle: "Circle your arms backwards and loosen your shoulders!", s_hcircle: "Slowly circle your head, three times!",
-    s_clap: "Clap above your head, three times!", s_strong: "Show me your muscles!", s_tilt: "Tilt your head to the side, and stretch your neck!",
+    s_hello: "Hi{n}! Time for a quick stretch break!", s_up: "Stretch up high, three times!", s_out: "Open your arms wide, three times!",
+    s_one: "Reach up with one arm, then the other!", s_fwd: "Reach one arm forward, then the other, three times!", s_turn: "Arms out wide, turn your head right, then left, three times!",
+    s_shb: "Hands on your shoulders, circle backwards, five times!", s_shf: "Now forwards, five times!", s_pull: "Bend your arms and pull your elbows back, five times!", s_lean: "Lean your body right, then left, three times!",
+    s_clasp: "Lace your fingers and stretch above your head, three times!", s_circle: "Circle your arms backwards, five times!", s_hcircle: "Slowly circle your head, three times!",
+    s_clap: "Clap above your head, three times!", s_strong: "Show how strong you are, three times!", s_tilt: "Tilt your head to the side, and stretch your neck!",
     s_breath: "Take a deep breath in… and let it out!", s_bye: "Great job{n}! Now studying will be easier!",
     where: "Where are you? Come on, let's exercise!",
     praise: ["Wooow, well done!", "Very nice!", "Super!", "That's it!", "Bravo!", "That was lovely!"],
@@ -1192,25 +1237,31 @@ const vo = (id) => VO[lang][id].replace("{n}", userName() ? ", " + userName() : 
 // students: the same moves, brisker
 // each move is a few repetitions (3, or 5 for the quick ones) after a short lead-in while the instruction is spoken
 function plan(fast) {
-  const k = fast ? 0.72 : 1, v = (id) => (fast ? "s_" : "") + id, Q = (a, b = a, head, extra) => pose(a, b, head, true, extra), q = (a, b = a, head = [0, 0, 0]) => pose(a, b, head, false);
+  const k = fast ? 0.8 : 1, v = (id) => (fast ? "s_" : "") + id, Q = (a, b = a, head, extra) => pose(a, b, head, true, extra), q = (a, b = a, head = [0, 0, 0]) => pose(a, b, head, false);
   const R = (id, reps, period, poses, lead = 1.5) => ({ voice: v(id), lead, period: period * k, poses, dur: lead + reps * poses.length * period * k });
+  const H = (y, p, r, t = false) => pose(null, null, [y, p, r], t);
   const steps = [
     { voice: v("hello"), dur: 7, period: 0.6, poses: [pose("wave1", null, [0, 0, 8], false), pose("wave2", null, [0, 0, 8], false)] },
-    R("up", 3, 1.6, [RESTP, Q("up")]),
-    R("clasp", 3, 2, [RESTP, Q("clasp")]),
-    R("out", 3, 1.2, [RESTP, Q("out")]),
-    R("circle", 5, 0.45, [Q("oUp"), q("oBack"), q("oDown"), q("oFwd")]),
-    R("shb", 3, 0.5, [Q("sF"), q("sU"), q("sB"), Q("sD")]),
-    R("shf", 3, 0.5, [Q("sB"), q("sU"), q("sF"), Q("sD")], 0.8),
-    R("pull", 5, 0.9, [q("pullF"), Q("pullB")]),
-    R("turn", 3, 1.5, [Q("out", "out", [30, 0, 0]), Q("out", "out", [-30, 0, 0])]),
-    R("lean", 3, 1.6, [Q(null, null, [0, 0, 6], { lean: 14 }), Q(null, null, [0, 0, -6], { lean: -14 })]),
-    R("hcircle", 3, 1, [pose(null, null, [0, 15, 0], false), pose(null, null, [14, 0, 14]), pose(null, null, [0, -12, 0], false), pose(null, null, [-14, 0, -14])]),
-    R("one", 3, 1.4, [pose("up", null), pose(null, "up")]),
-    R("fwd", 3, 1.6, [RESTP, Q("fwd")]),
-    R("clap", 3, 0.6, [q("openUp"), pose("clapUp", "clapUp", [0, 0, 0], true, { clap: true })], 2.5),
-    R("strong", 3, 1.6, [RESTP, Q("strong")]),
-    R("breath", 2, 3, [pose("out", "out", [0, -8, 0], false), RESTP]),
+    R("up", 3, 0.8, [RESTP, Q("up")]),
+    R("clasp", 3, 1, [RESTP, Q("clasp", "clasp", undefined, { m: "up" })]),
+    R("out", 3, 0.6, [RESTP, Q("out")]),
+    R("circle", 5, 0.3, [Q("oUp"), q("oBack"), q("oDown"), q("oFwd")]),
+    R("shb", 5, 0.3, [Q("sF"), q("sU"), q("sB"), Q("sD")]),
+    R("shf", 5, 0.3, [Q("sB"), q("sU"), q("sF"), Q("sD")], 1),
+    R("pull", 5, 0.5, [q("fwd"), Q("pullB")]),
+    R("turn", 3, 0.9, [Q("out", "out", [30, 0, 0]), Q("out", "out", [-30, 0, 0])]),
+    R("lean", 3, 0.9, [Q(null, null, [0, 0, 6], { lean: 14 }), Q(null, null, [0, 0, -6], { lean: -14 })]),
+    R("hcr", 3, 0.8, [H(0, -12, 0), H(28, 0, 14, true), H(0, 15, 0), H(-28, 0, -14, true)]),
+    R("hcl", 3, 0.8, [H(0, -12, 0), H(-28, 0, -14, true), H(0, 15, 0), H(28, 0, 14, true)], 1),
+    R("wave", 4, 0.35, [Q("wave1", null), q("wave2", null)]),
+    R("wave2", 4, 0.35, [Q(null, "wave1"), q(null, "wave2")], 1),
+    R("fwd", 3, 0.6, [Q("fwd", null), RESTP, Q(null, "fwd"), RESTP]),
+    R("fwd2", 3, 0.8, [RESTP, Q("fwd")], 1),
+    R("clap", 3, 0.4, [q("open"), pose("clapF", "clapF", [0, 0, 0], true, { clap: true })], 2.5),
+    R("strong", 3, 0.8, [RESTP, Q("strong")]),
+    R("breath", 2, 2.5, [pose("out", "out", [0, -8, 0], false), RESTP]),
+    R("shake", 10, 0.15, [q("shk1", "shk2", [0, 0, 8]), pose("shk2", "shk1", [0, 0, -8], false, { lean: 6 })], 2),
+    { voice: v("selfie"), dur: 7, period: 7, selfie: true, poses: [RESTP] },
     { voice: v("bye"), dur: 9, period: 0.6, poses: [pose("wave1", "wave1", [0, 0, 0], false), pose("wave2", "wave2", [0, 0, 0], false)] },
   ];
   let at = 0; for (const st of steps) { st.at = at; at += st.dur; }
@@ -1222,7 +1273,9 @@ function armGoal(side, k) { const [u, l] = ARM[k]; return side === "l" ? { u: u.
 function showPose(T, p) {
   for (const side of ["l", "r"]) {
     const a = T.arms[side];
+    const o = (p[side] && ARM[p[side]][2]) || {};
     if (p[side]) { a.goal = armGoal(side, p[side]); a.gw = 1; } else a.gw = 0;
+    a.gs = o.s || 1; a.free = !!o.free;
   }
   [T.hg.yaw, T.hg.pitch, T.hg.roll] = p.head; T.leanG = p.lean || 0;
 }
@@ -1233,7 +1286,7 @@ function matches(p) {
   if (p.l || p.r) {
     for (const side of ["l", "r"]) {
       const a = A.arms[side], other = side === "l" ? "r" : "l";
-      const k = p[side] || p[other];
+      const k = p.m || p[side] || p[other];
       if (!k || a.w < 0.4 || !a.cur.u || !a.cur.l) continue;
       const g = armGoal(side, k);
       if (a.cur.u.dot(g.u) > 0.6 && a.cur.l.dot(g.l) > 0.45) return true;
@@ -1278,10 +1331,10 @@ function magic(kind) {
   else if (kind === "clap") {                 // fireflies rise from the hands
     const h = handOf(animal);
     for (let i = 0; i < 9; i++) spawn(h.clone().add(new THREE.Vector3(r() * 0.3, r() * 0.2, 0)), rewardTex.glow, { glow: true, vx: r() * 0.5, vy: 0.25 + Math.random() * 0.3, life: 2.6, size: 0.12, wob: 0.4 });
-  } else if (["one", "circle", "shb", "shf", "pull"].includes(kind)) {
+  } else if (["one", "wave", "wave2", "circle", "shb", "shf", "pull"].includes(kind)) {
     const h = handOf(animal);
     for (let i = 0; i < 6; i++) spawn(h.clone().add(new THREE.Vector3(r() * 0.2, r() * 0.2, 0)), rewardTex.star, { vx: r() * 0.4, vy: 0.2 + Math.random() * 0.3, life: 1.6, size: 0.12 });
-  } else if (kind === "fwd") {
+  } else if (kind === "fwd" || kind === "fwd2") {
     const h = handOf(animal);
     for (let i = 0; i < 10; i++) spawn(h.clone().add(new THREE.Vector3(r() * 0.4, r() * 0.2, 0)), seasonTex(), { vx: r() * 0.4, vy: 0.1 + Math.random() * 0.2, vz: 0.6 + Math.random() * 0.4, life: 2, size: 0.13, wob: 0.2 });
   } else {                                     // head moves: a little swirl around the head
@@ -1423,6 +1476,48 @@ function praise() {
   bubble(nm && Math.random() < 0.3 ? text.replace(/!$/, `, ${nm}!`) : text, true);
   speak(id, false);
 }
+// ---------------------------------------------------------------- funny selfie at the end + photo album
+const FUNNY = [
+  pose("strong", "strong", [0, 0, 12], false, { lean: 8 }), pose("up", "wave1", [15, 0, -12], false, { lean: -10 }),
+  pose("out", "up", [-20, 0, 10], false), pose("clapF", "clapF", [0, 0, 15], false), pose("wave1", null, [25, 0, -10], false, { lean: 12 }),
+  pose("fwd", "strong", [0, -10, 8], false),
+];
+function countPop(txt) { const c = $("count"); c.textContent = txt; c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); }
+function shutter() {
+  if (!soundOn || !audioCtx) return;
+  const n = audioCtx.sampleRate * 0.12, buf = audioCtx.createBuffer(1, n, audioCtx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3) * (i < n * 0.3 || i > n * 0.5 ? 1 : 0.2);
+  const src = audioCtx.createBufferSource(), g = audioCtx.createGain(); g.gain.value = 0.35; src.buffer = buf; src.connect(g).connect(audioCtx.destination); src.start();
+}
+const dateLabel = (iso) => new Date(iso).toLocaleDateString(lang === "hu" ? "hu-HU" : "en-GB", { year: "numeric", month: "short", day: "numeric" });
+let snapWanted = false;
+function takeSnap() { snapWanted = true; }
+function grabSnap() {
+  const src = renderer.domElement, w = 640, h = Math.round(w * src.height / src.width), c = document.createElement("canvas");
+  c.width = w; c.height = h; c.getContext("2d").drawImage(src, 0, 0, w, h);
+  const img = c.toDataURL("image/jpeg", 0.75), album = store.get("album", []);
+  album.push({ d: new Date().toISOString(), img });
+  while (album.length) { try { localStorage.setItem("album", JSON.stringify(album.slice(-40))); break; } catch { album.shift(); } }
+  const sh = $("snapShow"); sh.querySelector("img").src = img; sh.classList.add("show"); setTimeout(() => sh.classList.remove("show"), 2600);
+}
+function selfieTick(t) {
+  const marks = [1.2, 2.2, 3.2, 4.2];
+  while (lesson.snap < 4 && t >= marks[lesson.snap]) {
+    lesson.snap++;
+    if (lesson.snap < 4) countPop(String(4 - lesson.snap));
+    else { $("flash").classList.remove("go"); void $("flash").offsetWidth; $("flash").classList.add("go"); shutter(); takeSnap(); }
+  }
+}
+function fillAlbum() {
+  const box = $("shots"), album = store.get("album", []).slice().reverse(); box.innerHTML = "";
+  if (!album.length) { box.innerHTML = `<div class="empty">${t("albumEmpty")}</div>`; return; }
+  for (const a of album) {
+    const b = document.createElement("button"); b.innerHTML = `<img alt=""><span></span>`;
+    b.querySelector("img").src = a.img; b.querySelector("span").textContent = dateLabel(a.d);
+    b.onclick = () => { $("albumBig").querySelector("img").src = a.img; $("albumBig").hidden = false; };
+    box.appendChild(b);
+  }
+}
 function finishLesson() {
   const h = lesson.hearts; lesson = null; showPose(teacher, RESTP);
   if (!demo || params.get("grow")) growGarden();
@@ -1439,7 +1534,11 @@ function updateLesson(dt) {
   if (lesson.t >= P.len) return finishLesson();
   let i = 0; while (i + 1 < P.steps.length && P.steps[i + 1].at <= lesson.t) i++;
   const st = P.steps[i], local = lesson.t - st.at;
-  if (i !== lesson.step) { lesson.step = i; lesson.rep = -1; bubble(vo(st.voice)); speak(st.voice); }
+  if (i !== lesson.step) {
+    lesson.step = i; lesson.rep = -1; bubble(vo(st.voice)); speak(st.voice);
+    if (st.selfie) { st.poses = [FUNNY[Math.floor(Math.random() * FUNNY.length)]]; lesson.snap = 0; }
+  }
+  if (st.selfie) selfieTick(local);
   const lt = local - (st.lead || 0), rep = lt < 0 ? -1 : Math.floor(lt / st.period), p = st.poses[Math.max(0, rep) % st.poses.length];
   if (rep !== lesson.rep) { lesson.rep = rep; lesson.hit = false; showPose(teacher, p); }
   if (!demo && clock - lastPersonTime > 6 && clock - lastSeenSay > 25) { lastSeenSay = clock; bubble(vo("where")); speak("where"); }
@@ -1452,6 +1551,7 @@ function followTeacher() {
   for (const s of ["l", "r"]) {
     const a = animal.arms[s], t = teacher.arms[s];
     if (t.gw) { a.goal = { u: t.goal.u.clone(), l: t.goal.l.clone() }; a.seen = clock; }
+    a.gs = t.gs; a.free = t.free;
     a.gw = t.gw;
   }
   Object.assign(animal.hg, teacher.hg); animal.leanG = teacher.leanG;
@@ -1723,12 +1823,16 @@ const showScreen = (id) => {
   for (const [i, x] of SCREENS.entries()) { $(x).classList.toggle("hidden", x !== id); if (id) $(x).classList.toggle("left", i < at); }
   if (!id) return;
   profLabels(); startLabel(); fitPanel(); if (voiceEl) voiceEl.pause();
-  $({ profile: "userName", setup: "btnStart" }[id]).focus({ preventScroll: true });
+  if (id === "album") fillAlbum();
+  $({ profile: "userName", setup: "btnStart", album: "albumBack" }[id]).focus({ preventScroll: true });
 };
 // first time: a welcome title and "Next"; later the same card is the settings, with a back arrow
 function profLabels() { const done = store.get("profileDone", false); $("profTitle").textContent = t(done ? "tech" : "profileTitle"); $("btnNext").textContent = t(done ? "ok" : "next"); $("btnTechBack").hidden = !done; }
 $("btnSettings").onclick = () => showScreen("setup");
 $("btnProfile").onclick = () => showScreen("profile");
+$("btnAlbum").onclick = () => showScreen("album");
+$("albumBack").onclick = () => showScreen("profile");
+$("albumBig").onclick = () => { $("albumBig").hidden = true; };
 $("btnTechBack").onclick = $("btnNext").onclick = () => { store.set("profileDone", true); applyOpts(); showScreen("setup"); };
 function chips(box, items, cur, pick) {
   $(box).innerHTML = "";
@@ -1782,7 +1886,9 @@ addEventListener("keydown", (e) => {
   if (!uiOpen()) { if (k === "Enter" || isBack(k)) { e.preventDefault(); showScreen("setup"); } }
   else if (isBack(k)) {
     e.preventDefault();
-    if (!$("profile").classList.contains("hidden")) { if (store.get("profileDone", false)) showScreen("setup"); }
+    if (!$("albumBig").hidden) $("albumBig").hidden = true;
+    else if (!$("album").classList.contains("hidden")) showScreen("profile");
+    else if (!$("profile").classList.contains("hidden")) { if (store.get("profileDone", false)) showScreen("setup"); }
     else if (running) showScreen(null);
   }
   if (k === "h" || k === "H") document.body.classList.toggle("clean");
@@ -1855,7 +1961,7 @@ renderer.setAnimationLoop(() => {
   if (demo && lessonUsed && !(lesson && lesson.t < 0)) followTeacher(); else if (demo) demoFrame(clock); else detect(now);
   applyRig(animal, 1 - Math.exp(-S.follow * dt));
   idle(animal, clock);
-  applyRig(teacher, 1 - Math.exp(-3.2 * dt));
+  applyRig(teacher, 1 - Math.exp(-6 * dt));
   idle(teacher, clock);
   rewards(animal, dt); magicUpdate(dt);
   placeBubble();
@@ -1891,6 +1997,7 @@ renderer.setAnimationLoop(() => {
   const ms = Math.round(menuShift);
   if (ms !== appliedShift) { appliedShift = ms; if (ms) camera.setViewOffset(innerWidth, innerHeight, -ms, 0, innerWidth, innerHeight); else camera.clearViewOffset(); }
   renderer.render(scene, camera);
+  if (snapWanted) { snapWanted = false; grabSnap(); }
   drawPreview();
   renderAvg = renderAvg * 0.95 + dt * 1000 * 0.05;   // old computers: drop shadows and resolution if rendering is slow
   if (renderAvg > 35) { slowTime += dt; if (slowTime > 3 && renderer.shadowMap.enabled) { renderer.shadowMap.enabled = false; scene.traverse((o) => o.material && (o.material.needsUpdate = true)); pixelRatio = 1; renderer.setPixelRatio(1); resize(); } }
