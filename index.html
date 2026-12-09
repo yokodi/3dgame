@@ -20,7 +20,14 @@
   .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10; background: radial-gradient(ellipse at center, rgba(255,255,255,.05), rgba(20,35,60,.25)); }
   .overlay.hidden { display: none; }
   .panel { position: relative; width: min(560px, 96vw); border-radius: 26px; padding: 18px 22px 16px; transform-origin: center; }
-  .prow { display: flex; gap: 22px; flex-wrap: wrap; }
+  .prof h1 { padding-right: 110px; }
+  .langsw { position: absolute; top: 18px; right: 18px; display: flex; gap: 2px; background: rgba(255,255,255,.6); border-radius: 999px; padding: 3px; }
+  .langsw .chip { background: none; padding: 5px 11px; font-size: 14px; font-weight: 600; color: var(--soft); }
+  .langsw .chip.on { background: var(--accent); color: #fff; box-shadow: none; }
+  .who { align-items: flex-end; }
+  .who .chips { flex: 0 0 auto; flex-wrap: nowrap; padding-bottom: 5px; }
+  button:focus-visible, input:focus-visible { outline: 4px solid #3d8bfd; outline-offset: 3px; }
+  .char:focus-visible { transform: scale(1.07); }
   .chars.small .char .pt { max-width: 46px; }
   .daily { width: min(620px, 96vw); }
   .daily h1 { padding-right: 120px; }
@@ -113,14 +120,10 @@
 <div id="coach" class="glass" hidden><div class="bar"><i id="coachBar"></i></div><button class="go" id="btnAgain" hidden>Még egyszer ▶</button></div>
 
 <div class="overlay hidden" id="profile">
-  <div class="panel glass">
+  <div class="panel glass prof">
+    <div class="langsw" id="langs"></div>
     <h1 data-t="profileTitle"></h1>
-    <p class="lead" data-t="profileLead"></p>
-    <div class="who"><label class="name"><span data-t="name"></span><input id="userName" maxlength="18" autocomplete="off" spellcheck="false"></label></div>
-    <div class="prow">
-      <div><h2 data-t="lang"></h2><div class="chips" id="langs"></div></div>
-      <div><h2 data-t="audience"></h2><div class="chips" id="auds"></div></div>
-    </div>
+    <div class="who"><label class="name"><span data-t="name"></span><input id="userName" maxlength="18" autocomplete="off" spellcheck="false"></label><div class="chips" id="auds"></div></div>
     <h2 data-t="meQ"></h2>
     <div class="chars small" id="charsMe"></div>
     <h2 data-t="season"></h2>
@@ -161,8 +164,8 @@ const params = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
 const I18N = {
   hu: {
-    profileTitle: "Szia! Ismerkedjünk meg", profileLead: "Ezt csak egyszer kell beállítani, a játék megjegyzi.", name: "A neved", namePh: "pl. Marika",
-    lang: "Nyelv", audience: "Kinek szól?", senior: "Időseknek", student: "Diákoknak", meQ: "Te ki szeretnél lenni?", season: "Évszak", camera: "Kamera",
+    profileTitle: "Szia! Ismerkedjünk meg", profileLead: "Ezt csak egyszer kell beállítani, a játék megjegyzi.", name: "Hogy hívnak?", namePh: "",
+    lang: "Nyelv", audience: "Kinek szól?", senior: "Nyugodt torna", student: "Frissítő szünet", meQ: "Melyik figurát választod?", season: "Évszak", camera: "Kamera",
     preview: "Kamerakép a sarokban", sound: "Hangok", next: "Tovább ▶", settings: "Beállítások", hi: "Szia!", hiName: "Szia, {n}!",
     dailyQ: "Kivel szeretnél tornázni ma?", start: "Kezdjük! ▶", cont: "Folytassuk ▶", wait: "Egy pillanat…", again: "Még egyszer ▶", you: "Te",
     soon: "Mindjárt kezdünk!", doneH: "Kész is vagyunk! Ma {h} szívecskét gyűjtöttél.", done0: "Kész is vagyunk! Holnap is tornázunk?",
@@ -174,8 +177,8 @@ const I18N = {
     errWebcam: "Ezen a címen a böngésző nem engedi a webkamerát. A kamerás gépen nyisd meg így: {u}", errAllow: "A böngésző nem engedte a kamerát. Kattints a címsorban a kamera jelre, és engedélyezd.",
   },
   en: {
-    profileTitle: "Hi! Let's get to know you", profileLead: "You only need to set this once, the game remembers it.", name: "Your name", namePh: "e.g. Mary",
-    lang: "Language", audience: "Who is it for?", senior: "Seniors", student: "Students", meQ: "Who would you like to be?", season: "Season", camera: "Camera",
+    profileTitle: "Hi! Let's get to know you", profileLead: "You only need to set this once, the game remembers it.", name: "What's your name?", namePh: "",
+    lang: "Language", audience: "Who is it for?", senior: "Calm exercise", student: "Refreshing break", meQ: "Which character do you choose?", season: "Season", camera: "Camera",
     preview: "Camera picture in the corner", sound: "Sounds", next: "Next ▶", settings: "Settings", hi: "Hi!", hiName: "Hi, {n}!",
     dailyQ: "Who would you like to exercise with today?", start: "Let's start! ▶", cont: "Let's continue ▶", wait: "Just a moment…", again: "Once more ▶", you: "You",
     soon: "Starting in a moment!", doneH: "All done! You collected {h} hearts today.", done0: "All done! Shall we exercise again tomorrow?",
@@ -1437,13 +1440,13 @@ $("optSound").checked = soundOn;
 const applyOpts = () => { $("previewBox").style.display = $("optPreview").checked && !demo ? "block" : "none"; soundOn = $("optSound").checked; store.set("preview", $("optPreview").checked); store.set("sound", soundOn); };
 $("optPreview").onchange = applyOpts; $("optSound").onchange = applyOpts;
 const startLabel = () => { $("btnStart").textContent = running && lesson ? t("cont") : t("start"); };
-const showScreen = (id) => { $("setup").classList.toggle("hidden", id !== "setup"); $("profile").classList.toggle("hidden", id !== "profile"); if (id) { startLabel(); fitPanel(); if (voiceEl) voiceEl.pause(); } };
+const showScreen = (id) => { $("setup").classList.toggle("hidden", id !== "setup"); $("profile").classList.toggle("hidden", id !== "profile"); if (id) { startLabel(); fitPanel(); if (voiceEl) voiceEl.pause(); (id === "profile" ? $("userName") : $("btnStart")).focus({ preventScroll: true }); } };
 $("btnSettings").onclick = () => showScreen("setup");
 $("btnProfile").onclick = () => showScreen("profile");
 $("btnNext").onclick = () => { store.set("profileDone", true); applyOpts(); showScreen("setup"); };
 function chips(box, items, cur, pick) {
   $(box).innerHTML = "";
-  for (const [k, label] of items) { const b = document.createElement("button"); b.className = "chip" + (k === cur ? " on" : ""); b.textContent = label; b.onclick = () => pick(k); $(box).appendChild(b); }
+  for (const [k, label] of items) { const b = document.createElement("button"); b.className = "chip" + (k === cur ? " on" : ""); b.textContent = label; b.onclick = () => { pick(k); $(box).querySelector(".chip.on")?.focus(); }; $(box).appendChild(b); }
 }
 function applyLang() {
   document.documentElement.lang = lang;
@@ -1451,17 +1454,51 @@ function applyLang() {
   $("userName").placeholder = t("namePh"); $("camName").placeholder = t("camPh"); $("camSave").textContent = t("save");
   document.querySelectorAll(".char").forEach((b) => (b.querySelector(".nm").textContent = charName(b.dataset.animal)));
   document.querySelectorAll("[data-season]").forEach((b) => { const k = b.dataset.season; b.lastChild.textContent = lang === "en" ? EN_SEASONS[k] : SEASONS[k].name; });
-  chips("langs", [["hu", "Magyar"], ["en", "English"]], lang, (k) => { lang = k; store.set("lang", k); applyLang(); });
+  chips("langs", [["hu", "HU"], ["en", "EN"]], lang, (k) => { lang = k; store.set("lang", k); applyLang(); });
   chips("auds", [["senior", t("senior")], ["student", t("student")]], audience, (k) => { audience = k; store.set("aud", k); applyLang(); });
   renderCams(); updateHello(); startLabel(); fitPanel();
 }
 applyLang();
 if (!store.get("profileDone", false) && !params.get("demo") && !params.get("video")) showScreen("profile");
+// TV remote / keyboard: arrows move between buttons, OK (Enter) chooses, Back returns
+function navMove(dir) {
+  const root = ["profile", "setup"].map($).find((el) => !el.classList.contains("hidden"));
+  if (!root) return false;
+  const els = [...root.querySelectorAll("button, input")].filter((el) => el.offsetParent && !el.disabled);
+  const cur = document.activeElement;
+  if (!els.includes(cur)) { (root.querySelector(".go") || els[0])?.focus(); return true; }
+  const r = cur.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, horiz = dir === "ArrowLeft" || dir === "ArrowRight";
+  let best = null, bs = Infinity;
+  for (const el of els) {
+    if (el === cur) continue;
+    const q = el.getBoundingClientRect(), dx = q.left + q.width / 2 - cx, dy = q.top + q.height / 2 - cy;
+    const main = { ArrowRight: dx, ArrowLeft: -dx, ArrowDown: dy, ArrowUp: -dy }[dir], side = horiz ? Math.abs(dy) : Math.abs(dx);
+    if (main < 4) continue;
+    const sc = main + side * 2.5;
+    if (sc < bs) { bs = sc; best = el; }
+  }
+  best?.focus();
+  return true;
+}
+const isBack = (k) => k === "Escape" || k === "Backspace" || k === "GoBack" || k === "BrowserBack";
 addEventListener("keydown", (e) => {
-  if (e.target.tagName === "INPUT") return;
-  if (e.key === "h" || e.key === "H") document.body.classList.toggle("clean");
-  if (e.key === "Escape" && running) showScreen(null);
+  const k = e.key, typing = e.target.tagName === "INPUT" && e.target.type !== "checkbox";
+  if (k.startsWith("Arrow")) {
+    if (typing && horizKey(k)) return;
+    if (uiOpen() && navMove(k)) e.preventDefault();
+    return;
+  }
+  if (typing) { if (k === "Enter") { e.preventDefault(); navMove("ArrowRight"); } return; }
+  if (k === "Enter" && e.target.type === "checkbox") { e.preventDefault(); e.target.click(); return; }
+  if (!uiOpen()) { if (k === "Enter" || isBack(k)) { e.preventDefault(); showScreen("setup"); } }
+  else if (isBack(k)) {
+    e.preventDefault();
+    if (!$("profile").classList.contains("hidden")) { if (store.get("profileDone", false)) showScreen("setup"); }
+    else if (running) showScreen(null);
+  }
+  if (k === "h" || k === "H") document.body.classList.toggle("clean");
 });
+const horizKey = (k) => k === "ArrowLeft" || k === "ArrowRight";
 $("btnStart").onclick = async () => {
   $("msg").textContent = "";
   if (!audioCtx) try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch {}
