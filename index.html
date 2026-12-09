@@ -12,6 +12,8 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #bfe3f0; font-family: "Fredoka", "Segoe UI", system-ui, sans-serif; color: var(--ink); }
   body { -webkit-user-select: none; user-select: none; }
+  #coach .bar { display: none; }
+  #coach { background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   input { -webkit-user-select: text; user-select: text; }
   button { caret-color: transparent; }
   .go::after { content: ""; display: inline-block; margin-left: .45em; border-left: .55em solid currentColor; border-top: .34em solid transparent; border-bottom: .34em solid transparent; vertical-align: -.02em; }
@@ -239,7 +241,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xcfe9e4, 9, 26);
-const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 400);
 camera.position.set(0, 1.3, 5.0);
 const camTarget = new THREE.Vector3(0, 1.0, 0);
 camera.lookAt(camTarget);
@@ -250,7 +252,7 @@ const skyMat = new THREE.ShaderMaterial({
   vertexShader: "varying vec3 p; void main(){ p = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }",
   fragmentShader: "uniform vec3 top; uniform vec3 bottom; varying vec3 p; void main(){ float t = smoothstep(-0.05, 0.55, p.y); gl_FragColor = vec4(mix(bottom, top, t), 1.); }",
 });
-scene.add(new THREE.Mesh(new THREE.SphereGeometry(60, 32, 16), skyMat));
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(190, 32, 16), skyMat));
 const hemi = new THREE.HemisphereLight(0xfff6e8, 0x7da36a, 1.15);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff1dc, 2.1);
@@ -268,14 +270,18 @@ const std = (color, rough = 0.8) => new THREE.MeshStandardMaterial({ color, roug
 const at = (m, x, y, z) => { m.position.set(x, y, z); return m; };
 function shadowAll(o) { o.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } }); return o; }
 
-const groundGeo = new THREE.PlaneGeometry(60, 60, 80, 80);
+function hAt(x, z) {
+  const d = Math.hypot(x, z);
+  if (d < 4) return 0;
+  const near = (Math.sin(x * 0.35) * Math.cos(z * 0.3) * 0.6 + Math.sin(x * 0.11 + z * 0.17) * 0.9) * Math.min(1, (d - 4) / 6);
+  const far = d > 14 ? ((d - 14) / 45) ** 2 * 16 * (0.65 + 0.35 * Math.sin(Math.atan2(z, x) * 3 + 1) * Math.cos(d * 0.12)) : 0;
+  return near + far;
+}
+const groundGeo = new THREE.PlaneGeometry(180, 180, 150, 150);
 groundGeo.rotateX(-Math.PI / 2);
 {
   const pos = groundGeo.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i), z = pos.getZ(i), d = Math.hypot(x, z);
-    pos.setY(i, d < 4 ? 0 : (Math.sin(x * 0.35) * Math.cos(z * 0.3) * 0.6 + Math.sin(x * 0.11 + z * 0.17) * 0.9) * Math.min(1, (d - 4) / 6));
-  }
+  for (let i = 0; i < pos.count; i++) pos.setY(i, hAt(pos.getX(i), pos.getZ(i)));
   groundGeo.setAttribute("color", new THREE.Float32BufferAttribute(new Float32Array(pos.count * 3), 3));
   groundGeo.computeVertexNormals();
 }
@@ -330,6 +336,33 @@ function pineTree(g, x, z, s, snowy = true) {
     if (snowy) { const sc = new THREE.Mesh(new THREE.ConeGeometry(r * 0.55, h * 0.5, 14), snow); sc.position.y = y + h * 0.27; t.add(sc); }
   });
   t.position.set(x, 0, z); t.scale.setScalar(s); g.add(shadowAll(t)); return t;
+}
+const FOREST = (() => {
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const out = [];
+  while (out.length < 1100) {
+    const r = 9 + Math.sqrt(rnd()) * 70, a = rnd() * Math.PI * 2, x = Math.cos(a) * r, z = Math.sin(a) * r;
+    if (z > 0 && Math.abs(x) < 5 + z * 0.15) continue;   // keep the flight path open
+    const clump = Math.sin(x * 0.13 + 1) * Math.cos(z * 0.11) + 0.6 * Math.sin(x * 0.29 + z * 0.23);
+    if (r > 13 && clump < 0.05 + rnd() * 0.3) continue;
+    out.push([x, hAt(x, z), z, 0.9 + rnd() * 0.9, rnd()]);
+  }
+  return out;
+})();
+function forest(g, P) {
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
+  const parts = P.pines
+    ? [[new THREE.CylinderGeometry(0.1, 0.14, 0.6, 6), std(0x6e4a33), 0.3, 1], [new THREE.ConeGeometry(0.85, 1.0, 8), std(0x2f6f55, 0.85), 0.75, 1], [new THREE.ConeGeometry(0.66, 0.9, 8), std(0x2f6f55, 0.85), 1.35, 1], [new THREE.ConeGeometry(0.45, 0.8, 8), std(0x2f6f55, 0.85), 1.9, 1],
+       [new THREE.ConeGeometry(0.47, 0.5, 8), std(0xffffff, 0.7), 1.02, 1], [new THREE.ConeGeometry(0.36, 0.45, 8), std(0xffffff, 0.7), 1.59, 1], [new THREE.ConeGeometry(0.25, 0.4, 8), std(0xffffff, 0.7), 2.12, 1]]
+    : [[new THREE.CylinderGeometry(0.12, 0.18, 1.2, 6), std(0x8a5a3b), 0.6, 1], [new THREE.IcosahedronGeometry(0.85, 1), new THREE.MeshStandardMaterial({ roughness: 0.9 }), 1.7, 0]];
+  for (const [geo, mat, y, plain] of parts) {
+    const im = new THREE.InstancedMesh(geo, mat, FOREST.length);
+    FOREST.forEach(([x, h, z, s, r], i) => {
+      v.set(x, h + y * s, z); sc.setScalar(s); m4.compose(v, q, sc); im.setMatrixAt(i, m4);
+      if (!plain) im.setColorAt(i, col.set(P.leaves[Math.floor(r * P.leaves.length)]));
+    });
+    im.receiveShadow = true; g.add(im);
+  }
 }
 function flowers(g, colors, count = 90) {
   const petal = new THREE.SphereGeometry(0.045, 8, 6), center = new THREE.SphereGeometry(0.03, 8, 6), centerMat = std(0xf2b233);
@@ -471,6 +504,7 @@ function setSeason(id) {
     const a = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 8), std(0xe0483e, 0.5)), ang = i * 0.9;
     a.position.set(-3.2 + Math.cos(ang) * 0.97, 2.08 + Math.sin(i * 1.7) * 0.4, -2.5 + Math.sin(ang) * 0.6 + 0.4); g.add(a);
   }
+  forest(g, P);
   if (P.flowers) flowers(g, P.flowers);
   if (P.pumpkins) {
     pumpkin(g, -1.6, -0.6, 1.1); pumpkin(g, -2.0, -0.2, 0.75); pumpkin(g, 1.8, -0.9, 0.9);
@@ -1168,8 +1202,8 @@ function bubble(text, praise = false) {
 }
 let lesson = null, lessonUsed = false, lastSeenSay = 0;
 function startLesson() {
-  lesson = { t: -5.5, step: -1, rep: -1, hit: false, hearts: 0, plan: PLANS[audience], lang, fly: false }; lessonUsed = true;
-  $("coach").hidden = false; $("btnAgain").hidden = true; $("btnAgain").textContent = t("again"); bubble(t("soon"));
+  lesson = { t: -9.5, step: -1, rep: -1, hit: false, hearts: 0, plan: PLANS[audience], lang, fly: false }; lessonUsed = true;
+  $("coach").hidden = true; $("btnAgain").hidden = true; $("btnAgain").textContent = t("again"); bubbleText = ""; bubble("");
 }
 function praise() {
   lesson.hearts++;
@@ -1183,12 +1217,12 @@ function praise() {
 function finishLesson() {
   const h = lesson.hearts; lesson = null; showPose(teacher, RESTP);
   bubbleText = ""; bubble(h ? t("doneH", { h }) : t("done0"));
-  $("coachBar").style.width = "100%"; $("btnAgain").hidden = false;
+  $("coach").hidden = false; $("btnAgain").hidden = false;
 }
 function updateLesson(dt) {
   if (!lesson || uiOpen()) return;
   if (!demo && (!landmarker || video.readyState < 2)) return;   // wait for the camera picture
-  if (!lesson.fly) { lesson.fly = true; if (lesson.t < 0) flyT = 0; }
+  if (!lesson.fly) { lesson.fly = true; if (lesson.t < 0) flyT = performance.now(); }
   lesson.t += dt;
   if (lesson.t < 0) return;
   const P = lesson.plan;
@@ -1215,7 +1249,7 @@ function followTeacher() {
 $("btnAgain").onclick = () => { if (!audioCtx) try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch {} startLesson(); };
 const tagV = new THREE.Vector3();
 function placeTag(el, A, text) {
-  const show = A && A.root.visible && !uiOpen();
+  const show = A && A.root.visible && !uiOpen() && flyT < 0;
   el.hidden = !show; if (!show) return;
   if (el.textContent !== text) el.textContent = text;
   tagV.set(A.root.position.x, 0.02, 0.48).project(camera);
@@ -1607,8 +1641,6 @@ renderer.setAnimationLoop(() => {
   applyRig(teacher, 1 - Math.exp(-3.2 * dt));
   idle(teacher, clock);
   rewards(animal, dt);
-  placeTag($("tagMe"), animal, userName() || t("you"));
-  placeTag($("tagTeacher"), teacher, charName(teacher.id));
   placeBubble();
   updateFallers(dt, clock);
   stumpSink += ((standing ? 1 : 0) - stumpSink) * Math.min(1, dt * 2.5);
@@ -1622,9 +1654,11 @@ renderer.setAnimationLoop(() => {
   for (const tw of twinkles) tw.m.material.color.copy(tw.base).multiplyScalar(0.55 + 0.45 * Math.sin(clock * 2.2 + tw.ph));
   // slow bird's-eye fly-in at the start of each workout
   let e = 1;
-  if (flyT >= 0) { flyT += dt; const k = Math.min(1, flyT / 6.5); e = k * k * (3 - 2 * k); if (k >= 1) flyT = -1; }
-  camera.position.set(Math.sin(clock * 0.15) * 0.15 * e, 10 + (1.3 - 10) * e, 2.2 + (5.0 - 2.2) * e);
-  camTarget.y = 0.2 + 0.8 * e; camera.lookAt(camTarget);
+  if (flyT >= 0) { const k = Math.min(1, (now - flyT) / 10000); e = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2; if (k >= 1) flyT = -1; }
+  const u = 1 - e;
+  camera.position.set(Math.sin(clock * 0.15) * 0.15 * e, 1.3 + 25 * u ** 1.3, 5 + 68 * u);
+  camTarget.set(0, 1 + 3 * u, -22 * u); camera.lookAt(camTarget);
+  scene.fog.near = 9 + 70 * u; scene.fog.far = 26 + 160 * u;
   renderer.render(scene, camera);
   drawPreview();
   renderAvg = renderAvg * 0.95 + dt * 1000 * 0.05;   // old computers: drop shadows and resolution if rendering is slow
