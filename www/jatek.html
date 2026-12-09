@@ -25,6 +25,9 @@
   .overlay.hidden { display: none; }
   .panel { position: relative; width: min(560px, 96vw); border-radius: 26px; padding: 18px 22px 16px; transform-origin: center; }
   .prof h1 { padding-right: 110px; }
+  .textlink { margin-left: auto; border: 0; background: none; color: var(--soft); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 6px 4px; }
+  .textlink:hover { color: var(--ink); }
+  #btnTechDone::after { display: none; }
   .langsw { position: absolute; top: 18px; right: 18px; display: flex; gap: 2px; background: rgba(255,255,255,.6); border-radius: 999px; padding: 3px; }
   .langsw .chip { background: none; padding: 5px 11px; font-size: 14px; font-weight: 600; color: var(--soft); }
   .langsw .chip.on { background: var(--accent); color: #fff; box-shadow: none; }
@@ -132,6 +135,12 @@
     <div class="chars small" id="charsMe"></div>
     <h2 data-t="season"></h2>
     <div class="chips" id="seasons"></div>
+    <div class="foot"><button class="go" id="btnNext" data-t="next"></button><button class="textlink" id="btnTech" data-t="tech"></button></div>
+  </div>
+</div>
+<div class="overlay hidden" id="tech">
+  <div class="panel glass">
+    <h1 data-t="tech"></h1>
     <h2 data-t="camera"></h2>
     <div class="chips" id="cams"></div>
     <div class="addcam" id="addCam" hidden>
@@ -143,7 +152,7 @@
       <label><input type="checkbox" id="optPreview"> <span data-t="preview"></span></label>
       <label><input type="checkbox" id="optSound" checked> <span data-t="sound"></span></label>
     </div>
-    <div class="foot"><button class="go" id="btnNext" data-t="next"></button><div id="msg2"></div></div>
+    <div class="foot"><button class="go" id="btnTechDone" data-t="ok"></button><div id="msg2"></div></div>
   </div>
 </div>
 <div class="overlay" id="setup">
@@ -170,7 +179,7 @@ const I18N = {
   hu: {
     profileTitle: "Szia! Ismerkedjünk meg", profileLead: "Ezt csak egyszer kell beállítani, a játék megjegyzi.", name: "Hogy hívnak?", namePh: "",
     lang: "Nyelv", audience: "Kinek szól?", senior: "Nyugodt torna", student: "Frissítő szünet", meQ: "Melyik figurát választod?", season: "Évszak", camera: "Kamera",
-    preview: "Kamerakép a sarokban", sound: "Hangok", next: "Tovább", settings: "Beállítások", hi: "Szia!", hiName: "Szia, {n}!",
+    preview: "Kamerakép a sarokban", sound: "Hangok", next: "Tovább", settings: "Beállítások", tech: "Kamera és hang", ok: "Kész", hi: "Szia!", hiName: "Szia, {n}!",
     dailyQ: "Kivel szeretnél tornázni ma?", start: "Kezdjük!", cont: "Folytassuk", wait: "Egy pillanat…", again: "Még egyszer", you: "Te",
     soon: "Mindjárt kezdünk!", doneH: "Kész is vagyunk! Ma {h} szívecskét gyűjtöttél.", done0: "Kész is vagyunk! Holnap is tornázunk?",
     webcam: "Webkamera", noCam: "Kamera nélkül", addCam: "+ Új kamera", camPh: "Neve, pl. Nappali", save: "Mentés", del: "Törlés", pcCam: "Gép kamerája",
@@ -183,7 +192,7 @@ const I18N = {
   en: {
     profileTitle: "Hi! Let's get to know you", profileLead: "You only need to set this once, the game remembers it.", name: "What's your name?", namePh: "",
     lang: "Language", audience: "Who is it for?", senior: "Calm exercise", student: "Refreshing break", meQ: "Which character do you choose?", season: "Season", camera: "Camera",
-    preview: "Camera picture in the corner", sound: "Sounds", next: "Next", settings: "Settings", hi: "Hi!", hiName: "Hi, {n}!",
+    preview: "Camera picture in the corner", sound: "Sounds", next: "Next", settings: "Settings", tech: "Camera and sound", ok: "Done", hi: "Hi!", hiName: "Hi, {n}!",
     dailyQ: "Who would you like to exercise with today?", start: "Let's start!", cont: "Let's continue", wait: "Just a moment…", again: "Once more", you: "You",
     soon: "Starting in a moment!", doneH: "All done! You collected {h} hearts today.", done0: "All done! Shall we exercise again tomorrow?",
     webcam: "Webcam", noCam: "No camera", addCam: "+ Add camera", camPh: "Name, e.g. Living room", save: "Save", del: "Delete", pcCam: "Computer camera",
@@ -198,7 +207,8 @@ const store = { get: (k, d) => { try { const v = localStorage.getItem(k); return
 
 let lang = I18N[params.get("lang")] ? params.get("lang") : store.get("lang", "hu"), audience = store.get("aud", "senior");
 const t = (k, v = {}) => (I18N[lang][k] ?? I18N.hu[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? "");
-const uiOpen = () => !$("setup").classList.contains("hidden") || !$("profile").classList.contains("hidden");
+const SCREENS = ["profile", "tech", "setup"];
+const uiOpen = () => SCREENS.some((id) => !$(id).classList.contains("hidden"));
 
 // ---------------------------------------------------------------- renderer + fixed scene parts
 const canvas = $("scene");
@@ -1444,7 +1454,14 @@ $("optSound").checked = soundOn;
 const applyOpts = () => { $("previewBox").style.display = $("optPreview").checked && !demo ? "block" : "none"; soundOn = $("optSound").checked; store.set("preview", $("optPreview").checked); store.set("sound", soundOn); };
 $("optPreview").onchange = applyOpts; $("optSound").onchange = applyOpts;
 const startLabel = () => { $("btnStart").textContent = running && lesson ? t("cont") : t("start"); };
-const showScreen = (id) => { $("setup").classList.toggle("hidden", id !== "setup"); $("profile").classList.toggle("hidden", id !== "profile"); if (id) { startLabel(); fitPanel(); if (voiceEl) voiceEl.pause(); (id === "profile" ? $("userName") : $("btnStart")).focus({ preventScroll: true }); } };
+const showScreen = (id) => {
+  for (const x of SCREENS) $(x).classList.toggle("hidden", x !== id);
+  if (!id) return;
+  startLabel(); fitPanel(); if (voiceEl) voiceEl.pause();
+  $({ profile: "userName", tech: "btnTechDone", setup: "btnStart" }[id]).focus({ preventScroll: true });
+};
+$("btnTech").onclick = () => showScreen("tech");
+$("btnTechDone").onclick = () => { applyOpts(); showScreen("profile"); };
 $("btnSettings").onclick = () => showScreen("setup");
 $("btnProfile").onclick = () => showScreen("profile");
 $("btnNext").onclick = () => { store.set("profileDone", true); applyOpts(); showScreen("setup"); };
@@ -1467,7 +1484,7 @@ if (!store.get("profileDone", false) && !params.get("demo") && !params.get("vide
 else if (uiOpen()) $("btnStart").focus({ preventScroll: true });
 // TV remote / keyboard: arrows move between buttons, OK (Enter) chooses, Back returns
 function navMove(dir) {
-  const root = ["profile", "setup"].map($).find((el) => !el.classList.contains("hidden"));
+  const root = SCREENS.map($).find((el) => !el.classList.contains("hidden"));
   if (!root) return false;
   const els = [...root.querySelectorAll("button, input")].filter((el) => el.offsetParent && !el.disabled);
   const cur = document.activeElement;
@@ -1498,7 +1515,8 @@ addEventListener("keydown", (e) => {
   if (!uiOpen()) { if (k === "Enter" || isBack(k)) { e.preventDefault(); showScreen("setup"); } }
   else if (isBack(k)) {
     e.preventDefault();
-    if (!$("profile").classList.contains("hidden")) { if (store.get("profileDone", false)) showScreen("setup"); }
+    if (!$("tech").classList.contains("hidden")) showScreen("profile");
+    else if (!$("profile").classList.contains("hidden")) { if (store.get("profileDone", false)) showScreen("setup"); }
     else if (running) showScreen(null);
   }
   if (k === "h" || k === "H") document.body.classList.toggle("clean");
