@@ -23,6 +23,10 @@ rep('"three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
     '"three": "./three.module.min.js"')
 rep('<body>\n', '<body>\n<div id="arcLoad" style="position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:linear-gradient(#dfe9f3,#f4f7fb);font:600 22px system-ui,sans-serif;color:#40506a"><div style="text-align:center">Tornázz velem!<div style="margin:14px auto 0;width:180px;height:10px;border-radius:9px;background:#fff;overflow:hidden"><i style="display:block;height:100%;width:40%;border-radius:9px;background:#ff8a65;animation:arcl 1.1s ease-in-out infinite alternate"></i></div></div><style>@keyframes arcl{from{margin-left:0}to{margin-left:60%}}</style></div>\n')
 rep('<script type="importmap">', '<script>window.ARCADE = true;\ntry { window.localStorage.length; } catch (e) { const m = new Map(), st = { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(k, String(v)); }, removeItem: (k) => { m.delete(k); }, clear: () => m.clear(), key: (i) => [...m.keys()][i] ?? null, get length() { return m.size; } }; try { Object.defineProperty(window, "localStorage", { value: st, configurable: true }); } catch {} }</script>\n<script src="arcade-sdk.js"></script>\n<script type="importmap">')
+# camera code never runs in the Arcade: drop its remote addresses
+for u in ("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm",
+          "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task"):
+    rep(u, "")
 (dist / "index.html").write_text(s)
 
 for d in ("hang", "matrica"):
