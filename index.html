@@ -135,7 +135,9 @@
     .chars.big { gap: 6px; } .chars.big .char { padding: 4px 2px; } .chars.big .char .pt { max-width: 46px; } .chars.big .char .nm { font-size: 12px; }
     .daily .foot { margin-top: 10px; } .daily .go { font-size: 20px; padding: 9px 34px; }
   }
-  body.arcade:has(.overlay:not(.hidden)) #status { display: none; }
+  body.arcade #status { display: none !important; }
+  body.arcade #btnSettings { top: auto !important; right: auto !important; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); }
+  @media (max-height: 320px) { body.arcade #bubble { font-size: 15px; padding: 6px 12px; max-width: 70vw; } }
   @media (max-aspect-ratio: 1/1) { body.arcade .overlay { padding-top: 56px; box-sizing: border-box; } body.arcade .panel { max-height: calc(100dvh - 64px); } }
   @media (min-aspect-ratio: 5/4) { body.arcade .panel { max-width: calc(100vw - 72px); } }
   body.arcade #btnSettings { right: 66px; top: max(10px, env(safe-area-inset-top)); }
