@@ -38,6 +38,13 @@
   body.clean #status, body.clean #topbar, body.clean #charbar { opacity: 0; transition: opacity .6s; }
   body.clean #topbar:hover { opacity: 1; }
   video { display: none; }
+  [hidden] { display: none !important; }
+  #startRow { position: sticky; bottom: -28px; background: var(--card); padding: 6px 0 4px; display: flex; align-items: center; gap: 16px; }
+  #startRow .btn.big { margin-top: 0; }
+  @media (max-height: 700px) {
+    .card { padding: 16px 26px; } h1 { font-size: 30px; } h2 { margin: 12px 0 8px; font-size: 20px; }
+    .pick { padding: 6px; font-size: 18px; } .pick .em { font-size: 34px; } .btn { padding: 8px 16px; font-size: 17px; }
+  }
 </style>
 <script type="importmap">
 { "imports": {
@@ -75,11 +82,10 @@
     <div class="row" id="rowWebcam" hidden><select id="camSelect"></select></div>
     <div id="rowIp" hidden>
       <div class="row"><input type="text" id="ipUrl" placeholder="rtsp://192.168.0.122:8554/cam" spellcheck="false"></div>
-      <p class="hint">Az RTSP címet a böngésző a kamera-szerver WebRTC kapuján keresztül nyitja meg (MediaMTX vagy go2rtc). Ehhez ezt a fájlt a saját gépen kell megnyitni, nem webes linkről.</p>
+      <p class="hint">A kamera címe a go2rtc-ből. Ha nem tudja, hagyja így, és nyomja meg az Indulás gombot.</p>
     </div>
     <div class="row" id="rowFile" hidden><input type="file" id="fileInput" accept="video/*"></div>
-    <div id="msg"></div>
-    <button class="btn big" id="btnStart">Indulás ▶</button>
+    <div id="startRow"><button class="btn big" id="btnStart">Indulás ▶</button><div id="msg"></div></div>
   </div>
 </div>
 
