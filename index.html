@@ -1168,7 +1168,7 @@ function bubble(text, praise = false) {
 }
 let lesson = null, lessonUsed = false, lastSeenSay = 0;
 function startLesson() {
-  lesson = { t: -2, step: -1, rep: -1, hit: false, hearts: 0, plan: PLANS[audience], lang }; lessonUsed = true;
+  lesson = { t: -5.5, step: -1, rep: -1, hit: false, hearts: 0, plan: PLANS[audience], lang, fly: false }; lessonUsed = true;
   $("coach").hidden = false; $("btnAgain").hidden = true; $("btnAgain").textContent = t("again"); bubble(t("soon"));
 }
 function praise() {
@@ -1188,6 +1188,7 @@ function finishLesson() {
 function updateLesson(dt) {
   if (!lesson || uiOpen()) return;
   if (!demo && (!landmarker || video.readyState < 2)) return;   // wait for the camera picture
+  if (!lesson.fly) { lesson.fly = true; if (lesson.t < 0) flyT = 0; }
   lesson.t += dt;
   if (lesson.t < 0) return;
   const P = lesson.plan;
@@ -1595,7 +1596,7 @@ setInterval(() => {
 // ---------------------------------------------------------------- loop
 function resize() { renderer.setSize(innerWidth, innerHeight, false); canvas.style.width = innerWidth + "px"; canvas.style.height = innerHeight + "px"; camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < 1 ? 52 : 36; camera.updateProjectionMatrix(); }
 addEventListener("resize", resize); resize();
-let stumpSink = 0, prev = performance.now(), slowTime = 0, renderAvg = 16;
+let stumpSink = 0, flyT = -1, prev = performance.now(), slowTime = 0, renderAvg = 16;
 renderer.setAnimationLoop(() => {
   const now = performance.now();
   const dt = Math.min(Math.max((now - prev) / 1000, 0), 0.1); prev = now; clock += dt;
@@ -1619,7 +1620,11 @@ renderer.setAnimationLoop(() => {
     const f = Math.sin(clock * 14 + u.phase) * 0.9; u.lp.rotation.y = f; u.rp.rotation.y = -f;
   }
   for (const tw of twinkles) tw.m.material.color.copy(tw.base).multiplyScalar(0.55 + 0.45 * Math.sin(clock * 2.2 + tw.ph));
-  camera.position.x = Math.sin(clock * 0.15) * 0.15; camera.lookAt(camTarget);
+  // slow bird's-eye fly-in at the start of each workout
+  let e = 1;
+  if (flyT >= 0) { flyT += dt; const k = Math.min(1, flyT / 6.5); e = k * k * (3 - 2 * k); if (k >= 1) flyT = -1; }
+  camera.position.set(Math.sin(clock * 0.15) * 0.15 * e, 10 + (1.3 - 10) * e, 2.2 + (5.0 - 2.2) * e);
+  camTarget.y = 0.2 + 0.8 * e; camera.lookAt(camTarget);
   renderer.render(scene, camera);
   drawPreview();
   renderAvg = renderAvg * 0.95 + dt * 1000 * 0.05;   // old computers: drop shadows and resolution if rendering is slow
