@@ -897,7 +897,7 @@ chooseAnimal(params.get("animal") || store.get("animal2", "fox"));
 
 // ---------------------------------------------------------------- cameras
 const video = $("video");
-let pc = null, stream = null, demo = false, running = null;
+let pc = null, player = null, stream = null, demo = false, running = null, ipStall = 0, reconnecting = false;
 const canWebcam = !!navigator.mediaDevices?.getUserMedia;
 const defaultCamUrl = location.port === "1984" ? `rtsp://${location.hostname}:8554/cam` : (localStorage.getItem("ipUrl") || "rtsp://192.168.0.122:8554/cam");
 let cams = store.get("cams", null) || [{ name: "Kamera", url: defaultCamUrl }];
@@ -928,9 +928,20 @@ $("camSave").onclick = () => {
   $("camName").value = $("camUrl").value = ""; $("addCam").hidden = true; $("msg").textContent = ""; renderCams();
 };
 renderCams();
+// when the game is served by go2rtc, its streams show up as cameras without typing anything
+if (/^https?:$/.test(location.protocol)) fetch("/api/streams").then((r) => (r.ok ? r.json() : null)).then((o) => {
+  if (!o || typeof o !== "object") return;
+  let added = false;
+  for (const key of Object.keys(o)) {
+    const known = cams.some((c) => { const m = c.url.match(/^rtsps?:\/\/(?:[^@/]*@)?([^:/?#]+)(?::\d+)?\/?([^?#]*)/i); return m && (m[2] || "cam") === key && (m[1] === location.hostname || /^(127\.0\.0\.1|localhost)$/i.test(m[1])); });
+    if (!known) { cams.push({ name: key === "cam" ? "Kamera" : key, url: `rtsp://${location.hostname}:8554/${key}` }); added = true; }
+  }
+  if (added) { store.set("cams", cams); if (!camSel.startsWith("c")) camSel = "c0"; renderCams(); }
+}).catch(() => {});
 function stopSource() {
   demo = false; running = null;
   if (pc) { pc.close(); pc = null; }
+  closePlayer();
   if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
   video.pause(); video.srcObject = null; video.removeAttribute("src");
 }
@@ -945,7 +956,10 @@ function whepCandidates(text) {
   const m = text.match(/^rtsps?:\/\/(?:[^@/]*@)?([^:/?#]+)(?::\d+)?\/?([^?#]*)/i);
   if (!m) return [];
   const host = m[1], path = m[2] || "cam";
-  return [`http://${host}:1984/api/webrtc?src=${encodeURIComponent(path)}`, `http://${host}:8889/${path}/whep`];
+  const own = /^https?:$/.test(location.protocol) ? `${location.origin}/api/webrtc?src=${encodeURIComponent(path)}` : null;
+  const list = [`http://${host}:1984/api/webrtc?src=${encodeURIComponent(path)}`, `http://${host}:8889/${path}/whep`];
+  if (own) /^(127\.0\.0\.1|localhost)$/i.test(host) || host === location.hostname ? list.unshift(own) : list.push(own);
+  return [...new Set(list)];
 }
 async function whep(url) {
   const p = new RTCPeerConnection({ iceServers: [] });
@@ -953,12 +967,46 @@ async function whep(url) {
   const gotTrack = new Promise((res) => (p.ontrack = (e) => res(e.streams[0] || new MediaStream([e.track]))));
   await p.setLocalDescription(await p.createOffer());
   await new Promise((res) => { if (p.iceGatheringState === "complete") res(); p.onicegatheringstatechange = () => p.iceGatheringState === "complete" && res(); setTimeout(res, 1500); });
-  const ctl = new AbortController(); setTimeout(() => ctl.abort(), 5000);
+  const ctl = new AbortController(); setTimeout(() => ctl.abort(), 25000);
   const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/sdp" }, body: p.localDescription.sdp, signal: ctl.signal });
   if (!r.ok) { p.close(); throw new Error("HTTP " + r.status); }
   await p.setRemoteDescription({ type: "answer", sdp: await r.text() });
-  const ms = await Promise.race([gotTrack, new Promise((_, rej) => setTimeout(() => rej(new Error("nincs kép")), 6000))]);
+  const ms = await Promise.race([gotTrack, new Promise((_, rej) => setTimeout(() => rej(new Error("nincs kép")), 20000))]);
   return { p, ms };
+}
+// go2rtc's own player (the one its "stream" page uses) also handles cameras WebRTC can't decode, e.g. H.265 via MSE
+function go2rtcBase(text) {
+  const m = (text || "").trim().match(/^(?:rtsps?|https?):\/\/(?:[^@/]*@)?([^:/?#]+)(?::(\d+))?\/?([^?#]*)/i);
+  if (!m || (/^http/i.test(text) && m[2] !== "1984")) return null;
+  const host = m[1], src = /^http/i.test(text) ? new URLSearchParams(text.split("?")[1] || "").get("src") : m[3] || "cam";
+  if (!src) return null;
+  const own = /^https?:$/.test(location.protocol) && (host === location.hostname || /^(127\.0\.0\.1|localhost)$/i.test(host));
+  return { base: own ? location.origin : `http://${host}:1984`, src };
+}
+function closePlayer() {
+  if (!player) return;
+  clearInterval(player.hookTID);
+  try { player.ondisconnect(); } catch {}
+  player.remove(); player = null;
+}
+async function startPlayer({ base, src }) {
+  const { VideoRTC } = await import(base + "/video-rtc.js");
+  if (!customElements.get("mj-stream")) customElements.define("mj-stream", class extends VideoRTC {});
+  const el = document.createElement("mj-stream");
+  el.background = true; el.media = "video"; el.mode = params.get("mode") || "webrtc,mse,hls";
+  el.style.cssText = "position:fixed;left:0;top:0;width:4px;height:4px;opacity:0;pointer-events:none";
+  document.body.appendChild(el);
+  player = el;
+  el.src = base.replace(/^http/, "ws") + "/api/ws?src=" + encodeURIComponent(src);
+  // H.265 cameras need go2rtc to convert first, which can take a long while on an old PC: wait as long as it takes
+  const hook = () => {
+    if (player !== el || !el.video || el.video.readyState < 2) return;
+    if (video.srcObject && video.srcObject.getVideoTracks().some((t) => t.readyState === "live")) return;
+    video.srcObject = el.video.captureStream();
+    video.play().catch(() => {});
+  };
+  for (const ev of ["loadeddata", "playing", "resize"]) el.video.addEventListener(ev, hook);
+  el.hookTID = setInterval(hook, 1000);
 }
 async function startIp(url) {
   const cands = whepCandidates(url);
@@ -966,11 +1014,15 @@ async function startIp(url) {
   if (location.protocol === "https:" && cands.every((c) => c.startsWith("http:")))
     throw new Error("Webes linkről a böngésző nem engedi az otthoni kamerát. Nyisd meg a játékot a go2rtc címéről (http://…:1984/jatek.html).");
   let lastErr;
+  const g = go2rtcBase(url);
+  if (g) try { await startPlayer(g); return; } catch (e) { lastErr = e; console.warn("camera try: player", e.message); closePlayer(); }
   for (const c of cands) {
-    try { const { p, ms } = await whep(c); pc = p; video.srcObject = ms; await video.play(); return; }
-    catch (e) { lastErr = e; }
+    try { const { p, ms } = await whep(c); pc = p; video.srcObject = ms; video.play().catch(() => {}); return; }
+    catch (e) { lastErr = e; console.warn("camera try:", c, e.message); if (pc) { pc.close(); pc = null; } video.srcObject = null; }
   }
-  throw new Error("Nem érem el a kamerát (" + (lastErr?.message || "hiba") + "). Fut a go2rtc, és benne van az origin: \"*\" sor?");
+  console.warn("camera:", lastErr);
+  throw new Error("Nem jön a kamera képe. Nézd meg, hogy be van-e kapcsolva a kamera és a go2rtc-s gép." +
+    (location.protocol === "file:" ? " Ha így sem megy, nyisd meg a játékot a go2rtc címéről: http://192.168.0.122:1984/jatek.html" : ""));
 }
 async function startFile(urlOrFile) {
   video.src = typeof urlOrFile === "string" ? urlOrFile : URL.createObjectURL(urlOrFile);
@@ -1089,10 +1141,9 @@ $("btnStart").onclick = async () => {
     if (camSel === "demo") demo = true;
     else {
       setStatus("Készülődöm…", "#f0a83b");
-      const model = loadModel();
+      await loadModel();
       if (camSel === "webcam") await startWebcam();
       else await startIp(cams[Number(camSel.slice(1))]?.url);
-      await model;
     }
     running = camSel;
     $("setup").classList.add("hidden");
@@ -1109,12 +1160,25 @@ else if (params.get("demo")) { demo = true; running = "demo"; $("setup").classLi
 setInterval(() => {
   if (demo) setStatus("Bemutató – így mozog a kis barátod", "#6aa85a");
   else if (!running) setStatus("Szia! Válassz egy kis barátot", "#f0a83b");
-  else if (!landmarker || video.readyState < 2) setStatus("Készülődöm…", "#f0a83b");
+  else if (!landmarker) setStatus("Készülődöm…", "#f0a83b");
+  else if (video.readyState < 2) setStatus("Várom a kamera képét…", "#f0a83b");
   else {
     const seen = clock - lastPersonTime < 1;
     setStatus(seen ? "Látlak! Mozogjunk együtt" : "Nem látlak – ülj a kamera elé", seen ? "#4caf50" : "#f0a83b");
   }
   detFrames = detPerson = 0; detMs = 0;
+  // the camera link can drop or never get going (wifi, busy old PC): quietly reconnect
+  if (running && running.startsWith("c") && !reconnecting) {
+    ipStall = video.readyState < 2 || (!pc && !player) || (pc && /failed|closed|disconnected/.test(pc.connectionState)) ? ipStall + 1 : 0;
+    if (ipStall >= (player ? 120 : 10)) {
+      reconnecting = true; ipStall = 0;
+      if (pc) { pc.close(); pc = null; }
+      closePlayer();
+      video.srcObject = null;
+      const sel = running;
+      startIp(cams[Number(sel.slice(1))]?.url).catch(() => {}).finally(() => { reconnecting = false; if (running !== sel) { if (pc) { pc.close(); pc = null; } closePlayer(); } });
+    }
+  } else if (!reconnecting) ipStall = 0;
 }, 1000);
 
 // ---------------------------------------------------------------- loop
