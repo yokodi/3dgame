@@ -50,7 +50,13 @@
   .char:focus-visible { transform: scale(1.07); }
   .chars.small .char .pt { max-width: 46px; }
   .daily { width: min(620px, 96vw); }
-  .daily h1 { padding-right: 120px; }
+  .daily h1 { padding-right: 60px; }
+  .prof { width: min(840px, 96vw); }
+  .cols { display: grid; grid-template-columns: 1.5fr 1fr; gap: 0 22px; align-items: start; }
+  .cols .side { border-left: 1px solid rgba(38,50,68,.1); padding-left: 20px; }
+  .prof .side .chips { justify-content: center; }
+  .prof .side .opts { flex-direction: column; align-items: center; gap: 8px; }
+  @media (max-aspect-ratio: 1/1) { .cols { grid-template-columns: 1fr; } .cols .side { border-left: 0; padding-left: 0; } }
   .daily h2.q { font-size: 23px; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--ink); margin: 6px 0 14px; }
   .chars.big { gap: 9px; }
   .chars.big .char { padding: 8px 2px 7px; border-radius: 18px; }
@@ -145,26 +151,23 @@
 
 <div class="overlay hidden" id="profile">
   <div class="panel glass prof">
-    <button class="iconbtn r" id="btnTech"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
-    <h1 data-t="profileTitle"></h1>
-    <div class="who"><label class="name"><span data-t="name"></span><input id="userName" maxlength="18" autocomplete="off" spellcheck="false"></label></div>
-    <h2 data-t="meQ"></h2>
-    <div class="chars small" id="charsMe"></div>
-    <h2 data-t="season"></h2>
-    <div class="chips" id="seasons"></div>
-    <div class="foot"><button class="go" id="btnNext" data-t="next"></button></div>
-  </div>
-</div>
-<div class="overlay hidden" id="tech">
-  <div class="panel glass tech">
     <button class="iconbtn l" id="btnTechBack"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <h1 data-t="tech"></h1>
-    <h2 data-t="lang"></h2>
-    <div class="chips" id="langs"></div>
-    <h2 data-t="workout"></h2>
-    <div class="chips" id="auds"></div>
-    <h2 data-t="camera"></h2>
-    <div class="chips" id="cams"></div>
+    <h1 id="profTitle"></h1>
+    <div class="cols">
+      <div class="col">
+        <div class="who"><label class="name"><span data-t="name"></span><input id="userName" maxlength="18" autocomplete="off" spellcheck="false"></label></div>
+        <h2 data-t="meQ"></h2>
+        <div class="chars small" id="charsMe"></div>
+        <h2 data-t="season"></h2>
+        <div class="chips" id="seasons"></div>
+      </div>
+      <div class="col side">
+        <h2 data-t="lang"></h2>
+        <div class="chips" id="langs"></div>
+        <h2 data-t="workout"></h2>
+        <div class="chips" id="auds"></div>
+        <h2 data-t="camera"></h2>
+        <div class="chips" id="cams"></div>
     <div class="addcam" id="addCam" hidden>
       <input id="camName" maxlength="24">
       <input id="camUrl" placeholder="rtsp://192.168.0.122:8554/cam" spellcheck="false">
@@ -174,12 +177,14 @@
       <label><input type="checkbox" id="optPreview"> <span data-t="preview"></span></label>
       <label><input type="checkbox" id="optSound" checked> <span data-t="sound"></span></label>
     </div>
-    <div class="foot"><button class="go" id="btnTechDone" data-t="ok"></button><div id="msg2"></div></div>
+      </div>
+    </div>
+    <div class="foot"><button class="go" id="btnNext"></button><div id="msg2"></div></div>
   </div>
 </div>
 <div class="overlay" id="setup">
   <div class="panel glass daily">
-    <button class="linkbtn" id="btnProfile"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span data-t="settings"></span></button>
+    <button class="iconbtn r" id="btnProfile"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     <h1 id="hello"></h1>
     <h2 class="q" data-t="dailyQ"></h2>
     <div class="chars big" id="chars"></div>
@@ -229,7 +234,7 @@ const store = { get: (k, d) => { try { const v = localStorage.getItem(k); return
 
 let lang = I18N[params.get("lang")] ? params.get("lang") : store.get("lang", "hu"), audience = store.get("aud", "senior");
 const t = (k, v = {}) => (I18N[lang][k] ?? I18N.hu[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? "");
-const SCREENS = ["profile", "tech", "setup"];
+const SCREENS = ["profile", "setup"];
 const uiOpen = () => SCREENS.some((id) => !$(id).classList.contains("hidden"));
 
 // ---------------------------------------------------------------- renderer + fixed scene parts
@@ -1515,14 +1520,14 @@ const showScreen = (id) => {
   $("btnSettings").style.visibility = id ? "hidden" : "";
   for (const [i, x] of SCREENS.entries()) { $(x).classList.toggle("hidden", x !== id); if (id) $(x).classList.toggle("left", i < at); }
   if (!id) return;
-  startLabel(); fitPanel(); if (voiceEl) voiceEl.pause();
-  $({ profile: "userName", tech: "btnTechDone", setup: "btnStart" }[id]).focus({ preventScroll: true });
+  profLabels(); startLabel(); fitPanel(); if (voiceEl) voiceEl.pause();
+  $({ profile: "userName", setup: "btnStart" }[id]).focus({ preventScroll: true });
 };
-$("btnTech").onclick = () => showScreen("tech");
-$("btnTechDone").onclick = $("btnTechBack").onclick = () => { applyOpts(); showScreen("profile"); };
+// first time: a welcome title and "Next"; later the same card is the settings, with a back arrow
+function profLabels() { const done = store.get("profileDone", false); $("profTitle").textContent = t(done ? "tech" : "profileTitle"); $("btnNext").textContent = t(done ? "ok" : "next"); $("btnTechBack").hidden = !done; }
 $("btnSettings").onclick = () => showScreen("setup");
 $("btnProfile").onclick = () => showScreen("profile");
-$("btnNext").onclick = () => { store.set("profileDone", true); applyOpts(); showScreen("setup"); };
+$("btnTechBack").onclick = $("btnNext").onclick = () => { store.set("profileDone", true); applyOpts(); showScreen("setup"); };
 function chips(box, items, cur, pick) {
   $(box).innerHTML = "";
   for (const [k, label] of items) { const b = document.createElement("button"); b.className = "chip" + (k === cur ? " on" : ""); b.textContent = label; b.onclick = () => { pick(k); $(box).querySelector(".chip.on")?.focus(); }; $(box).appendChild(b); }
@@ -1530,13 +1535,13 @@ function chips(box, items, cur, pick) {
 function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-t]").forEach((e) => (e.textContent = t(e.dataset.t)));
-  $("btnTech").title = $("btnTech").ariaLabel = t("tech"); $("btnTechBack").title = $("btnTechBack").ariaLabel = t("back");
+  $("btnProfile").title = $("btnProfile").ariaLabel = t("tech"); $("btnTechBack").title = $("btnTechBack").ariaLabel = t("back");
   $("userName").placeholder = t("namePh"); $("camName").placeholder = t("camPh"); $("camSave").textContent = t("save");
   document.querySelectorAll(".char").forEach((b) => (b.querySelector(".nm").textContent = charName(b.dataset.animal)));
   document.querySelectorAll("[data-season]").forEach((b) => { const k = b.dataset.season; b.lastChild.textContent = lang === "en" ? EN_SEASONS[k] : SEASONS[k].name; });
   chips("langs", [["hu", "Magyar"], ["en", "English"]], lang, (k) => { lang = k; store.set("lang", k); applyLang(); });
   chips("auds", [["senior", t("senior")], ["student", t("student")]], audience, (k) => { audience = k; store.set("aud", k); applyLang(); });
-  renderCams(); updateHello(); startLabel(); fitPanel();
+  renderCams(); updateHello(); profLabels(); startLabel(); fitPanel();
 }
 applyLang();
 if (!store.get("profileDone", false) && !params.get("demo") && !params.get("video")) showScreen("profile");
@@ -1574,8 +1579,7 @@ addEventListener("keydown", (e) => {
   if (!uiOpen()) { if (k === "Enter" || isBack(k)) { e.preventDefault(); showScreen("setup"); } }
   else if (isBack(k)) {
     e.preventDefault();
-    if (!$("tech").classList.contains("hidden")) showScreen("profile");
-    else if (!$("profile").classList.contains("hidden")) { if (store.get("profileDone", false)) showScreen("setup"); }
+    if (!$("profile").classList.contains("hidden")) { if (store.get("profileDone", false)) showScreen("setup"); }
     else if (running) showScreen(null);
   }
   if (k === "h" || k === "H") document.body.classList.toggle("clean");
@@ -1670,10 +1674,11 @@ renderer.setAnimationLoop(() => {
   let shiftGoal = 0;
   if (uiOpen() && innerWidth / innerHeight >= 1.25) {
     const pn = SCREENS.map($).find((el) => !el.classList.contains("hidden"))?.querySelector(".panel");
-    if (pn) shiftGoal = Math.max(0, pn.getBoundingClientRect().right / 2);
+    const right = pn ? pn.getBoundingClientRect().right : innerWidth;
+    if (innerWidth - right > innerWidth * 0.3) shiftGoal = right / 2;
   }
   menuShift += (shiftGoal - menuShift) * Math.min(1, dt * 4);
-  menuK += ((shiftGoal ? 1 : 0) - menuK) * Math.min(1, dt * 4);
+  menuK += ((uiOpen() ? 1 : 0) - menuK) * Math.min(1, dt * 4);
   const ms = Math.round(menuShift);
   if (ms !== appliedShift) { appliedShift = ms; if (ms) camera.setViewOffset(innerWidth, innerHeight, -ms, 0, innerWidth, innerHeight); else camera.clearViewOffset(); }
   renderer.render(scene, camera);
