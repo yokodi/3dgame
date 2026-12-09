@@ -24,4 +24,8 @@ Otthon go2rtc-vel: `http://<go2rtc-gép>:1984/jatek.html`. Bemutató kamera nél
 | ![Fotóalbum](kepek/05_album.jpg) | ![Beállítások](kepek/06_beallitasok.jpg) |
 | Fotóalbum hónapok szerint, a havi haladással | Beállítások (a gondozónak) |
 
+![Kamerás felismerés](kepek/07_kamera.jpg)
+
+Kamerával: jobb alul a kamerakép a felismert csontvázzal, a róka ugyanúgy tárja ki a karját. (A képen kamera helyett egy fotót kapott a játék: „Man standing with arms extended…”, Shixart1985, CC BY 2.0, Wikimedia Commons.)
+
 A matricák képei: Twemoji (Twitter), CC-BY 4.0 – https://github.com/twitter/twemoji
