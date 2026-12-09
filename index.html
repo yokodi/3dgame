@@ -40,7 +40,7 @@
   .iconbtn.r { right: 14px; } .iconbtn.l { left: 14px; }
   .textlink { margin-left: auto; border: 0; background: none; color: var(--soft); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 6px 4px; }
   .textlink:hover { color: var(--ink); }
-  #btnTechDone::after { display: none; }
+  #btnTechDone::after, #btnNext.done::after { display: none; }
   .langsw { position: absolute; top: 18px; right: 18px; display: flex; gap: 2px; background: rgba(255,255,255,.6); border-radius: 999px; padding: 3px; }
   .langsw .chip { background: none; padding: 5px 11px; font-size: 14px; font-weight: 600; color: var(--soft); }
   .langsw .chip.on { background: var(--accent); color: #fff; box-shadow: none; }
@@ -1888,7 +1888,7 @@ const showScreen = (id) => {
   $({ profile: "userName", setup: "btnStart", album: "albumBack" }[id]).focus({ preventScroll: true });
 };
 // first time: a welcome title and "Next"; later the same card is the settings, with a back arrow
-function profLabels() { const done = store.get("profileDone", false); $("profTitle").textContent = t(done ? "tech" : "profileTitle"); $("btnNext").textContent = t(done ? "ok" : "next"); $("btnTechBack").hidden = !done; }
+function profLabels() { const done = store.get("profileDone", false); $("profTitle").textContent = t(done ? "tech" : "profileTitle"); $("btnNext").textContent = t(done ? "ok" : "next"); $("btnNext").classList.toggle("done", done); $("btnTechBack").hidden = !done; }
 $("btnSettings").onclick = () => showScreen("setup");
 $("btnProfile").onclick = () => showScreen("profile");
 const setSide = (open) => { $("profile").querySelector(".prof").classList.toggle("closed", !open); store.set("sideOpen", open); };
