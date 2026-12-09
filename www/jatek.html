@@ -139,7 +139,9 @@
   #snapShow.show { opacity: 1; transform: translate(-50%, -50%) rotate(-3deg) scale(1); }
   #snapShow img, .shots img { width: 100%; display: block; border-radius: 3px; }
   .album { width: min(760px, 96vw); } .album h1 { padding: 0 52px; }
-  .prof .foot.end { justify-content: space-between; margin-top: 18px; } .foot.end #msg2 { flex: 1; text-align: center; }
+  .prof .col .foot { margin-top: 18px; } .prof .albumrow { margin-top: 16px; }
+  .prof.closed { width: min(580px, 96vw); } .prof.closed .cols { grid-template-columns: 1fr; } .prof.closed .side { display: none; }
+  #sideTog svg { transition: transform .25s; } .prof:not(.closed) #sideTog svg { transform: rotate(180deg); }
   .shots { max-height: 62vh; overflow-y: auto; padding: 4px; margin-top: 8px; }
   .shots h2 { margin: 14px 0 2px; font-size: 20px; } .shots h2:first-child { margin-top: 0; }
   .shots p { margin: 0 0 10px; color: var(--soft); }
@@ -183,6 +185,7 @@
         <div class="chars small" id="charsMe"></div>
         <h2 data-t="season"></h2>
         <div class="chips" id="seasons"></div>
+        <div class="foot"><button class="go" id="btnNext"></button></div><div id="msg2"></div>
       </div>
       <div class="col side">
         <h2 data-t="lang"></h2>
@@ -200,9 +203,10 @@
       <label><input type="checkbox" id="optPreview"> <span data-t="preview"></span></label>
       <label><input type="checkbox" id="optSound" checked> <span data-t="sound"></span></label>
     </div>
+        <div class="chips albumrow"><button class="chip" id="btnAlbum" data-t="album"></button></div>
       </div>
     </div>
-    <div class="foot end"><button class="chip" id="btnAlbum" data-t="album"></button><div id="msg2"></div><button class="go" id="btnNext"></button></div>
+    <button class="iconbtn r" id="sideTog"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   </div>
 </div>
 <div class="overlay hidden" id="album">
@@ -237,7 +241,7 @@ const I18N = {
     profileTitle: "Szia! Ismerkedjünk meg", profileLead: "Ezt csak egyszer kell beállítani, a játék megjegyzi.", name: "Hogy hívnak?", namePh: "",
     lang: "Nyelv", audience: "Kinek szól?", senior: "Nyugodt torna", student: "Frissítő szünet", meQ: "Válassz figurát!", season: "Milyen évszak legyen?", camera: "Kamera",
     preview: "Kamerakép a sarokban", sound: "Hangok", next: "Tovább", settings: "Profil", tech: "Beállítások", workout: "Torna", back: "Vissza", ok: "Kész", hi: "Szia!", hiName: "Szia, {n}!",
-    album: "Fotóalbum", albumEmpty: "Még nincs fotó. A torna végén készül egy vicces szelfi!",
+    album: "Fotóalbum", more: "További beállítások", albumEmpty: "Még nincs fotó. A torna végén készül egy vicces szelfi!",
     dailyQ: "Kivel szeretnél tornázni ma?", start: "Kezdjük!", cont: "Folytassuk", wait: "Egy pillanat…", again: "Még egyszer", you: "Te",
     soon: "Mindjárt kezdünk!", doneH: "Kész is vagyunk! Ma {h} szívecskét gyűjtöttél.", done0: "Kész is vagyunk! Holnap is tornázunk?",
     webcam: "Webkamera", noCam: "Kamera nélkül", addCam: "+ Új kamera", camPh: "Neve, pl. Nappali", save: "Mentés", del: "Törlés", pcCam: "Gép kamerája",
@@ -251,7 +255,7 @@ const I18N = {
     profileTitle: "Hi! Let's get to know you", profileLead: "You only need to set this once, the game remembers it.", name: "What's your name?", namePh: "",
     lang: "Language", audience: "Who is it for?", senior: "Calm exercise", student: "Refreshing break", meQ: "Pick your character!", season: "Which season?", camera: "Camera",
     preview: "Camera picture in the corner", sound: "Sounds", next: "Next", settings: "Profile", tech: "Settings", workout: "Exercise", back: "Back", ok: "Done", hi: "Hi!", hiName: "Hi, {n}!",
-    album: "Photo album", albumEmpty: "No photos yet. A funny selfie is taken at the end of the exercise!",
+    album: "Photo album", more: "More settings", albumEmpty: "No photos yet. A funny selfie is taken at the end of the exercise!",
     dailyQ: "Who would you like to exercise with today?", start: "Let's start!", cont: "Let's continue", wait: "Just a moment…", again: "Once more", you: "You",
     soon: "Starting in a moment!", doneH: "All done! You collected {h} hearts today.", done0: "All done! Shall we exercise again tomorrow?",
     webcam: "Webcam", noCam: "No camera", addCam: "+ Add camera", camPh: "Name, e.g. Living room", save: "Save", del: "Delete", pcCam: "Computer camera",
@@ -1881,6 +1885,8 @@ const showScreen = (id) => {
 function profLabels() { const done = store.get("profileDone", false); $("profTitle").textContent = t(done ? "tech" : "profileTitle"); $("btnNext").textContent = t(done ? "ok" : "next"); $("btnTechBack").hidden = !done; }
 $("btnSettings").onclick = () => showScreen("setup");
 $("btnProfile").onclick = () => showScreen("profile");
+const setSide = (open) => { $("profile").querySelector(".prof").classList.toggle("closed", !open); store.set("sideOpen", open); };
+setSide(store.get("sideOpen", false)); $("sideTog").onclick = () => setSide(!store.get("sideOpen", false));
 $("btnAlbum").onclick = () => showScreen("album");
 $("albumBack").onclick = () => showScreen("profile");
 $("albumBig").onclick = () => { $("albumBig").hidden = true; };
@@ -1892,7 +1898,7 @@ function chips(box, items, cur, pick) {
 function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-t]").forEach((e) => (e.textContent = t(e.dataset.t)));
-  $("btnProfile").title = $("btnProfile").ariaLabel = t("tech"); $("btnTechBack").title = $("btnTechBack").ariaLabel = t("back");
+  $("btnProfile").title = $("btnProfile").ariaLabel = t("tech"); $("sideTog").title = $("sideTog").ariaLabel = t("more"); $("btnTechBack").title = $("btnTechBack").ariaLabel = t("back");
   $("userName").placeholder = t("namePh"); $("camName").placeholder = t("camPh"); $("camSave").textContent = t("save");
   document.querySelectorAll(".char").forEach((b) => (b.querySelector(".nm").textContent = charName(b.dataset.animal)));
   document.querySelectorAll("[data-season]").forEach((b) => { const k = b.dataset.season; b.lastChild.textContent = lang === "en" ? EN_SEASONS[k] : SEASONS[k].name; });
