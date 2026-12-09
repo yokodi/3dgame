@@ -1210,6 +1210,7 @@ const ARM = {
   sF: [v3(0.6, 0, 0.8), v3(-0.6, 0.6, -0.8)],
   wave1: [v3(0.9, 0.45, 0.25), v3(0.35, 1, 0.1)],
   wave2: [v3(0.9, 0.45, 0.25), v3(0.95, 0.7, 0.1)],
+  prop: [v3(0.77, 0.64, 0), v3(0.77, 0.64, 0)],
 };
 const pose = (l, r, head = [0, 0, 0], target = true, extra = {}) => ({ l, r, head, target, ...extra });
 const RESTP = pose(null, null, [0, 0, 0], false);
@@ -1499,7 +1500,7 @@ function praise() {
 // for the selfie both of you walk to the middle and the friend does a different crazy stunt every time
 const v3n = (x, y, z) => new THREE.Vector3(x, y, z).normalize();
 const STUNTS = {
-  hand: { arms: pose("up", "up", [0, 0, 0], false), legs: { l: [v3n(0.3, -1, 0), v3n(0.3, -1, 0)], r: [v3n(-0.3, -1, 0), v3n(-0.3, -1, 0)] } },
+  hand: { arms: pose("oUp", "prop", [0, 0, -45], false), legs: { l: [v3n(0.3, -1, 0), v3n(0.3, -1, 0)], r: [v3n(-0.3, -1, 0), v3n(-0.3, -1, 0)] } },
   wheel: { arms: pose("oUp", "oUp", [0, 0, 0], false), legs: { l: [v3n(0.55, -1, 0), v3n(0.55, -1, 0)], r: [v3n(-0.55, -1, 0), v3n(-0.55, -1, 0)] } },
   crane: { arms: pose("oUp", "oUp", [0, 0, 10], false), legs: { r: [v3n(0, 0.1, 1), v3n(0, -1, 0.15)] } },
   scale: { arms: pose("fwd", "fwd", [0, 0, 0], false), legs: { l: [v3n(0, -Math.cos(0.85), Math.sin(0.85)), v3n(0, -Math.cos(0.85), Math.sin(0.85))], r: [v3n(0, -Math.sin(0.85), -Math.cos(0.85)), v3n(0, -Math.sin(0.85), -Math.cos(0.85))] } },
@@ -1537,8 +1538,8 @@ function doStunt(t) {
   const e = sm(1.5, 2.2) * (1 - sm(5.3, 6)), y0 = T.position.y, side = Math.sign(SEATS.me - SEATS.teacher);
   T.rotation.order = "XYZ";
   if (stunt.k === "hand") {
-    const th = Math.PI * e; T.rotation.z = th; T.position.x = teacher.walkTo + 0.9 * Math.sin(th);
-    T.position.y = y0 + 0.9 * (1 - Math.cos(th)) + Math.sin(th) * 0.3 + Math.sin(t * 7) * 0.015 * e;
+    T.rotation.z = 0.75 * Math.PI * e; T.position.x = teacher.walkTo + 0.56 * e;
+    T.position.y = y0 + 1.38 * e + Math.sin(e * Math.PI) * 0.3 + Math.sin(t * 6) * 0.012 * e;
   } else if (stunt.k === "wheel") {
     const th = t < 1.6 ? 0 : t < 4.2 ? 2.5 * Math.PI * (t - 1.6) / 2.6 : Math.min(4 * Math.PI, 2.5 * Math.PI + (t - 4.2) * 3);
     T.rotation.z = -th; T.position.y = y0 + 0.9 * (1 - Math.cos(th)); T.position.x = teacher.walkTo - 0.9 * Math.sin(th);
@@ -1567,11 +1568,59 @@ function shutter() {
   const src = audioCtx.createBufferSource(), g = audioCtx.createGain(); g.gain.value = 0.35; src.buffer = buf; src.connect(g).connect(audioCtx.destination); src.start();
 }
 const dateLabel = (iso) => new Date(iso).toLocaleDateString(lang === "hu" ? "hu-HU" : "en-GB", { year: "numeric", month: "short", day: "numeric" });
-let snapWanted = false;
-function takeSnap() { snapWanted = true; }
+const STICKERS = {
+  up: ["1f308", "karemelésért", "reaching up"], clasp: ["1f308", "nyújtózásért", "big stretch"], out: ["1f426", "madárkáért", "little bird"],
+  circle: ["1f300", "karkörzésért", "arm circles"], circlef: ["1f300", "karkörzésért", "arm circles"], pull: ["1f98b", "könyökhúzásért", "elbow pulls"],
+  shb: ["1f33b", "vállkörzésért", "shoulder circles"], shf: ["1f33b", "vállkörzésért", "shoulder circles"], turn: ["1f989", "fejfordításért", "head turns"],
+  lean: ["1f33e", "törzsdöntésért", "side bends"], hcr: ["1f40c", "fejkörzésért", "head circles"], hcl: ["1f40c", "fejkörzésért", "head circles"],
+  wave: ["1f44b", "integetésért", "waving"], wave2: ["1f44b", "integetésért", "waving"], fwd: ["1f31f", "előrenyújtásért", "reaching forward"],
+  fwd2: ["1f31f", "előrenyújtásért", "reaching forward"], clap: ["1f387", "tapsért", "clapping"], press: ["1f496", "tenyérnyomásért", "palm press"],
+  press2: ["1f496", "tenyérnyomásért", "palm press"], strong: ["1f3c5", "„Erős vagyok”-ért", "“I'm strong”"],
+};
+function seasonSticker(now = new Date()) {
+  const m = now.getMonth() + 1, d = now.getDate(), y = now.getFullYear();
+  if ((m === 12 && d === 31) || (m === 1 && d === 1)) return "1f386";
+  if (m === 12 && d <= 26) return "1f384";
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100;
+  const e = (19 * a + b - Math.floor(b / 4) - Math.floor((8 * b + 13) / 25) + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * (b % 4) + 2 * i - e - k) % 7, mm = Math.floor((a + 11 * e + 19 * l) / 433), em = Math.floor((e + l - 7 * mm + 90) / 25), ed = (e + l - 7 * mm + 33 * em + 19) % 32;
+  if (Math.abs(new Date(y, m - 1, d) - new Date(y, em - 1, ed)) <= 3 * 864e5) return "1f423";
+  return m <= 2 || m === 12 ? "2744" : m <= 5 ? "1f337" : m <= 8 ? "2600" : "1f342";
+}
+// the move that went best today (most of its moments matched) earns a special sticker
+function specialSticker() {
+  if (!lesson) return null;
+  if (demo) { const ks = Object.keys(STICKERS); return ks[Math.floor(Math.random() * ks.length)]; }
+  let best = null, bestR = 0.5;
+  for (const st of lesson.plan.steps) {
+    const id = st.voice.replace(/^s_/, ""), n = lesson.hits?.[id] || 0;
+    if (!STICKERS[id] || !st.poses || !n) continue;
+    const slots = Math.round((st.dur - (st.lead || 0)) / st.period) * st.poses.filter((p) => p.target).length / st.poses.length;
+    if (slots && n / slots >= bestR) { bestR = n / slots; best = id; }
+  }
+  return best;
+}
+// sticker pictures: Twemoji by Twitter, CC-BY 4.0
+const stickerImg = {};
+function stickerPic(code) { if (!stickerImg[code]) { stickerImg[code] = new Image(); stickerImg[code].src = `matrica/${code}.png`; } return stickerImg[code]; }
+for (const v of [...Object.values(STICKERS).map((x) => x[0]), "1f386", "1f384", "1f423", "2744", "1f337", "2600", "1f342"]) stickerPic(v);
+function drawSticker(g, code, x, y, r, rot) {
+  g.save(); g.translate(x, y); g.rotate(rot);
+  g.shadowColor = "rgba(0,0,0,.25)"; g.shadowBlur = r * 0.3; g.shadowOffsetY = r * 0.08;
+  g.fillStyle = "#fff"; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill(); g.shadowColor = "transparent";
+  const im = stickerPic(code); if (im.complete && im.naturalWidth) g.drawImage(im, -r * 0.7, -r * 0.7, r * 1.4, r * 1.4);
+  g.restore();
+}
+let snapWanted = false, snapSpecial = null;
+function takeSnap() { snapWanted = true; snapSpecial = specialSticker(); }
 function grabSnap() {
   const src = renderer.domElement, w = 640, h = Math.round(w * src.height / src.width), c = document.createElement("canvas");
-  c.width = w; c.height = h; c.getContext("2d").drawImage(src, 0, 0, w, h);
+  c.width = w; c.height = h; const g = c.getContext("2d"); g.drawImage(src, 0, 0, w, h);
+  drawSticker(g, seasonSticker(), 52, h - 52, 32, -0.2);
+  if (snapSpecial) {
+    drawSticker(g, STICKERS[snapSpecial][0], w - 68, h - 68, 46, 0.18);
+    bubble(lang === "en" ? `This sticker is for your lovely ${STICKERS[snapSpecial][2]}!` : `Ez a matrica a szép ${STICKERS[snapSpecial][1]} jár!`, true);
+  }
   const img = c.toDataURL("image/jpeg", 0.75), album = store.get("album", []);
   album.push({ d: new Date().toISOString(), img });
   while (album.length) { try { localStorage.setItem("album", JSON.stringify(album.slice(-40))); break; } catch { album.shift(); } }

@@ -11,3 +11,5 @@ A kamera felismeri a játékos mozdulatait, egy kedves figura tükrözi őket, a
 Online (laptop/telefon kamerájával): https://yokodi.github.io/3dgame/
 
 Otthon go2rtc-vel: `http://<go2rtc-gép>:1984/jatek.html`. Bemutató kamera nélkül: `jatek.html?demo=1`.
+
+A matricák képei: Twemoji (Twitter), CC-BY 4.0 – https://github.com/twitter/twemoji
