@@ -19,7 +19,21 @@
 
   .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10; background: radial-gradient(ellipse at center, rgba(255,255,255,.05), rgba(20,35,60,.25)); }
   .overlay.hidden { display: none; }
-  .panel { width: min(560px, 96vw); border-radius: 26px; padding: 18px 22px 16px; transform-origin: center; }
+  .panel { position: relative; width: min(560px, 96vw); border-radius: 26px; padding: 18px 22px 16px; transform-origin: center; }
+  .prow { display: flex; gap: 22px; flex-wrap: wrap; }
+  .chars.small .char .pt { max-width: 46px; }
+  .daily { width: min(620px, 96vw); }
+  .daily h1 { padding-right: 120px; }
+  .daily h2.q { font-size: 23px; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--ink); margin: 6px 0 14px; }
+  .chars.big { gap: 9px; }
+  .chars.big .char { padding: 8px 2px 7px; border-radius: 18px; }
+  .chars.big .char .pt { max-width: 74px; }
+  .chars.big .char .nm { font-size: 13.5px; }
+  .daily .foot { justify-content: center; margin-top: 18px; flex-direction: column; gap: 8px; }
+  .daily .go { font-size: 24px; padding: 13px 44px; }
+  .linkbtn { position: absolute; top: 16px; right: 16px; border: 0; background: rgba(255,255,255,.6); border-radius: 999px; padding: 7px 13px; font-size: 14px; color: var(--soft); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .linkbtn:hover { background: rgba(255,255,255,.95); }
+  .linkbtn svg { width: 16px; height: 16px; stroke: currentColor; }
   .panel h1 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: .2px; }
   .panel p.lead { margin: 4px 0 0; font-size: 15px; color: var(--soft); line-height: 1.35; }
   .panel h2 { margin: 14px 0 8px; font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: 1.2px; color: var(--soft); }
@@ -45,23 +59,25 @@
   .opts label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
   .opts input { width: 17px; height: 17px; accent-color: #ff7f7a; }
   .foot { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
-  .who { display: flex; gap: 8px; margin-top: 12px; align-items: flex-end; }
-  .who .name { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: 1.2px; color: var(--soft); }
+  .who { display: flex; gap: 8px; margin-top: 10px; }
+  .tabs { display: flex; gap: 8px; margin: 12px 0 9px; }
+  .who .name { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: 1.2px; color: var(--soft); }
   .who .name input { font-size: 18px; padding: 10px 13px; border-radius: 16px; border: 1px solid rgba(38,50,68,.15); background: rgba(255,255,255,.85); outline: none; min-width: 0; text-transform: none; letter-spacing: 0; }
   .who .name input:focus { border-color: var(--ring); }
-  .slot { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; border: 0; background: rgba(255,255,255,.55); border-radius: 18px; padding: 5px 14px 5px 5px; cursor: pointer; text-align: left; transition: background .15s, box-shadow .15s; }
+  .slot { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 8px; border: 0; background: rgba(255,255,255,.55); border-radius: 18px; padding: 5px 14px 5px 5px; cursor: pointer; text-align: left; transition: background .15s, box-shadow .15s; }
   .slot:hover { background: rgba(255,255,255,.85); }
   .slot .pt { width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, rgba(255,255,255,.95), rgba(255,255,255,0) 70%); }
-  .slot small { display: block; font-size: 11px; color: var(--soft); text-transform: uppercase; letter-spacing: 1px; }
-  .slot b { display: block; font-weight: 500; font-size: 15px; white-space: nowrap; }
+  .slot small { display: block; font-size: 13.5px; color: var(--soft); line-height: 1.15; }
+  .slot b { display: block; font-weight: 600; font-size: 16px; white-space: nowrap; }
   .slot.on { background: #fff; box-shadow: 0 0 0 2.5px var(--ring), 0 6px 16px rgba(255,111,145,.25); }
-  #coach { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(640px, 92vw); border-radius: 22px; padding: 12px 20px; text-align: center; z-index: 5; }
-  #coachText { font-size: clamp(18px, 2.6vw, 26px); font-weight: 500; line-height: 1.25; }
-  #praise { position: absolute; left: 50%; top: -46px; transform: translateX(-50%) scale(.8); font-size: 26px; font-weight: 600; color: #ff5c8a; text-shadow: 0 2px 10px rgba(255,255,255,.95); opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; white-space: nowrap; }
-  #praise.show { opacity: 1; transform: translateX(-50%) scale(1); }
-  .bar { height: 5px; border-radius: 3px; background: rgba(38,50,68,.12); margin-top: 9px; overflow: hidden; }
+  #coach { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(420px, 70vw); border-radius: 18px; padding: 8px 14px; text-align: center; z-index: 5; }
+  #bubble { position: fixed; z-index: 4; max-width: min(340px, 40vw); background: #fff; color: var(--ink); border-radius: 22px; padding: 10px 16px; font-size: clamp(16px, 2vw, 21px); font-weight: 500; line-height: 1.25; text-align: center; box-shadow: 0 8px 24px rgba(30,45,70,.18); transform: translate(-50%, -100%) scale(.9); opacity: 0; transition: opacity .35s, transform .35s; pointer-events: none; }
+  #bubble::after { content: ""; position: absolute; left: 50%; bottom: -9px; margin-left: -10px; border: 10px solid transparent; border-bottom: 0; border-top-color: #fff; }
+  #bubble.show { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+  #bubble.praise { color: #e2557c; }
+  .bar { height: 6px; border-radius: 3px; background: rgba(38,50,68,.12); overflow: hidden; }
   .bar i { display: block; height: 100%; width: 0; background: var(--accent); }
-  #btnAgain { margin-top: 10px; font-size: 17px; padding: 8px 24px; }
+  #btnAgain { margin-top: 8px; font-size: 17px; padding: 8px 24px; }
   .tag { position: fixed; transform: translate(-50%, 0); padding: 4px 13px; border-radius: 999px; font-size: 15px; font-weight: 500; z-index: 4; pointer-events: none; white-space: nowrap; }
   .go { border: 0; background: var(--accent); color: #fff; font-size: 20px; font-weight: 600; padding: 11px 30px; border-radius: 999px; cursor: pointer; box-shadow: 0 8px 22px rgba(255,111,145,.4); transition: transform .15s; }
   .go:hover { transform: translateY(-1px) scale(1.02); }
@@ -94,33 +110,43 @@
 <div id="previewBox"><canvas id="preview"></canvas></div>
 <div class="tag glass" id="tagMe" hidden></div>
 <div class="tag glass" id="tagTeacher" hidden></div>
-<div id="coach" class="glass" hidden><div id="praise"></div><div id="coachText"></div><div class="bar"><i id="coachBar"></i></div><button class="go" id="btnAgain" hidden>Még egyszer ▶</button></div>
+<div id="bubble"></div>
+<div id="coach" class="glass" hidden><div class="bar"><i id="coachBar"></i></div><button class="go" id="btnAgain" hidden>Még egyszer ▶</button></div>
 
-<div class="overlay" id="setup">
+<div class="overlay hidden" id="profile">
   <div class="panel glass">
-    <h1>Mozogjunk együtt!</h1>
-    <p class="lead">Ülj le kényelmesen a kamera elé, és tornázz együtt a tanároddal!</p>
-    <div class="who">
-      <label class="name">A neved<input id="userName" maxlength="18" placeholder="pl. Marika" autocomplete="off" spellcheck="false"></label>
-      <button class="slot on" data-slot="me"><img class="pt" alt=""><span><small>Te</small><b id="slotMe"></b></span></button>
-      <button class="slot" data-slot="teacher"><img class="pt" alt=""><span><small>Tanár</small><b id="slotTeacher"></b></span></button>
+    <h1 data-t="profileTitle"></h1>
+    <p class="lead" data-t="profileLead"></p>
+    <div class="who"><label class="name"><span data-t="name"></span><input id="userName" maxlength="18" autocomplete="off" spellcheck="false"></label></div>
+    <div class="prow">
+      <div><h2 data-t="lang"></h2><div class="chips" id="langs"></div></div>
+      <div><h2 data-t="audience"></h2><div class="chips" id="auds"></div></div>
     </div>
-    <h2 id="pickTitle">Melyik figura legyél te?</h2>
-    <div class="chars" id="chars"></div>
-    <h2>Évszak</h2>
+    <h2 data-t="meQ"></h2>
+    <div class="chars small" id="charsMe"></div>
+    <h2 data-t="season"></h2>
     <div class="chips" id="seasons"></div>
-    <h2>Kamera</h2>
+    <h2 data-t="camera"></h2>
     <div class="chips" id="cams"></div>
     <div class="addcam" id="addCam" hidden>
-      <input id="camName" placeholder="Neve, pl. Nappali" maxlength="24">
+      <input id="camName" maxlength="24">
       <input id="camUrl" placeholder="rtsp://192.168.0.122:8554/cam" spellcheck="false">
-      <button class="chip on" id="camSave">Mentés</button>
+      <button class="chip on" id="camSave"></button>
     </div>
     <div class="opts">
-      <label><input type="checkbox" id="optPreview"> Kamerakép a sarokban</label>
-      <label><input type="checkbox" id="optSound" checked> Hangok</label>
+      <label><input type="checkbox" id="optPreview"> <span data-t="preview"></span></label>
+      <label><input type="checkbox" id="optSound" checked> <span data-t="sound"></span></label>
     </div>
-    <div class="foot"><button class="go" id="btnStart">Kezdjük! ▶</button><div id="msg"></div></div>
+    <div class="foot"><button class="go" id="btnNext" data-t="next"></button><div id="msg2"></div></div>
+  </div>
+</div>
+<div class="overlay" id="setup">
+  <div class="panel glass daily">
+    <button class="linkbtn" id="btnProfile"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span data-t="settings"></span></button>
+    <h1 id="hello"></h1>
+    <h2 class="q" data-t="dailyQ"></h2>
+    <div class="chars big" id="chars"></div>
+    <div class="foot"><button class="go" id="btnStart"></button><div id="msg"></div></div>
   </div>
 </div>
 
@@ -134,7 +160,39 @@ const S = {
 };
 const params = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
+const I18N = {
+  hu: {
+    profileTitle: "Szia! Ismerkedjünk meg", profileLead: "Ezt csak egyszer kell beállítani, a játék megjegyzi.", name: "A neved", namePh: "pl. Marika",
+    lang: "Nyelv", audience: "Kinek szól?", senior: "Időseknek", student: "Diákoknak", meQ: "Te ki szeretnél lenni?", season: "Évszak", camera: "Kamera",
+    preview: "Kamerakép a sarokban", sound: "Hangok", next: "Tovább ▶", settings: "Beállítások", hi: "Szia!", hiName: "Szia, {n}!",
+    dailyQ: "Kivel szeretnél tornázni ma?", start: "Kezdjük! ▶", cont: "Folytassuk ▶", wait: "Egy pillanat…", again: "Még egyszer ▶", you: "Te",
+    soon: "Mindjárt kezdünk!", doneH: "Kész is vagyunk! Ma {h} szívecskét gyűjtöttél.", done0: "Kész is vagyunk! Holnap is tornázunk?",
+    webcam: "Webkamera", noCam: "Kamera nélkül", addCam: "+ Új kamera", camPh: "Neve, pl. Nappali", save: "Mentés", del: "Törlés", pcCam: "Gép kamerája",
+    stHello: "Szia! Válassz egy kis barátot", stDemo: "Bemutató – így mozog a kis barátod", stPrep: "Készülődöm…", stWait: "Várom a kamera képét…",
+    stSeen: "Látlak! Mozogjunk együtt", stNot: "Nem látlak – ülj a kamera elé",
+    errUrl: "Ez nem kamera-cím. Ilyesmi kell: rtsp://192.168.0.122:8554/cam", errWeb: "Webes linkről a böngésző nem engedi az otthoni kamerát. Nyisd meg a játékot a go2rtc címéről (http://…:1984/jatek.html).",
+    errCam: "Nem jön a kamera képe. Nézd meg, hogy be van-e kapcsolva a kamera és a go2rtc-s gép.", errFile: " Ha így sem megy, nyisd meg a játékot a go2rtc címéről: http://192.168.0.122:1984/jatek.html",
+    errWebcam: "Ezen a címen a böngésző nem engedi a webkamerát. A kamerás gépen nyisd meg így: {u}", errAllow: "A böngésző nem engedte a kamerát. Kattints a címsorban a kamera jelre, és engedélyezd.",
+  },
+  en: {
+    profileTitle: "Hi! Let's get to know you", profileLead: "You only need to set this once, the game remembers it.", name: "Your name", namePh: "e.g. Mary",
+    lang: "Language", audience: "Who is it for?", senior: "Seniors", student: "Students", meQ: "Who would you like to be?", season: "Season", camera: "Camera",
+    preview: "Camera picture in the corner", sound: "Sounds", next: "Next ▶", settings: "Settings", hi: "Hi!", hiName: "Hi, {n}!",
+    dailyQ: "Who would you like to exercise with today?", start: "Let's start! ▶", cont: "Let's continue ▶", wait: "Just a moment…", again: "Once more ▶", you: "You",
+    soon: "Starting in a moment!", doneH: "All done! You collected {h} hearts today.", done0: "All done! Shall we exercise again tomorrow?",
+    webcam: "Webcam", noCam: "No camera", addCam: "+ Add camera", camPh: "Name, e.g. Living room", save: "Save", del: "Delete", pcCam: "Computer camera",
+    stHello: "Hi! Pick a little friend", stDemo: "Demo – this is how your friend moves", stPrep: "Getting ready…", stWait: "Waiting for the camera…",
+    stSeen: "I can see you! Let's move together", stNot: "I can't see you – sit in front of the camera",
+    errUrl: "This is not a camera address. Something like: rtsp://192.168.0.122:8554/cam", errWeb: "From a web link the browser blocks the home camera. Open the game from the go2rtc address (http://…:1984/jatek.html).",
+    errCam: "The camera picture isn't coming. Check that the camera and the go2rtc computer are switched on.", errFile: " If it still doesn't work, open the game from the go2rtc address: http://192.168.0.122:1984/jatek.html",
+    errWebcam: "On this address the browser blocks the webcam. On the camera's computer open: {u}", errAllow: "The browser didn't allow the camera. Click the camera sign in the address bar and allow it.",
+  },
+};
 const store = { get: (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+
+let lang = I18N[params.get("lang")] ? params.get("lang") : store.get("lang", "hu"), audience = store.get("aud", "senior");
+const t = (k, v = {}) => (I18N[lang][k] ?? I18N.hu[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? "");
+const uiOpen = () => !$("setup").classList.contains("hidden") || !$("profile").classList.contains("hidden");
 
 // ---------------------------------------------------------------- renderer + fixed scene parts
 const canvas = $("scene");
@@ -405,6 +463,8 @@ const CHARS = [
   { id: "mrsclaus", name: "Mikulásné", em: "🤶" }, { id: "penguin", name: "Pingvin", em: "🐧" }, { id: "polarbear", name: "Jegesmaci", em: "🐻" },
   { id: "owl", name: "Bagoly", em: "🦉" }, { id: "snowman", name: "Hóember", em: "⛄" },
 ];
+const EN_NAMES = { fox: "Fox", bunny: "Bunny", cat: "Kitty", vizsla: "Vizsla", frog: "Froggy", raccoon: "Raccoon", mouse: "Mousie", reindeer: "Reindeer", santa: "Santa", mrsclaus: "Mrs. Claus", penguin: "Penguin", polarbear: "Polar bear", owl: "Owl", snowman: "Snowman" };
+const EN_SEASONS = { spring: "Spring", summer: "Summer", autumn: "Autumn", winter: "Winter" };
 // head, body, belly, arm, hand, leg, foot, muzzle, nose, inner, dark (unset values fall back sensibly)
 const PAL = {
   fox:       { head: 0xe9823c, belly: 0xfff3e2, hand: 0x4a3328, muzzle: 0xfff3e2, nose: 0x2b2220, inner: 0xfff3e2, dark: 0x4a3328 },
@@ -461,7 +521,7 @@ function makeAnimal(id) {
     nose: new THREE.MeshStandardMaterial({ color: P.nose ?? 0x222222, roughness: id === "reindeer" ? 0.15 : 0.35, emissive: id === "reindeer" ? 0x7a0000 : 0x000000 }),
   };
   const root = new THREE.Group();
-  const A = { root, id, hc: { yaw: 0, pitch: 0, roll: 0 }, hg: { yaw: 0, pitch: 0, roll: 0 }, blink: [], ears: [], tail: null, wag: id === "vizsla" ? 6 : 1.4, t0: Math.random() * 10 };
+  const A = { root, id, stand: 0, hc: { yaw: 0, pitch: 0, roll: 0 }, hg: { yaw: 0, pitch: 0, roll: 0 }, blink: [], ears: [], tail: null, wag: id === "vizsla" ? 6 : 1.4, t0: Math.random() * 10 };
 
   // body
   const body = new THREE.Group(); body.position.y = 0.47; root.add(body); A.body = body;
@@ -674,8 +734,10 @@ function makeAnimal(id) {
     const hip = V(s * 0.14, 0.56, 0.1);
     const th = segment(root, shortLegs ? 0.26 : 0.32, 0.095, M.leg);
     const sh = segment(root, shortLegs ? 0.14 : 0.23, 0.08, M.leg, 0.1, M.foot, [0.95, 0.6, 1.35], [0, 0.0, 0.07]);
+    sh.add(mesh(sph(0.088, 14), M.leg));
     A.legs[side] = { hip, th, sh, cur: null, goal: null, w: 0, gw: 0, seen: -100 };
   }
+  A.standY = 0.455 - (0.56 - (shortLegs ? 0.26 + 0.14 : 0.32 + 0.23) - 0.06);   // feet on the stump top
   shadowAll(root);
   root.traverse((c) => { if (c.isMesh && c.material === blushMat) c.castShadow = false; });
   return A;
@@ -688,6 +750,7 @@ const REST = {
   shin: new THREE.Vector3(0, -1, 0.18).normalize(),
 };
 const outSign = { l: 1, r: -1 };
+const STAND_LEG = new THREE.Vector3(0, -1, 0.06).normalize();
 function clearHead(d, side) {
   if (S.headClearance <= 0 || d.y <= 0) return d;
   const minOut = S.headClearance * d.y;
@@ -726,7 +789,21 @@ function driveShin(side, kn, an, sw) {
   else if (clock - L.seen > S.holdSeconds) L.gw = 0;
 }
 // frame: array of 17 {x, y, c}, normalised unmirrored image coords (COCO order)
-let lastPersonTime = -100;
+let lastPersonTime = -100, standing = params.get("stand") === "1", standSince = 0, lastStandSay = -100;
+function checkStanding() {
+  const ls = kp(5), rs = kp(6), lh = kp(11), rh = kp(12), lk = kp(13), rk = kp(14);
+  let want = standing;
+  if (lh && rh && (lk || rk)) {
+    const torso = Math.hypot((ls.x + rs.x - lh.x - rh.x) / 2, (ls.y + rs.y - lh.y - rh.y) / 2);
+    const th = [[lh, lk], [rh, rk]].filter(([, k]) => k).map(([h, k]) => (k.y - h.y) / Math.max(torso, 1e-4));
+    const r = th.reduce((a, b) => a + b, 0) / th.length;
+    if (r > 0.62) want = true; else if (r < 0.42) want = false;
+  } else want = false;
+  if (want === standing) { standSince = clock; return; }
+  if (clock - standSince < (want ? 1.2 : 1.5)) return;
+  standing = want; standSince = clock;
+  if (lesson && clock - lastStandSay > 8) { lastStandSay = clock; speak(standing ? "stand" : "sit"); }
+}
 function pushFrame(frame) {
   const k = Math.min(Math.max(S.keypointSmoothing, 0), 0.98);
   for (let i = 0; i < 17; i++) {
@@ -744,6 +821,7 @@ function pushFrame(frame) {
     return;
   }
   lastPersonTime = clock;
+  if (!params.get("stand")) checkStanding();
   const sw = Math.hypot(ls.x - rs.x, ls.y - rs.y);
   if (S.mirror) { driveArm("l", 6, 8, 10, sw); driveArm("r", 5, 7, 9, sw); driveShin("l", 14, 16, sw); driveShin("r", 13, 15, sw); }
   else { driveArm("l", 5, 7, 9, sw); driveArm("r", 6, 8, 10, sw); driveShin("l", 13, 15, sw); driveShin("r", 14, 16, sw); }
@@ -783,9 +861,13 @@ function applyRig(A, k) {
     const L = A.legs[side];
     L.w += (L.gw - L.w) * k;
     if (L.goal) L.cur = L.cur ? L.cur.lerp(L.goal, k).normalize() : L.goal.clone();
-    const knee = aim(L.th, L.hip, REST.thigh);
-    aim(L.sh, knee, blendDir(REST.shin, L.cur, L.w));
+    const st = A.stand;
+    const knee = aim(L.th, L.hip, st ? REST.thigh.clone().lerp(STAND_LEG, st).normalize() : REST.thigh);
+    const shin = blendDir(REST.shin, L.cur, L.w * (1 - st));
+    aim(L.sh, knee, st ? shin.lerp(STAND_LEG, st).normalize() : shin);
   }
+  A.stand += ((standing ? 1 : 0) - A.stand) * Math.min(1, k * 0.6);
+  A.root.position.y = A.standY * (A.stand * A.stand * (3 - 2 * A.stand));
   for (const key of ["yaw", "pitch", "roll"]) A.hc[key] += (A.hg[key] - A.hc[key]) * k;
 }
 
@@ -861,7 +943,7 @@ function rewards(A, dt) {
 const animals = {};
 let animal = null;
 const teachers = {};
-let teacher = null, pickSlot = "me";
+let teacher = null;
 function syncSnowman() { const m = scene.getObjectByName("sceneSnowman"); if (m) m.visible = animal?.id !== "snowman" && teacher?.id !== "snowman"; }
 function seat(A, who) { A.root.position.x = SEATS[who]; A.root.rotation.y = who === "me" ? -0.1 : 0.1; return A; }
 function getAnimal(id) {
@@ -877,26 +959,14 @@ function chooseTeacher(id) {
   if (prev && prev !== teacher) for (const s of ["l", "r"]) Object.assign(teacher.arms[s], { goal: { ...prev.arms[s].goal }, gw: prev.arms[s].gw });
   store.set("teacher", id); syncSnowman(); markPicker();
 }
-const charName = (id) => CHARS.find((c) => c.id === id)?.name || "";
+const charName = (id) => (lang === "en" ? EN_NAMES[id] : CHARS.find((c) => c.id === id)?.name) || "";
 function markPicker() {
-  const cur = pickSlot === "me" ? animal?.id : teacher?.id;
-  document.querySelectorAll("[data-animal]").forEach((b) => b.classList.toggle("on", b.dataset.animal === cur));
-  for (const [slot, A, label] of [["me", animal, "slotMe"], ["teacher", teacher, "slotTeacher"]]) {
-    if (!A) continue;
-    $(label).textContent = charName(A.id);
-    const src = document.querySelector(`.char[data-animal="${A.id}"] .pt`)?.src;
-    const img = document.querySelector(`.slot[data-slot="${slot}"] .pt`);
-    if (src && img.src !== src) img.src = src;
-  }
+  document.querySelectorAll("#chars [data-animal]").forEach((b) => b.classList.toggle("on", b.dataset.animal === teacher?.id));
+  document.querySelectorAll("#charsMe [data-animal]").forEach((b) => b.classList.toggle("on", b.dataset.animal === animal?.id));
 }
-document.querySelectorAll(".slot").forEach((b) => b.onclick = () => {
-  pickSlot = b.dataset.slot;
-  document.querySelectorAll(".slot").forEach((x) => x.classList.toggle("on", x === b));
-  $("pickTitle").textContent = pickSlot === "me" ? "Melyik figura legyél te?" : "Ki legyen a tanár?";
-  markPicker();
-});
 $("userName").value = store.get("name", "");
-$("userName").oninput = () => store.set("name", $("userName").value.trim());
+$("userName").oninput = () => { store.set("name", $("userName").value.trim()); updateHello(); };
+const updateHello = () => { $("hello").textContent = userName() ? t("hiName", { n: userName() }) : t("hi"); };
 const userName = () => $("userName").value.trim();
 function chooseAnimal(id) {
   if (!PAL[id]) id = "fox";
@@ -911,19 +981,20 @@ function chooseAnimal(id) {
   Object.assign(animal.hg, prev ? prev.hg : {});
   store.set("animal2", id); syncSnowman(); markPicker();
 }
-for (const a of CHARS) {
-  const b = document.createElement("button"); b.className = "char"; b.dataset.animal = a.id; b.title = a.name;
-  b.innerHTML = `<img class="pt" alt=""><span class="nm">${a.name}</span>`; b.onclick = () => (pickSlot === "me" ? chooseAnimal(a.id) : chooseTeacher(a.id)); $("chars").appendChild(b);
+for (const [box, pick] of [["chars", (id) => chooseTeacher(id)], ["charsMe", (id) => chooseAnimal(id)]]) for (const a of CHARS) {
+  const b = document.createElement("button"); b.className = "char"; b.dataset.animal = a.id;
+  b.innerHTML = `<img class="pt" alt=""><span class="nm"></span>`; b.onclick = () => pick(a.id); $(box).appendChild(b);
 }
-let seasonChoice = params.get("season") || store.get("season", "auto");
+let seasonChoice = params.get("season") || store.get("season2", "winter");
 function chooseSeason(choice) {
-  seasonChoice = choice; store.set("season", choice);
-  const id = choice === "auto" ? autoSeason() : choice;
+  if (!SEASONS[choice]) choice = "winter";
+  seasonChoice = choice; store.set("season2", choice);
+  const id = choice;
   if (id !== seasonId) setSeason(id);
   syncSnowman();
   document.querySelectorAll("[data-season]").forEach((b) => b.classList.toggle("on", b.dataset.season === choice));
 }
-for (const [k, label, sw] of [["auto", "Magától", "conic-gradient(#f58fb2,#ffb84d,#d9573a,#7fb2e6,#f58fb2)"], ...Object.entries(SEASONS).map(([k, v]) => [k, v.name, v.sw])]) {
+for (const [k, label, sw] of Object.entries(SEASONS).map(([k, v]) => [k, v.name, v.sw])) {
   const b = document.createElement("button"); b.className = "chip"; b.dataset.season = k; b.innerHTML = `<span class="sw" style="background:${sw}"></span>${label}`; b.onclick = () => chooseSeason(k); $("seasons").appendChild(b);
 }
 chooseSeason(seasonChoice);
@@ -949,7 +1020,7 @@ chooseTeacher(params.get("teacher") || store.get("teacher", "bunny"));
     A.head.rotation.set(0, 0, 0);
     cam.position.set(0, 1.42 + t * 0.12, 2.05 + t * 0.45); cam.lookAt(0, 1.38 + t * 0.14, 0);
     r.render(sc, cam);
-    const img = document.querySelector(`.char[data-animal="${id}"] .pt`); if (img) img.src = c.toDataURL();
+    const url = c.toDataURL(); document.querySelectorAll(`.char[data-animal="${id}"] .pt`).forEach((img) => (img.src = url));
     scene.add(A.root); A.root.visible = vis; A.root.position.copy(p0); A.root.rotation.y = r0;
     markPicker();
     setTimeout(next, 30);
@@ -972,20 +1043,53 @@ const ARM = {
 };
 const pose = (l, r, head = [0, 0, 0], target = true, extra = {}) => ({ l, r, head, target, ...extra });
 const RESTP = pose(null, null, [0, 0, 0], false);
-const LESSON = [
-  { text: "Szia{név}! Én leszek a tanárod. Csináld velem, amit én!", dur: 7, period: 0.6, poses: [pose("wave1", null, [0, 0, 8], false), pose("wave2", null, [0, 0, 8], false)] },
-  { text: "Emeljük fel a karunkat, magasra!", dur: 20, period: 3, poses: [RESTP, pose("up", "up")] },
-  { text: "Tárjuk ki a karunkat oldalra, mint egy madár!", dur: 18, period: 3, poses: [RESTP, pose("out", "out")] },
-  { text: "Most az egyik kezünket emeljük fel, aztán a másikat!", dur: 20, period: 2.5, poses: [pose("up", null), RESTP, pose(null, "up"), RESTP] },
-  { text: "Nyújtsuk előre a karunkat!", dur: 16, period: 3, poses: [RESTP, pose("fwd", "fwd")] },
-  { text: "Fordítsuk a fejünket lassan az egyik oldalra, aztán a másikra!", dur: 16, period: 3, poses: [RESTP, pose(null, null, [30, 0, 0]), RESTP, pose(null, null, [-30, 0, 0])] },
-  { text: "Tapsoljunk együtt!", dur: 12, period: 0.75, poses: [pose("open", "open", [0, 0, 0], false), pose("clap", "clap", [0, 0, 0], true, { clap: true })] },
-  { text: "Mutassuk meg, milyen erősek vagyunk!", dur: 14, period: 3, poses: [RESTP, pose("strong", "strong")] },
-  { text: "Billentsük a fejünket oldalra, mint egy kíváncsi madárka!", dur: 14, period: 3, poses: [RESTP, pose(null, null, [0, 0, 18]), RESTP, pose(null, null, [0, 0, -18])] },
-  { text: "Nagyon ügyes voltál{név}! Köszönöm, hogy tornáztál velem.", dur: 7, period: 0.6, poses: [pose("wave1", "wave1", [0, 0, 0], false), pose("wave2", "wave2", [0, 0, 0], false)] },
-];
-const STEP_AT = []; let LESSON_LEN = 0;
-for (const st of LESSON) { STEP_AT.push(LESSON_LEN); LESSON_LEN += st.dur; }
+const VO = {
+  hu: {
+    hello: "Szia{n}! Tornázzunk együtt! Csináld velem!", up: "Emeljük fel a karunkat, magasra!", out: "Tárjuk ki a karunkat, mint a madárka a szárnyát!",
+    one: "Most az egyik kezünket, aztán a másikat!", fwd: "Nyújtsuk előre a karunkat!", turn: "Fordítsuk a fejünket lassan egyik oldalra, aztán a másikra!",
+    clap: "Tapsoljunk együtt!", strong: "Mutassuk meg, milyen erősek vagyunk!", tilt: "Billentsük a fejünket, mint egy kíváncsi madárka!",
+    breath: "Vegyünk egy nagy levegőt… és fújjuk ki!", bye: "Nagyon ügyes voltál{n}! Köszönöm, hogy tornáztál velem. Holnap is tornázunk?",
+    s_hello: "Szia{n}! Itt az ideje egy kis nyújtózásnak!", s_up: "Nyújtózz fel magasra, mintha a plafont akarnád elérni!", s_out: "Tárd ki a karod, és húzd hátra a lapockádat!",
+    s_one: "Váltott kézzel nyújtózz, egyik, aztán a másik!", s_fwd: "Nyújtsd előre a karod, mintha eltolnád a falat!", s_turn: "Fordítsd a fejed lassan oldalra, lazítsd a nyakad!",
+    s_clap: "Tapsolj gyorsan, ébresszük fel magunkat!", s_strong: "Mutasd meg az izmaidat!", s_tilt: "Billentsd a fejed oldalra, nyújtsd a nyakad!",
+    s_breath: "Vegyél egy mély levegőt… és fújd ki!", s_bye: "Szuper volt{n}! Most már frissebben megy a tanulás!",
+    where: "Hol vagy? Gyere, ülj a kamera elé!",
+    praise: ["Hűűű, de ügyes vagy!", "Nagyon szép!", "Szuper!", "Így kell!", "Bravó!", "Ez gyönyörű volt!"],
+  },
+  en: {
+    hello: "Hi{n}! Let's exercise together! Do it with me!", up: "Let's raise our arms up high!", out: "Let's spread our arms like a little bird's wings!",
+    one: "Now one hand, and then the other!", fwd: "Let's stretch our arms forward!", turn: "Let's slowly turn our head to one side, and then the other!",
+    clap: "Let's clap together!", strong: "Let's show how strong we are!", tilt: "Let's tilt our head like a curious little bird!",
+    breath: "Let's take a big breath in… and blow it out!", bye: "You did so well{n}! Thank you for exercising with me. Shall we do it again tomorrow?",
+    s_hello: "Hi{n}! Time for a quick stretch break!", s_up: "Reach up high, like you're touching the ceiling!", s_out: "Open your arms wide and squeeze your shoulder blades!",
+    s_one: "Reach up with one arm, then the other!", s_fwd: "Push your arms forward, like pushing a wall away!", s_turn: "Slowly turn your head to the side, and relax your neck!",
+    s_clap: "Clap fast, let's wake up!", s_strong: "Show me your muscles!", s_tilt: "Tilt your head to the side, and stretch your neck!",
+    s_breath: "Take a deep breath in… and let it out!", s_bye: "Great job{n}! Now studying will be easier!",
+    where: "Where are you? Come and sit in front of the camera!",
+    praise: ["Wooow, well done!", "Very nice!", "Super!", "That's it!", "Bravo!", "That was lovely!"],
+  },
+};
+const vo = (id) => VO[lang][id].replace("{n}", userName() ? ", " + userName() : "");
+// students: the same moves, brisker
+function plan(fast) {
+  const k = fast ? 0.72 : 1, v = (id) => (fast ? "s_" : "") + id, d = (x) => Math.round(x * (fast ? 0.75 : 1));
+  const steps = [
+    { voice: v("hello"), dur: 7, period: 0.6, poses: [pose("wave1", null, [0, 0, 8], false), pose("wave2", null, [0, 0, 8], false)] },
+    { voice: v("up"), dur: d(20), period: 3 * k, poses: [RESTP, pose("up", "up")] },
+    { voice: v("out"), dur: d(18), period: 3 * k, poses: [RESTP, pose("out", "out")] },
+    { voice: v("one"), dur: d(20), period: 2.5 * k, poses: [pose("up", null), RESTP, pose(null, "up"), RESTP] },
+    { voice: v("fwd"), dur: d(16), period: 3 * k, poses: [RESTP, pose("fwd", "fwd")] },
+    { voice: v("turn"), dur: d(16), period: 3 * k, poses: [RESTP, pose(null, null, [30, 0, 0]), RESTP, pose(null, null, [-30, 0, 0])] },
+    { voice: v("clap"), dur: d(12), period: fast ? 0.6 : 0.75, poses: [pose("open", "open", [0, 0, 0], false), pose("clap", "clap", [0, 0, 0], true, { clap: true })] },
+    { voice: v("strong"), dur: d(14), period: 3 * k, poses: [RESTP, pose("strong", "strong")] },
+    { voice: v("tilt"), dur: d(14), period: 3 * k, poses: [RESTP, pose(null, null, [0, 0, 18]), RESTP, pose(null, null, [0, 0, -18])] },
+    { voice: v("breath"), dur: 14, period: 3.5, poses: [pose("out", "out", [0, -8, 0], false), RESTP] },
+    { voice: v("bye"), dur: 9, period: 0.6, poses: [pose("wave1", "wave1", [0, 0, 0], false), pose("wave2", "wave2", [0, 0, 0], false)] },
+  ];
+  let at = 0; for (const st of steps) { st.at = at; at += st.dur; }
+  return { steps, len: at };
+}
+const PLANS = { senior: plan(false), student: plan(true) };
 const mirrorX = (v) => new THREE.Vector3(-v.x, v.y, v.z);
 function armGoal(side, k) { const [u, l] = ARM[k]; return side === "l" ? { u: u.clone(), l: l.clone() } : { u: mirrorX(u), l: mirrorX(l) }; }
 function showPose(T, p) {
@@ -1013,54 +1117,57 @@ function matches(p) {
   if (p.head[2]) return Math.abs(A.hc.roll) > 7;
   return false;
 }
-let huVoice = null;
-if ("speechSynthesis" in window) {
-  const pick = () => { huVoice = speechSynthesis.getVoices().find((v) => /^hu/i.test(v.lang)) || null; };
-  pick(); speechSynthesis.onvoiceschanged = pick;
+// voice: pre-recorded friendly fairy-tale voice clips in the "hang" folder
+let voiceEl = null, lastVoice = -100;
+function speak(id, important = true) {
+  if (!soundOn || !id) return;
+  if (!important && (voiceEl && !voiceEl.paused && !voiceEl.ended || clock - lastVoice < 5)) return;
+  if (voiceEl) voiceEl.pause();
+  voiceEl = new Audio(`hang/${lang}/${id}.mp3`); voiceEl.volume = 0.9;
+  voiceEl.play().catch(() => {}); lastVoice = clock;
 }
-function say(text) {
-  if (!soundOn || !huVoice) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text); u.voice = huVoice; u.lang = huVoice.lang; u.rate = 0.92; u.pitch = 1.1;
-  speechSynthesis.speak(u);
+let bubbleText = "", bubblePraiseUntil = 0;
+function bubble(text, praise = false) {
+  const b = $("bubble");
+  if (praise) bubblePraiseUntil = clock + 2.2; else bubbleText = text;
+  if (!praise && clock < bubblePraiseUntil) return;
+  b.textContent = text; b.classList.toggle("praise", praise); b.classList.toggle("show", !!text);
 }
-const PRAISE = ["Ügyes!", "Szuper!", "Nagyon jó!", "Így kell!", "Gyönyörű!", "Bravó!"];
-let lesson = null, lessonUsed = false, praiseTID = 0;
+let lesson = null, lessonUsed = false, lastSeenSay = 0;
 function startLesson() {
-  lesson = { t: -2, step: -1, rep: -1, hit: false, hearts: 0 }; lessonUsed = true;
-  $("coach").hidden = false; $("btnAgain").hidden = true; $("coachText").textContent = "Mindjárt kezdünk…";
+  lesson = { t: -2, step: -1, rep: -1, hit: false, hearts: 0, plan: PLANS[audience], lang }; lessonUsed = true;
+  $("coach").hidden = false; $("btnAgain").hidden = true; $("btnAgain").textContent = t("again"); bubble(t("soon"));
 }
 function praise() {
   lesson.hearts++;
   const head = animal.root.position.clone().add(new THREE.Vector3(0, 1.45, 0.1));
   for (let i = 0; i < 3; i++) spawn(head.clone().add(new THREE.Vector3((i - 1) * 0.22, Math.random() * 0.1, 0)), rewardTex.heart);
   chime();
-  const nm = userName();
-  $("praise").textContent = PRAISE[Math.floor(Math.random() * PRAISE.length)] + (nm && Math.random() < 0.3 ? ` ${nm}!` : "");
-  $("praise").classList.add("show"); clearTimeout(praiseTID); praiseTID = setTimeout(() => $("praise").classList.remove("show"), 1300);
+  const i = Math.floor(Math.random() * 6), id = "p" + (i + 1), text = VO[lang].praise[i], nm = userName();
+  bubble(nm && Math.random() < 0.3 ? text.replace(/!$/, `, ${nm}!`) : text, true);
+  speak(id, false);
 }
 function finishLesson() {
   const h = lesson.hearts; lesson = null; showPose(teacher, RESTP);
-  $("coachText").textContent = h ? `Kész is vagyunk! Ma ${h} szívecskét gyűjtöttél.` : "Kész is vagyunk! Holnap is tornázunk?";
+  bubbleText = ""; bubble(h ? t("doneH", { h }) : t("done0"));
   $("coachBar").style.width = "100%"; $("btnAgain").hidden = false;
 }
 function updateLesson(dt) {
-  if (!lesson || !$("setup").classList.contains("hidden")) return;
+  if (!lesson || uiOpen()) return;
   if (!demo && (!landmarker || video.readyState < 2)) return;   // wait for the camera picture
   lesson.t += dt;
   if (lesson.t < 0) return;
-  if (lesson.t >= LESSON_LEN) return finishLesson();
-  let i = 0; while (i + 1 < LESSON.length && STEP_AT[i + 1] <= lesson.t) i++;
-  const st = LESSON[i], local = lesson.t - STEP_AT[i];
-  if (i !== lesson.step) {
-    lesson.step = i; lesson.rep = -1;
-    const nm = userName(), text = st.text.replace("{név}", nm ? ", " + nm : "");
-    $("coachText").textContent = text; say(text);
-  }
+  const P = lesson.plan;
+  if (lesson.t >= P.len) return finishLesson();
+  let i = 0; while (i + 1 < P.steps.length && P.steps[i + 1].at <= lesson.t) i++;
+  const st = P.steps[i], local = lesson.t - st.at;
+  if (i !== lesson.step) { lesson.step = i; lesson.rep = -1; bubble(vo(st.voice)); speak(st.voice); }
   const rep = Math.floor(local / st.period), p = st.poses[rep % st.poses.length];
   if (rep !== lesson.rep) { lesson.rep = rep; lesson.hit = false; showPose(teacher, p); }
+  if (!demo && clock - lastPersonTime > 6 && clock - lastSeenSay > 25) { lastSeenSay = clock; bubble(vo("where")); speak("where"); }
+  else if (!demo && clock - lastPersonTime < 1 && bubbleText === vo("where")) bubble(vo(st.voice));
   if (p.target && !lesson.hit && local - rep * st.period > Math.min(0.5, st.period * 0.4) && matches(p)) { lesson.hit = true; praise(); }
-  $("coachBar").style.width = (lesson.t / LESSON_LEN * 100).toFixed(1) + "%";
+  $("coachBar").style.width = (lesson.t / P.len * 100).toFixed(1) + "%";
 }
 // without a camera the player's figure simply follows the teacher, like a demo
 function followTeacher() {
@@ -1074,21 +1181,33 @@ function followTeacher() {
 $("btnAgain").onclick = () => { if (!audioCtx) try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch {} startLesson(); };
 const tagV = new THREE.Vector3();
 function placeTag(el, A, text) {
-  const show = A && A.root.visible && $("setup").classList.contains("hidden");
+  const show = A && A.root.visible && !uiOpen();
   el.hidden = !show; if (!show) return;
   if (el.textContent !== text) el.textContent = text;
   tagV.set(A.root.position.x, 0.02, 0.48).project(camera);
   el.style.left = ((tagV.x + 1) / 2 * innerWidth).toFixed(0) + "px"; el.style.top = ((1 - tagV.y) / 2 * innerHeight).toFixed(0) + "px";
 }
+const bubV = new THREE.Vector3();
+function placeBubble() {
+  const b = $("bubble");
+  if (uiOpen()) { b.style.visibility = "hidden"; return; }
+  b.style.visibility = "";
+  if (bubblePraiseUntil && clock > bubblePraiseUntil) { bubblePraiseUntil = 0; bubble(bubbleText); }
+  const T = teacher, tall = { bunny: 0.25, reindeer: 0.2, santa: 0.15, mrsclaus: 0.15, snowman: 0.2 }[T.id] || 0;
+  bubV.set(T.root.position.x, T.root.position.y + 1.72 + tall, 0).project(camera);
+  b.style.left = Math.max(120, (bubV.x + 1) / 2 * innerWidth).toFixed(0) + "px"; b.style.top = Math.max(70, (1 - bubV.y) / 2 * innerHeight).toFixed(0) + "px";
+}
 // the settings panel always fits the window, no scroll bar
-const panelEl = document.querySelector(".panel");
 function fitPanel() {
-  panelEl.style.transform = "none";
-  const k = Math.min(1, (innerHeight - 16) / panelEl.offsetHeight, (innerWidth - 12) / panelEl.offsetWidth);
-  panelEl.style.transform = k < 1 ? `scale(${k.toFixed(3)})` : "none";
+  for (const el of document.querySelectorAll(".panel")) {
+    if (!el.offsetParent) continue;
+    el.style.transform = "none";
+    const k = Math.min(1, (innerHeight - 16) / el.offsetHeight, (innerWidth - 12) / el.offsetWidth);
+    el.style.transform = k < 1 ? `scale(${k.toFixed(3)})` : "none";
+  }
 }
 addEventListener("resize", fitPanel);
-if ("ResizeObserver" in window) new ResizeObserver(fitPanel).observe(panelEl);
+if ("ResizeObserver" in window) { const ro = new ResizeObserver(fitPanel); document.querySelectorAll(".panel").forEach((el) => ro.observe(el)); }
 
 // ---------------------------------------------------------------- cameras
 const video = $("video");
@@ -1103,24 +1222,24 @@ function renderCams() {
     const b = document.createElement("button"); b.className = "chip" + (camSel === key ? " on" : ""); b.textContent = label;
     b.onclick = () => { camSel = key; store.set("camSel", key); renderCams(); };
     if (removable) {
-      const x = document.createElement("span"); x.className = "x"; x.textContent = "✕"; x.title = "Törlés";
+      const x = document.createElement("span"); x.className = "x"; x.textContent = "✕"; x.title = t("del");
       x.onclick = (e) => { e.stopPropagation(); const i = Number(key.slice(1)); cams.splice(i, 1); store.set("cams", cams); if (camSel === key) camSel = cams.length ? "c0" : canWebcam ? "webcam" : "demo"; else if (camSel.startsWith("c") && Number(camSel.slice(1)) > i) camSel = "c" + (Number(camSel.slice(1)) - 1); store.set("camSel", camSel); renderCams(); };
       b.appendChild(x);
     }
     box.appendChild(b);
   };
   cams.forEach((c, i) => chip("c" + i, c.name, true));
-  if (canWebcam) chip("webcam", "Webkamera");
-  chip("demo", "Kamera nélkül");
-  const add = document.createElement("button"); add.className = "chip add"; add.textContent = "+ Új kamera";
+  chip("webcam", t("webcam"));
+  chip("demo", t("noCam"));
+  const add = document.createElement("button"); add.className = "chip add"; add.textContent = t("addCam");
   add.onclick = () => { $("addCam").hidden = !$("addCam").hidden; if (!$("addCam").hidden) $("camName").focus(); };
   box.appendChild(add);
 }
 $("camSave").onclick = () => {
   const url = $("camUrl").value.trim(), name = $("camName").value.trim() || "Kamera " + (cams.length + 1);
-  if (!whepCandidates(url).length) { $("msg").textContent = "Ez nem kamera-cím. Ilyesmi kell: rtsp://192.168.0.122:8554/cam"; return; }
+  if (!whepCandidates(url).length) { $("msg2").textContent = t("errUrl"); return; }
   cams.push({ name, url }); store.set("cams", cams); camSel = "c" + (cams.length - 1); store.set("camSel", camSel);
-  $("camName").value = $("camUrl").value = ""; $("addCam").hidden = true; $("msg").textContent = ""; renderCams();
+  $("camName").value = $("camUrl").value = ""; $("addCam").hidden = true; $("msg2").textContent = ""; renderCams();
 };
 renderCams();
 // when the game is served by go2rtc, its streams show up as cameras without typing anything
@@ -1129,7 +1248,7 @@ if (/^https?:$/.test(location.protocol)) fetch("/api/streams").then((r) => (r.ok
   let added = false;
   for (const key of Object.keys(o)) {
     const known = cams.some((c) => { const m = c.url.match(/^rtsps?:\/\/(?:[^@/]*@)?([^:/?#]+)(?::\d+)?\/?([^?#]*)/i); return m && (m[2] || "cam") === key && (m[1] === location.hostname || /^(127\.0\.0\.1|localhost)$/i.test(m[1])); });
-    if (!known) { cams.push({ name: key === "cam" ? "Kamera" : key, url: `rtsp://${location.hostname}:8554/${key}` }); added = true; }
+    if (!known) { cams.push({ name: key === "cam" ? "Kamera" : key === "webcam" ? t("pcCam") : key, url: `rtsp://${location.hostname}:8554/${key}` }); added = true; }
   }
   if (added) { store.set("cams", cams); if (!camSel.startsWith("c")) camSel = "c0"; renderCams(); }
 }).catch(() => {});
@@ -1141,6 +1260,7 @@ function stopSource() {
   video.pause(); video.srcObject = null; video.removeAttribute("src");
 }
 async function startWebcam() {
+  if (!canWebcam) throw new Error(t("errWebcam", { u: `http://127.0.0.1${location.port ? ":" + location.port : ""}/jatek.html` }));
   stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: false });
   video.srcObject = stream; await video.play();
 }
@@ -1205,9 +1325,9 @@ async function startPlayer({ base, src }) {
 }
 async function startIp(url) {
   const cands = whepCandidates(url);
-  if (!cands.length) throw new Error("Ez nem kamera-cím. Ilyesmi kell: rtsp://192.168.0.122:8554/cam");
+  if (!cands.length) throw new Error(t("errUrl"));
   if (location.protocol === "https:" && cands.every((c) => c.startsWith("http:")))
-    throw new Error("Webes linkről a böngésző nem engedi az otthoni kamerát. Nyisd meg a játékot a go2rtc címéről (http://…:1984/jatek.html).");
+    throw new Error(t("errWeb"));
   let lastErr;
   const g = go2rtcBase(url);
   if (g) try { await startPlayer(g); return; } catch (e) { lastErr = e; console.warn("camera try: player", e.message); closePlayer(); }
@@ -1216,8 +1336,7 @@ async function startIp(url) {
     catch (e) { lastErr = e; console.warn("camera try:", c, e.message); if (pc) { pc.close(); pc = null; } video.srcObject = null; }
   }
   console.warn("camera:", lastErr);
-  throw new Error("Nem jön a kamera képe. Nézd meg, hogy be van-e kapcsolva a kamera és a go2rtc-s gép." +
-    (location.protocol === "file:" ? " Ha így sem megy, nyisd meg a játékot a go2rtc címéről: http://192.168.0.122:1984/jatek.html" : ""));
+  throw new Error(t("errCam") + (location.protocol === "file:" ? t("errFile") : ""));
 }
 async function startFile(urlOrFile) {
   video.src = typeof urlOrFile === "string" ? urlOrFile : URL.createObjectURL(urlOrFile);
@@ -1320,47 +1439,67 @@ $("optPreview").checked = store.get("preview", false);
 $("optSound").checked = soundOn;
 const applyOpts = () => { $("previewBox").style.display = $("optPreview").checked && !demo ? "block" : "none"; soundOn = $("optSound").checked; store.set("preview", $("optPreview").checked); store.set("sound", soundOn); };
 $("optPreview").onchange = applyOpts; $("optSound").onchange = applyOpts;
-$("btnSettings").onclick = () => { $("setup").classList.remove("hidden"); fitPanel(); window.speechSynthesis?.cancel(); $("btnStart").textContent = running ? "Kész ✓" : "Kezdjük! ▶"; };
+const startLabel = () => { $("btnStart").textContent = running && lesson ? t("cont") : t("start"); };
+const showScreen = (id) => { $("setup").classList.toggle("hidden", id !== "setup"); $("profile").classList.toggle("hidden", id !== "profile"); if (id) { startLabel(); fitPanel(); if (voiceEl) voiceEl.pause(); } };
+$("btnSettings").onclick = () => showScreen("setup");
+$("btnProfile").onclick = () => showScreen("profile");
+$("btnNext").onclick = () => { store.set("profileDone", true); applyOpts(); showScreen("setup"); };
+function chips(box, items, cur, pick) {
+  $(box).innerHTML = "";
+  for (const [k, label] of items) { const b = document.createElement("button"); b.className = "chip" + (k === cur ? " on" : ""); b.textContent = label; b.onclick = () => pick(k); $(box).appendChild(b); }
+}
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach((e) => (e.textContent = t(e.dataset.t)));
+  $("userName").placeholder = t("namePh"); $("camName").placeholder = t("camPh"); $("camSave").textContent = t("save");
+  document.querySelectorAll(".char").forEach((b) => (b.querySelector(".nm").textContent = charName(b.dataset.animal)));
+  document.querySelectorAll("[data-season]").forEach((b) => { const k = b.dataset.season; b.lastChild.textContent = lang === "en" ? EN_SEASONS[k] : SEASONS[k].name; });
+  chips("langs", [["hu", "Magyar"], ["en", "English"]], lang, (k) => { lang = k; store.set("lang", k); applyLang(); });
+  chips("auds", [["senior", t("senior")], ["student", t("student")]], audience, (k) => { audience = k; store.set("aud", k); applyLang(); });
+  renderCams(); updateHello(); startLabel(); fitPanel();
+}
+applyLang();
+if (!store.get("profileDone", false) && !params.get("demo") && !params.get("video")) showScreen("profile");
 addEventListener("keydown", (e) => {
   if (e.target.tagName === "INPUT") return;
   if (e.key === "h" || e.key === "H") document.body.classList.toggle("clean");
-  if (e.key === "Escape" && running) $("setup").classList.add("hidden");
+  if (e.key === "Escape" && running) showScreen(null);
 });
 $("btnStart").onclick = async () => {
   $("msg").textContent = "";
   if (!audioCtx) try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch {}
-  if (running === camSel) { $("setup").classList.add("hidden"); applyOpts(); return; }
+  if (running === camSel) { showScreen(null); applyOpts(); if (!lesson || lesson.plan !== PLANS[audience] || lesson.lang !== lang) startLesson(); return; }
   stopSource();
-  const btn = $("btnStart"); btn.disabled = true; btn.textContent = "Egy pillanat…";
+  const btn = $("btnStart"); btn.disabled = true; btn.textContent = t("wait");
   try {
     if (camSel === "demo") demo = true;
     else {
-      setStatus("Készülődöm…", "#f0a83b");
+      setStatus(t("stPrep"), "#f0a83b");
       await loadModel();
       if (camSel === "webcam") await startWebcam();
       else await startIp(cams[Number(camSel.slice(1))]?.url);
     }
     running = camSel;
-    $("setup").classList.add("hidden");
+    showScreen(null);
     applyOpts();
     startLesson();
   } catch (e) {
-    $("msg").textContent = e && e.name === "NotAllowedError" ? "A böngésző nem engedte a kamerát. Kattints a címsorban a kamera jelre, és engedélyezd." : (e.message || String(e));
+    $("msg").textContent = e && e.name === "NotAllowedError" ? t("errAllow") : (e.message || String(e));
   }
-  btn.disabled = false; btn.textContent = running ? "Kész ✓" : "Kezdjük! ▶";
+  btn.disabled = false; startLabel();
 };
 // test hooks: ?video=URL plays a file, ?demo=1 runs the demo poses
-if (params.get("video")) { $("setup").classList.add("hidden"); running = "video"; loadModel().then(() => startFile(params.get("video"))); }
-else if (params.get("demo")) { demo = true; running = "demo"; $("setup").classList.add("hidden"); if (params.get("lesson")) { startLesson(); lesson.t = Number(params.get("lesson")); } }
+if (params.get("video")) { showScreen(null); running = "video"; loadModel().then(() => startFile(params.get("video"))); }
+else if (params.get("demo")) { demo = true; running = "demo"; showScreen(null); if (params.get("lesson")) { startLesson(); lesson.t = Number(params.get("lesson")); } }
 
 setInterval(() => {
-  if (demo) setStatus("Bemutató – így mozog a kis barátod", "#6aa85a");
-  else if (!running) setStatus("Szia! Válassz egy kis barátot", "#f0a83b");
-  else if (!landmarker) setStatus("Készülődöm…", "#f0a83b");
-  else if (video.readyState < 2) setStatus("Várom a kamera képét…", "#f0a83b");
+  if (demo) setStatus(t("stDemo"), "#6aa85a");
+  else if (!running) setStatus(t("stHello"), "#f0a83b");
+  else if (!landmarker) setStatus(t("stPrep"), "#f0a83b");
+  else if (video.readyState < 2) setStatus(t("stWait"), "#f0a83b");
   else {
     const seen = clock - lastPersonTime < 1;
-    setStatus(seen ? "Látlak! Mozogjunk együtt" : "Nem látlak – ülj a kamera elé", seen ? "#4caf50" : "#f0a83b");
+    setStatus(seen ? t("stSeen") : t("stNot"), seen ? "#4caf50" : "#f0a83b");
   }
   detFrames = detPerson = 0; detMs = 0;
   // the camera link can drop or never get going (wifi, busy old PC): quietly reconnect
@@ -1391,8 +1530,9 @@ renderer.setAnimationLoop(() => {
   applyRig(teacher, 1 - Math.exp(-3.2 * dt));
   idle(teacher, clock);
   rewards(animal, dt);
-  placeTag($("tagMe"), animal, userName() || "Te");
-  placeTag($("tagTeacher"), teacher, charName(teacher.id) + " tanár");
+  placeTag($("tagMe"), animal, userName() || t("you"));
+  placeTag($("tagTeacher"), teacher, charName(teacher.id));
+  placeBubble();
   updateFallers(dt, clock);
   for (const b of butterflies) {
     const u = b.userData, t = clock * u.sp + u.phase;

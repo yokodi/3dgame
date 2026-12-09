@@ -18,12 +18,25 @@ api:
 4) Bármelyik eszközön nyisd meg:  http://192.168.0.122:1984/jatek.html
    A go2rtc saját oldala továbbra is itt van:  http://192.168.0.122:1984/
 
-FRISSÍTÉSKOR: csak a www/jatek.html fájlt kell kicserélni.
+FRISSÍTÉSKOR: a www/jatek.html fájlt és a www/hang mappát kell kicserélni
+(a hang mappában vannak a mesehangok).
+
+A GÉP SAJÁT WEBKAMERÁJA
+  - A go2rtc-s gépen ezen a címen megy:  http://127.0.0.1:1984/jatek.html
+  - Ha más eszközről is a webkamerát szeretnéd, írd a go2rtc.yaml "streams:" része alá
+    (2 szóközzel beljebb, a cam: sor alá):
+
+  webcam: ffmpeg:device?video=0#video=h264
+
+    Indítsd újra a go2rtc-t, és a játékban megjelenik a „Gép kamerája”.
 
 A JÁTÉKBAN
-  - Válassz egy kis barátot (14 figura közül).
-  - Évszak: a „Magától” magától a naptárhoz igazodik. Télen karácsonyi.
+  - Elsőre egy profilt kér (csak egyszer): neved, nyelv (Magyar/English),
+    Időseknek/Diákoknak, te melyik figura vagy, évszak, kamera, hangok.
+  - Utána mindig csak ennyit kérdez: „Kivel szeretnél tornázni ma?” → Kezdjük! ▶
+  - A társad bemutat egy kb. 2,5 perces tornát, és mesehangon mondja is.
+    Ha utánozod, szívecskék szállnak. Ha felállsz (és a kamera látja a lábad), ti is felálltok a fatönkre.
   - Kamera: „+ Új kamera” gombbal több kamerát is elmenthetsz névvel. Az ✕ törli.
     Kamera címe pl.: rtsp://192.168.0.122:8554/cam
-  - Kezdjük! ▶
-  - A jobb felső fogaskerékkel bármikor visszajössz ide. H billentyű: elrejti a gombokat.
+  - A jobb felső fogaskerékkel bármikor visszajössz. A „Beállítások” gomb a profilhoz visz.
+    H billentyű: elrejti a gombokat.
