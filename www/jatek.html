@@ -123,6 +123,26 @@
   #previewBox { position: fixed; right: 12px; bottom: 12px; width: 260px; max-width: 32vw; border-radius: 16px; overflow: hidden; border: 2px solid rgba(255,255,255,.8); display: none; z-index: 5; background: #000; box-shadow: 0 8px 26px rgba(0,0,0,.2); }
   #previewBox canvas { width: 100%; display: block; }
   body.clean #status, body.clean #btnSettings { opacity: 0; }
+  @media (max-width: 560px) {
+    .chars, .chars.big { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .chars .char .nm { overflow-wrap: anywhere; }
+    .chips { flex-wrap: wrap; }
+    .prof .who .name { flex: 1 1 auto; }
+  }
+  .panel { max-height: calc(100dvh - 16px); overflow-y: auto; box-sizing: border-box; }
+  @media (max-height: 480px) {
+    .panel h1 { font-size: 22px; } .daily h2.q { font-size: 18px; margin: 2px 0 8px; }
+    .chars.big { gap: 6px; } .chars.big .char { padding: 4px 2px; } .chars.big .char .pt { max-width: 46px; } .chars.big .char .nm { font-size: 12px; }
+    .daily .foot { margin-top: 10px; } .daily .go { font-size: 20px; padding: 9px 34px; }
+  }
+  body.arcade:has(.overlay:not(.hidden)) #status { display: none; }
+  @media (max-aspect-ratio: 1/1) { body.arcade .overlay { padding-top: 56px; box-sizing: border-box; } body.arcade .panel { max-height: calc(100dvh - 64px); } }
+  @media (min-aspect-ratio: 5/4) { body.arcade .panel { max-width: calc(100vw - 72px); } }
+  body.arcade #btnSettings { right: 66px; top: max(10px, env(safe-area-inset-top)); }
+  body.arcade #status { max-width: calc(100vw - 140px); box-sizing: border-box; }
+  body.arcade #statusText { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.arcade #status { top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); }
+  body.arcade [data-t="camera"], body.arcade #cams, body.arcade #addCam, body.arcade #previewBox, body.arcade label:has(#optPreview) { display: none !important; }
   body.clean #btnSettings:hover { opacity: 1; }
   
   @media (min-aspect-ratio: 5/4) {
@@ -234,6 +254,18 @@
 <script type="module">
 import * as THREE from "three";
 
+// Devin Arcade build (no camera there): settings come back through the Arcade's save
+const ARCADE = !!window.ARCADE;
+const ARCADE_KEEP = ["lang", "aud", "animal2", "teacher", "name", "season2", "sound", "profileDone", "lastStunt", "sideOpen", "gardenDays"];
+if (ARCADE) {
+  document.body.classList.add("arcade");
+  try { const s = window.Arcade && await window.Arcade.load(); if (s && typeof s === "object") for (const k of ARCADE_KEEP) if (k in s) localStorage.setItem(k, JSON.stringify(s[k])); } catch {}
+}
+// inside the Arcade frame focus() only works after the player has tapped
+const canFocus = () => !ARCADE || !!navigator.userActivation?.hasBeenActive;
+let arcadeSaveT = 0;
+const arcadeSave = () => { clearTimeout(arcadeSaveT); arcadeSaveT = setTimeout(() => { try { const o = {}; for (const k of ARCADE_KEEP) { const v = localStorage.getItem(k); if (v !== null) o[k] = JSON.parse(v); } window.Arcade?.save(o); } catch {} }, 300); };
+
 // ---------------------------------------------------------------- settings
 const S = {
   mirror: true, minConfidence: 0.3, keypointSmoothing: 0.5, holdSeconds: 0.6, follow: 6.0,
@@ -271,7 +303,7 @@ const I18N = {
     errWebcam: "On this address the browser blocks the webcam. On the camera's computer open: {u}", errAllow: "The browser didn't allow the camera. Click the camera sign in the address bar and allow it.",
   },
 };
-const store = { get: (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const store = { get: (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} if (ARCADE) arcadeSave(); } };
 
 let lang = I18N[params.get("lang")] ? params.get("lang") : store.get("lang", "hu"), audience = store.get("aud", "senior");
 const t = (k, v = {}) => (I18N[lang][k] ?? I18N.hu[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? "");
@@ -1326,6 +1358,7 @@ function speak(id, important = true) {
   voiceEl = new Audio(`hang/${lang}/${id}.mp3`); voiceEl.volume = 0.9;
   voiceEl.play().catch(() => {}); lastVoice = clock;
 }
+document.addEventListener("visibilitychange", () => { if (document.hidden && voiceEl) voiceEl.pause(); });
 let bubbleText = "", bubblePraiseUntil = 0;
 function bubble(text, praise = false) {
   const b = $("bubble");
@@ -1772,7 +1805,7 @@ const canWebcam = !!navigator.mediaDevices?.getUserMedia;
 const defaultCamUrl = location.port === "1984" ? `rtsp://${location.hostname}:8554/cam` : (localStorage.getItem("ipUrl") || "rtsp://192.168.0.122:8554/cam");
 const hosted = (location.protocol === "https:" && location.port !== "1984") || params.get("web") === "1";
 let cams = store.get("cams", null) || (hosted ? [] : [{ name: "Kamera", url: defaultCamUrl }]);
-let camSel = store.get("camSel", cams.length ? "c0" : canWebcam ? "webcam" : "demo");
+let camSel = ARCADE ? "demo" : store.get("camSel", cams.length ? "c0" : canWebcam ? "webcam" : "demo");
 function renderCams() {
   const box = $("cams"); box.innerHTML = "";
   const chip = (key, label, removable) => {
@@ -1801,7 +1834,7 @@ $("camSave").onclick = () => {
 };
 renderCams();
 // when the game is served by go2rtc, its streams show up as cameras without typing anything
-if (!hosted && /^https?:$/.test(location.protocol)) fetch("/api/streams").then((r) => (r.ok ? r.json() : null)).then((o) => {
+if (!ARCADE && !hosted && /^https?:$/.test(location.protocol)) fetch("/api/streams").then((r) => (r.ok ? r.json() : null)).then((o) => {
   if (!o || typeof o !== "object") return;
   let added = false;
   for (const key of Object.keys(o)) {
@@ -2005,7 +2038,7 @@ const showScreen = (id) => {
   if (!id) return;
   profLabels(); startLabel(); fitPanel(); if (voiceEl) voiceEl.pause();
   if (id === "album") fillAlbum();
-  $({ profile: "userName", setup: "btnStart", album: "albumBack" }[id]).focus({ preventScroll: true });
+  if (canFocus()) $({ profile: "userName", setup: "btnStart", album: "albumBack" }[id]).focus({ preventScroll: true });
 };
 // first time: a welcome title and "Next"; later the same card is the settings, with a back arrow
 function profLabels() { const done = store.get("profileDone", false); $("profTitle").textContent = t(done ? "tech" : "profileTitle"); $("btnNext").textContent = t(done ? "ok" : "next"); $("btnNext").classList.toggle("done", done); $("btnTechBack").hidden = !done; }
@@ -2035,7 +2068,7 @@ function applyLang() {
 }
 applyLang();
 if (!store.get("profileDone", false) && !params.get("demo") && !params.get("video")) showScreen("profile");
-else if (uiOpen()) { $("btnStart").focus({ preventScroll: true }); $("btnSettings").style.visibility = "hidden"; }
+else if (uiOpen()) { if (canFocus()) $("btnStart").focus({ preventScroll: true }); $("btnSettings").style.visibility = "hidden"; }
 // TV remote / keyboard: arrows move between buttons, OK (Enter) chooses, Back returns
 function navMove(dir) {
   const root = SCREENS.map($).find((el) => !el.classList.contains("hidden"));
@@ -2107,6 +2140,7 @@ $("btnStart").onclick = async () => {
   }
   btn.disabled = false; startLabel();
 };
+document.getElementById("arcLoad")?.remove();
 // test hooks: ?video=URL plays a file, ?demo=1 runs the demo poses
 if (params.get("video")) { showScreen(null); running = "video"; loadModel().then(() => startFile(params.get("video"))); }
 else if (params.get("demo")) { demo = true; running = "demo"; showScreen(null); if (params.get("lesson")) { startLesson(); lesson.t = Number(params.get("lesson")); } }
