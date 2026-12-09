@@ -19,7 +19,7 @@
 
   .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10; background: radial-gradient(ellipse at center, rgba(255,255,255,.05), rgba(20,35,60,.25)); }
   .overlay.hidden { display: none; }
-  .panel { width: min(540px, 94vw); max-height: 94vh; overflow: auto; border-radius: 26px; padding: 20px 22px 16px; }
+  .panel { width: min(560px, 96vw); border-radius: 26px; padding: 18px 22px 16px; transform-origin: center; }
   .panel h1 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: .2px; }
   .panel p.lead { margin: 4px 0 0; font-size: 15px; color: var(--soft); line-height: 1.35; }
   .panel h2 { margin: 14px 0 8px; font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: 1.2px; color: var(--soft); }
@@ -44,7 +44,25 @@
   .opts { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 12px; font-size: 15px; color: var(--soft); }
   .opts label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
   .opts input { width: 17px; height: 17px; accent-color: #ff7f7a; }
-  .foot { display: flex; align-items: center; gap: 14px; margin-top: 14px; position: sticky; bottom: -16px; padding: 6px 0 2px; }
+  .foot { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
+  .who { display: flex; gap: 8px; margin-top: 12px; align-items: flex-end; }
+  .who .name { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: 1.2px; color: var(--soft); }
+  .who .name input { font-size: 18px; padding: 10px 13px; border-radius: 16px; border: 1px solid rgba(38,50,68,.15); background: rgba(255,255,255,.85); outline: none; min-width: 0; text-transform: none; letter-spacing: 0; }
+  .who .name input:focus { border-color: var(--ring); }
+  .slot { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; border: 0; background: rgba(255,255,255,.55); border-radius: 18px; padding: 5px 14px 5px 5px; cursor: pointer; text-align: left; transition: background .15s, box-shadow .15s; }
+  .slot:hover { background: rgba(255,255,255,.85); }
+  .slot .pt { width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, rgba(255,255,255,.95), rgba(255,255,255,0) 70%); }
+  .slot small { display: block; font-size: 11px; color: var(--soft); text-transform: uppercase; letter-spacing: 1px; }
+  .slot b { display: block; font-weight: 500; font-size: 15px; white-space: nowrap; }
+  .slot.on { background: #fff; box-shadow: 0 0 0 2.5px var(--ring), 0 6px 16px rgba(255,111,145,.25); }
+  #coach { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(640px, 92vw); border-radius: 22px; padding: 12px 20px; text-align: center; z-index: 5; }
+  #coachText { font-size: clamp(18px, 2.6vw, 26px); font-weight: 500; line-height: 1.25; }
+  #praise { position: absolute; left: 50%; top: -46px; transform: translateX(-50%) scale(.8); font-size: 26px; font-weight: 600; color: #ff5c8a; text-shadow: 0 2px 10px rgba(255,255,255,.95); opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; white-space: nowrap; }
+  #praise.show { opacity: 1; transform: translateX(-50%) scale(1); }
+  .bar { height: 5px; border-radius: 3px; background: rgba(38,50,68,.12); margin-top: 9px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+  #btnAgain { margin-top: 10px; font-size: 17px; padding: 8px 24px; }
+  .tag { position: fixed; transform: translate(-50%, 0); padding: 4px 13px; border-radius: 999px; font-size: 15px; font-weight: 500; z-index: 4; pointer-events: none; white-space: nowrap; }
   .go { border: 0; background: var(--accent); color: #fff; font-size: 20px; font-weight: 600; padding: 11px 30px; border-radius: 999px; cursor: pointer; box-shadow: 0 8px 22px rgba(255,111,145,.4); transition: transform .15s; }
   .go:hover { transform: translateY(-1px) scale(1.02); }
   .go:disabled { opacity: .6; }
@@ -58,7 +76,7 @@
   #previewBox canvas { width: 100%; display: block; }
   body.clean #status, body.clean #btnSettings { opacity: 0; }
   body.clean #btnSettings:hover { opacity: 1; }
-  @media (max-height: 560px) { .panel { padding: 14px 18px 10px; } .panel h1 { font-size: 23px; } .panel h2 { margin: 9px 0 6px; } .char .pt { max-width: 44px; } }
+  
 </style>
 <script type="importmap">
 { "imports": {
@@ -74,12 +92,20 @@
 <div id="status" class="glass"><span id="dot"></span><span id="statusText">Szia!</span></div>
 <button id="btnSettings" class="glass" title="Beállítások"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 <div id="previewBox"><canvas id="preview"></canvas></div>
+<div class="tag glass" id="tagMe" hidden></div>
+<div class="tag glass" id="tagTeacher" hidden></div>
+<div id="coach" class="glass" hidden><div id="praise"></div><div id="coachText"></div><div class="bar"><i id="coachBar"></i></div><button class="go" id="btnAgain" hidden>Még egyszer ▶</button></div>
 
 <div class="overlay" id="setup">
   <div class="panel glass">
     <h1>Mozogjunk együtt!</h1>
-    <p class="lead">Ülj le kényelmesen a kamera elé. A kis barátod mindent utánoz, amit csinálsz, mint egy tükörkép.</p>
-    <h2>Kivel tornázol ma?</h2>
+    <p class="lead">Ülj le kényelmesen a kamera elé, és tornázz együtt a tanároddal!</p>
+    <div class="who">
+      <label class="name">A neved<input id="userName" maxlength="18" placeholder="pl. Marika" autocomplete="off" spellcheck="false"></label>
+      <button class="slot on" data-slot="me"><img class="pt" alt=""><span><small>Te</small><b id="slotMe"></b></span></button>
+      <button class="slot" data-slot="teacher"><img class="pt" alt=""><span><small>Tanár</small><b id="slotTeacher"></b></span></button>
+    </div>
+    <h2 id="pickTitle">Melyik figura legyél te?</h2>
     <div class="chars" id="chars"></div>
     <h2>Évszak</h2>
     <div class="chips" id="seasons"></div>
@@ -92,7 +118,7 @@
     </div>
     <div class="opts">
       <label><input type="checkbox" id="optPreview"> Kamerakép a sarokban</label>
-      <label><input type="checkbox" id="optSound" checked> Csilingelés</label>
+      <label><input type="checkbox" id="optSound" checked> Hangok</label>
     </div>
     <div class="foot"><button class="go" id="btnStart">Kezdjük! ▶</button><div id="msg"></div></div>
   </div>
@@ -171,9 +197,10 @@ function paintGround(a, b) {
   for (let i = 0; i < pos.count; i++) { t.copy(c1).lerp(c2, 0.5 + 0.5 * Math.sin(pos.getX(i) * 0.8 + pos.getZ(i) * 0.6)); col.setXYZ(i, t.r, t.g, t.b); }
   col.needsUpdate = true;
 }
-// tree stump to sit on
-{
-  const st = new THREE.Group();
+// tree stumps to sit on: you on the right, the teacher on the left
+const SEATS = { me: 0.98, teacher: -0.98 };
+for (const x of Object.values(SEATS)) {
+  const st = new THREE.Group(); st.position.x = x;
   st.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, 0.45, 20), std(0x8d5f3e)), 0, 0.225, 0));
   st.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.02, 20), std(0xe2c08d)), 0, 0.455, 0));
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.012, 6, 24), std(0xc49a68));
@@ -361,10 +388,10 @@ function setSeason(id) {
     scatter(g, 160, (i) => { const m = new THREE.Mesh(lg, lm[i % lm.length]); m.rotation.x = -Math.PI / 2; m.scale.set(1, 0.6, 1); m.position.y = 0.012; return m; });
   }
   if (P.xmas) {
-    christmasTree(g, 2.0, -1.6, 0.85); snowman(g, -2.0, -1.2, 0.8);
+    christmasTree(g, 2.5, -1.9, 0.85); snowman(g, -2.6, -1.5, 0.8);
     const snow = std(0xffffff, 0.8), mg = new THREE.SphereGeometry(0.3, 14, 10);
     scatter(g, 26, () => { const m = new THREE.Mesh(mg, snow); m.scale.set(1 + Math.random(), 0.25, 1 + Math.random()); return m; });
-    const cap = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.04, 8, 28), snow); cap.rotation.x = Math.PI / 2; cap.position.y = 0.465; g.add(cap);
+    for (const x of Object.values(SEATS)) { const cap = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.04, 8, 28), snow); cap.rotation.x = Math.PI / 2; cap.position.set(x, 0.465, 0); g.add(cap); }
   }
   if (P.fall) makeFallers(g, P.fall);
   if (P.butterflies) makeButterflies(g);
@@ -434,7 +461,7 @@ function makeAnimal(id) {
     nose: new THREE.MeshStandardMaterial({ color: P.nose ?? 0x222222, roughness: id === "reindeer" ? 0.15 : 0.35, emissive: id === "reindeer" ? 0x7a0000 : 0x000000 }),
   };
   const root = new THREE.Group();
-  const A = { root, id, blink: [], ears: [], tail: null, wag: id === "vizsla" ? 6 : 1.4, t0: Math.random() * 10 };
+  const A = { root, id, hc: { yaw: 0, pitch: 0, roll: 0 }, hg: { yaw: 0, pitch: 0, roll: 0 }, blink: [], ears: [], tail: null, wag: id === "vizsla" ? 6 : 1.4, t0: Math.random() * 10 };
 
   // body
   const body = new THREE.Group(); body.position.y = 0.47; root.add(body); A.body = body;
@@ -674,7 +701,6 @@ function aim(seg, from, dir) {
 }
 const tmpV = new THREE.Vector3();
 function blendDir(rest, v, w) { return v ? tmpV.copy(rest).lerp(v, w).normalize().clone() : rest.clone(); }
-const headCur = { yaw: 0, pitch: 0, roll: 0 }, headGoal = { yaw: 0, pitch: 0, roll: 0 };
 
 const filt = [], segRef = {};
 let clock = 0;
@@ -712,7 +738,7 @@ function pushFrame(frame) {
   const ls = kp(5), rs = kp(6);
   if (!ls || !rs) {
     if (clock - Math.max(animal.arms.l.seen, animal.arms.r.seen) > S.holdSeconds) {
-      animal.arms.l.gw = animal.arms.r.gw = 0; Object.assign(headGoal, { yaw: 0, pitch: 0, roll: 0 });
+      animal.arms.l.gw = animal.arms.r.gw = 0; Object.assign(animal.hg, { yaw: 0, pitch: 0, roll: 0 });
     }
     for (const s of ["l", "r"]) if (clock - animal.legs[s].seen > S.holdSeconds) animal.legs[s].gw = 0;
     return;
@@ -726,12 +752,12 @@ function pushFrame(frame) {
   if (n && lear && rear) {
     const midX = (lear.x + rear.x) / 2, midY = (lear.y + rear.y) / 2, ed = Math.max(Math.abs(lear.x - rear.x), 1e-4);
     const t = (n.x - midX) / ed;
-    headGoal.yaw = clamp((S.mirror ? -t : t) * 90, 45);
-    headGoal.pitch = clamp(((n.y - midY) / ed - S.neutralPitch) * 60, 25);
+    animal.hg.yaw = clamp((S.mirror ? -t : t) * 90, 45);
+    animal.hg.pitch = clamp(((n.y - midY) / ed - S.neutralPitch) * 60, 25);
   }
   if (le && re) {
     const r = Math.atan2(le.y - re.y, le.x - re.x) * 180 / Math.PI;
-    headGoal.roll = clamp(S.mirror ? r : -r, 30);
+    animal.hg.roll = clamp(S.mirror ? r : -r, 30);
   }
 }
 // compatible with the Spark PoseBridge entry point
@@ -760,7 +786,7 @@ function applyRig(A, k) {
     const knee = aim(L.th, L.hip, REST.thigh);
     aim(L.sh, knee, blendDir(REST.shin, L.cur, L.w));
   }
-  for (const key of ["yaw", "pitch", "roll"]) headCur[key] += (headGoal[key] - headCur[key]) * k;
+  for (const key of ["yaw", "pitch", "roll"]) A.hc[key] += (A.hg[key] - A.hc[key]) * k;
 }
 
 
@@ -768,7 +794,7 @@ function applyRig(A, k) {
 function idle(A, t) {
   const tt = t + A.t0, d = Math.PI / 180;
   A.body.scale.set(1 + Math.sin(tt * 1.6) * 0.008, 1 + Math.sin(tt * 1.6) * 0.016, 1);
-  A.head.rotation.set(headCur.pitch * d + Math.sin(tt * 0.9) * 0.02, headCur.yaw * d, headCur.roll * d + Math.sin(tt * 0.7) * 0.025, "YXZ");
+  A.head.rotation.set(A.hc.pitch * d + Math.sin(tt * 0.9) * 0.02, A.hc.yaw * d, A.hc.roll * d + Math.sin(tt * 0.7) * 0.025, "YXZ");
   const bp = tt % 4.2, bl = bp < 0.14 ? Math.max(0.08, Math.abs(bp - 0.07) / 0.07) : 1;
   for (const e of A.blink) e.scale.y = bl;
   for (const [i, e] of A.ears.entries()) {
@@ -834,11 +860,44 @@ function rewards(A, dt) {
 // ---------------------------------------------------------------- character + season choice
 const animals = {};
 let animal = null;
-function syncSnowman() { const m = scene.getObjectByName("sceneSnowman"); if (m) m.visible = !(animal && animal === animals.snowman); }
+const teachers = {};
+let teacher = null, pickSlot = "me";
+function syncSnowman() { const m = scene.getObjectByName("sceneSnowman"); if (m) m.visible = animal?.id !== "snowman" && teacher?.id !== "snowman"; }
+function seat(A, who) { A.root.position.x = SEATS[who]; A.root.rotation.y = who === "me" ? -0.1 : 0.1; return A; }
 function getAnimal(id) {
-  if (!animals[id]) { const A = animals[id] = makeAnimal(id); applyRig(A, 1); A.root.visible = false; scene.add(A.root); }
+  if (!animals[id]) { const A = animals[id] = seat(makeAnimal(id), "me"); applyRig(A, 1); A.root.visible = false; scene.add(A.root); }
   return animals[id];
 }
+function chooseTeacher(id) {
+  if (!PAL[id]) id = "bunny";
+  if (!teachers[id]) { const T = teachers[id] = seat(makeAnimal(id), "teacher"); applyRig(T, 1); scene.add(T.root); }
+  for (const k in teachers) teachers[k].root.visible = k === id;
+  const prev = teacher;
+  teacher = teachers[id];
+  if (prev && prev !== teacher) for (const s of ["l", "r"]) Object.assign(teacher.arms[s], { goal: { ...prev.arms[s].goal }, gw: prev.arms[s].gw });
+  store.set("teacher", id); syncSnowman(); markPicker();
+}
+const charName = (id) => CHARS.find((c) => c.id === id)?.name || "";
+function markPicker() {
+  const cur = pickSlot === "me" ? animal?.id : teacher?.id;
+  document.querySelectorAll("[data-animal]").forEach((b) => b.classList.toggle("on", b.dataset.animal === cur));
+  for (const [slot, A, label] of [["me", animal, "slotMe"], ["teacher", teacher, "slotTeacher"]]) {
+    if (!A) continue;
+    $(label).textContent = charName(A.id);
+    const src = document.querySelector(`.char[data-animal="${A.id}"] .pt`)?.src;
+    const img = document.querySelector(`.slot[data-slot="${slot}"] .pt`);
+    if (src && img.src !== src) img.src = src;
+  }
+}
+document.querySelectorAll(".slot").forEach((b) => b.onclick = () => {
+  pickSlot = b.dataset.slot;
+  document.querySelectorAll(".slot").forEach((x) => x.classList.toggle("on", x === b));
+  $("pickTitle").textContent = pickSlot === "me" ? "Melyik figura legyél te?" : "Ki legyen a tanár?";
+  markPicker();
+});
+$("userName").value = store.get("name", "");
+$("userName").oninput = () => store.set("name", $("userName").value.trim());
+const userName = () => $("userName").value.trim();
 function chooseAnimal(id) {
   if (!PAL[id]) id = "fox";
   getAnimal(id);
@@ -849,12 +908,12 @@ function chooseAnimal(id) {
     Object.assign(animal.arms[s], { goal: { ...prev.arms[s].goal }, gw: prev.arms[s].gw, seen: prev.arms[s].seen });
     Object.assign(animal.legs[s], { goal: prev.legs[s].goal, gw: prev.legs[s].gw, seen: prev.legs[s].seen });
   }
-  store.set("animal2", id); syncSnowman();
-  document.querySelectorAll("[data-animal]").forEach((b) => b.classList.toggle("on", b.dataset.animal === id));
+  Object.assign(animal.hg, prev ? prev.hg : {});
+  store.set("animal2", id); syncSnowman(); markPicker();
 }
 for (const a of CHARS) {
   const b = document.createElement("button"); b.className = "char"; b.dataset.animal = a.id; b.title = a.name;
-  b.innerHTML = `<img class="pt" alt=""><span class="nm">${a.name}</span>`; b.onclick = () => chooseAnimal(a.id); $("chars").appendChild(b);
+  b.innerHTML = `<img class="pt" alt=""><span class="nm">${a.name}</span>`; b.onclick = () => (pickSlot === "me" ? chooseAnimal(a.id) : chooseTeacher(a.id)); $("chars").appendChild(b);
 }
 let seasonChoice = params.get("season") || store.get("season", "auto");
 function chooseSeason(choice) {
@@ -869,6 +928,7 @@ for (const [k, label, sw] of [["auto", "Magától", "conic-gradient(#f58fb2,#ffb
 }
 chooseSeason(seasonChoice);
 chooseAnimal(params.get("animal") || store.get("animal2", "fox"));
+chooseTeacher(params.get("teacher") || store.get("teacher", "bunny"));
 // head portraits for the picker, rendered from the real 3D characters
 (() => {
   const c = document.createElement("canvas"); c.width = c.height = 144;
@@ -883,17 +943,152 @@ chooseAnimal(params.get("animal") || store.get("animal2", "fox"));
   const next = () => {
     if (i >= CHARS.length) { r.dispose(); r.forceContextLoss(); return; }
     const id = CHARS[i++].id, A = getAnimal(id), vis = A.root.visible, t = tall[id] || 0;
-    sc.add(A.root); A.root.visible = true;
+    const p0 = A.root.position.clone(), r0 = A.root.rotation.y;
+    sc.add(A.root); A.root.visible = true; A.root.position.set(0, 0, 0); A.root.rotation.y = 0;
     for (const e of A.blink) e.scale.y = 1;
     A.head.rotation.set(0, 0, 0);
     cam.position.set(0, 1.42 + t * 0.12, 2.05 + t * 0.45); cam.lookAt(0, 1.38 + t * 0.14, 0);
     r.render(sc, cam);
     const img = document.querySelector(`.char[data-animal="${id}"] .pt`); if (img) img.src = c.toDataURL();
-    scene.add(A.root); A.root.visible = vis;
+    scene.add(A.root); A.root.visible = vis; A.root.position.copy(p0); A.root.rotation.y = r0;
+    markPicker();
     setTimeout(next, 30);
   };
   setTimeout(next, 100);
 })();
+
+// ---------------------------------------------------------------- the teacher's short seated workout
+// arm directions in the root's space for the character's own left arm; the right arm is the mirror image
+const v3 = (x, y, z) => new THREE.Vector3(x, y, z).normalize();
+const ARM = {
+  up: [v3(0.2, 1, 0.1), v3(0.1, 1, 0.05)],
+  out: [v3(1, 0.05, 0.15), v3(1, 0.1, 0.15)],
+  fwd: [v3(0.12, -0.05, 1), v3(0.05, 0, 1)],
+  open: [v3(0.6, -0.3, 0.75), v3(0.7, 0.2, 0.7)],
+  clap: [v3(0.05, -0.3, 1), v3(-1, 0.1, 0.3)],
+  strong: [v3(1, 0, 0.2), v3(0.1, 1, 0.1)],
+  wave1: [v3(0.9, 0.45, 0.25), v3(0.35, 1, 0.1)],
+  wave2: [v3(0.9, 0.45, 0.25), v3(0.95, 0.7, 0.1)],
+};
+const pose = (l, r, head = [0, 0, 0], target = true, extra = {}) => ({ l, r, head, target, ...extra });
+const RESTP = pose(null, null, [0, 0, 0], false);
+const LESSON = [
+  { text: "Szia{név}! Én leszek a tanárod. Csináld velem, amit én!", dur: 7, period: 0.6, poses: [pose("wave1", null, [0, 0, 8], false), pose("wave2", null, [0, 0, 8], false)] },
+  { text: "Emeljük fel a karunkat, magasra!", dur: 20, period: 3, poses: [RESTP, pose("up", "up")] },
+  { text: "Tárjuk ki a karunkat oldalra, mint egy madár!", dur: 18, period: 3, poses: [RESTP, pose("out", "out")] },
+  { text: "Most az egyik kezünket emeljük fel, aztán a másikat!", dur: 20, period: 2.5, poses: [pose("up", null), RESTP, pose(null, "up"), RESTP] },
+  { text: "Nyújtsuk előre a karunkat!", dur: 16, period: 3, poses: [RESTP, pose("fwd", "fwd")] },
+  { text: "Fordítsuk a fejünket lassan az egyik oldalra, aztán a másikra!", dur: 16, period: 3, poses: [RESTP, pose(null, null, [30, 0, 0]), RESTP, pose(null, null, [-30, 0, 0])] },
+  { text: "Tapsoljunk együtt!", dur: 12, period: 0.75, poses: [pose("open", "open", [0, 0, 0], false), pose("clap", "clap", [0, 0, 0], true, { clap: true })] },
+  { text: "Mutassuk meg, milyen erősek vagyunk!", dur: 14, period: 3, poses: [RESTP, pose("strong", "strong")] },
+  { text: "Billentsük a fejünket oldalra, mint egy kíváncsi madárka!", dur: 14, period: 3, poses: [RESTP, pose(null, null, [0, 0, 18]), RESTP, pose(null, null, [0, 0, -18])] },
+  { text: "Nagyon ügyes voltál{név}! Köszönöm, hogy tornáztál velem.", dur: 7, period: 0.6, poses: [pose("wave1", "wave1", [0, 0, 0], false), pose("wave2", "wave2", [0, 0, 0], false)] },
+];
+const STEP_AT = []; let LESSON_LEN = 0;
+for (const st of LESSON) { STEP_AT.push(LESSON_LEN); LESSON_LEN += st.dur; }
+const mirrorX = (v) => new THREE.Vector3(-v.x, v.y, v.z);
+function armGoal(side, k) { const [u, l] = ARM[k]; return side === "l" ? { u: u.clone(), l: l.clone() } : { u: mirrorX(u), l: mirrorX(l) }; }
+function showPose(T, p) {
+  for (const side of ["l", "r"]) {
+    const a = T.arms[side];
+    if (p[side]) { a.goal = armGoal(side, p[side]); a.gw = 1; } else a.gw = 0;
+  }
+  [T.hg.yaw, T.hg.pitch, T.hg.roll] = p.head;
+}
+// lenient on purpose: one arm is enough, and either side counts for one-arm moves
+function matches(p) {
+  const A = animal;
+  if (p.clap) { const l = A.arms.l, r = A.arms.r; return l.w > 0.4 && r.w > 0.4 && l.hand && r.hand && l.hand.distanceTo(r.hand) < 0.45; }
+  if (p.l || p.r) {
+    for (const side of ["l", "r"]) {
+      const a = A.arms[side], other = side === "l" ? "r" : "l";
+      const k = p[side] || p[other];
+      if (!k || a.w < 0.4 || !a.cur.u || !a.cur.l) continue;
+      const g = armGoal(side, k);
+      if (a.cur.u.dot(g.u) > 0.6 && a.cur.l.dot(g.l) > 0.45) return true;
+    }
+    return false;
+  }
+  if (p.head[0]) return Math.abs(A.hc.yaw) > 10;
+  if (p.head[2]) return Math.abs(A.hc.roll) > 7;
+  return false;
+}
+let huVoice = null;
+if ("speechSynthesis" in window) {
+  const pick = () => { huVoice = speechSynthesis.getVoices().find((v) => /^hu/i.test(v.lang)) || null; };
+  pick(); speechSynthesis.onvoiceschanged = pick;
+}
+function say(text) {
+  if (!soundOn || !huVoice) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.voice = huVoice; u.lang = huVoice.lang; u.rate = 0.92; u.pitch = 1.1;
+  speechSynthesis.speak(u);
+}
+const PRAISE = ["Ügyes!", "Szuper!", "Nagyon jó!", "Így kell!", "Gyönyörű!", "Bravó!"];
+let lesson = null, lessonUsed = false, praiseTID = 0;
+function startLesson() {
+  lesson = { t: -2, step: -1, rep: -1, hit: false, hearts: 0 }; lessonUsed = true;
+  $("coach").hidden = false; $("btnAgain").hidden = true; $("coachText").textContent = "Mindjárt kezdünk…";
+}
+function praise() {
+  lesson.hearts++;
+  const head = animal.root.position.clone().add(new THREE.Vector3(0, 1.45, 0.1));
+  for (let i = 0; i < 3; i++) spawn(head.clone().add(new THREE.Vector3((i - 1) * 0.22, Math.random() * 0.1, 0)), rewardTex.heart);
+  chime();
+  const nm = userName();
+  $("praise").textContent = PRAISE[Math.floor(Math.random() * PRAISE.length)] + (nm && Math.random() < 0.3 ? ` ${nm}!` : "");
+  $("praise").classList.add("show"); clearTimeout(praiseTID); praiseTID = setTimeout(() => $("praise").classList.remove("show"), 1300);
+}
+function finishLesson() {
+  const h = lesson.hearts; lesson = null; showPose(teacher, RESTP);
+  $("coachText").textContent = h ? `Kész is vagyunk! Ma ${h} szívecskét gyűjtöttél.` : "Kész is vagyunk! Holnap is tornázunk?";
+  $("coachBar").style.width = "100%"; $("btnAgain").hidden = false;
+}
+function updateLesson(dt) {
+  if (!lesson || !$("setup").classList.contains("hidden")) return;
+  if (!demo && (!landmarker || video.readyState < 2)) return;   // wait for the camera picture
+  lesson.t += dt;
+  if (lesson.t < 0) return;
+  if (lesson.t >= LESSON_LEN) return finishLesson();
+  let i = 0; while (i + 1 < LESSON.length && STEP_AT[i + 1] <= lesson.t) i++;
+  const st = LESSON[i], local = lesson.t - STEP_AT[i];
+  if (i !== lesson.step) {
+    lesson.step = i; lesson.rep = -1;
+    const nm = userName(), text = st.text.replace("{név}", nm ? ", " + nm : "");
+    $("coachText").textContent = text; say(text);
+  }
+  const rep = Math.floor(local / st.period), p = st.poses[rep % st.poses.length];
+  if (rep !== lesson.rep) { lesson.rep = rep; lesson.hit = false; showPose(teacher, p); }
+  if (p.target && !lesson.hit && local - rep * st.period > Math.min(0.5, st.period * 0.4) && matches(p)) { lesson.hit = true; praise(); }
+  $("coachBar").style.width = (lesson.t / LESSON_LEN * 100).toFixed(1) + "%";
+}
+// without a camera the player's figure simply follows the teacher, like a demo
+function followTeacher() {
+  for (const s of ["l", "r"]) {
+    const a = animal.arms[s], t = teacher.arms[s];
+    if (t.gw) { a.goal = { u: t.goal.u.clone(), l: t.goal.l.clone() }; a.seen = clock; }
+    a.gw = t.gw;
+  }
+  Object.assign(animal.hg, teacher.hg);
+}
+$("btnAgain").onclick = () => { if (!audioCtx) try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch {} startLesson(); };
+const tagV = new THREE.Vector3();
+function placeTag(el, A, text) {
+  const show = A && A.root.visible && $("setup").classList.contains("hidden");
+  el.hidden = !show; if (!show) return;
+  if (el.textContent !== text) el.textContent = text;
+  tagV.set(A.root.position.x, 0.02, 0.48).project(camera);
+  el.style.left = ((tagV.x + 1) / 2 * innerWidth).toFixed(0) + "px"; el.style.top = ((1 - tagV.y) / 2 * innerHeight).toFixed(0) + "px";
+}
+// the settings panel always fits the window, no scroll bar
+const panelEl = document.querySelector(".panel");
+function fitPanel() {
+  panelEl.style.transform = "none";
+  const k = Math.min(1, (innerHeight - 16) / panelEl.offsetHeight, (innerWidth - 12) / panelEl.offsetWidth);
+  panelEl.style.transform = k < 1 ? `scale(${k.toFixed(3)})` : "none";
+}
+addEventListener("resize", fitPanel);
+if ("ResizeObserver" in window) new ResizeObserver(fitPanel).observe(panelEl);
 
 // ---------------------------------------------------------------- cameras
 const video = $("video");
@@ -1125,7 +1320,7 @@ $("optPreview").checked = store.get("preview", false);
 $("optSound").checked = soundOn;
 const applyOpts = () => { $("previewBox").style.display = $("optPreview").checked && !demo ? "block" : "none"; soundOn = $("optSound").checked; store.set("preview", $("optPreview").checked); store.set("sound", soundOn); };
 $("optPreview").onchange = applyOpts; $("optSound").onchange = applyOpts;
-$("btnSettings").onclick = () => { $("setup").classList.remove("hidden"); $("btnStart").textContent = running ? "Kész ✓" : "Kezdjük! ▶"; };
+$("btnSettings").onclick = () => { $("setup").classList.remove("hidden"); fitPanel(); window.speechSynthesis?.cancel(); $("btnStart").textContent = running ? "Kész ✓" : "Kezdjük! ▶"; };
 addEventListener("keydown", (e) => {
   if (e.target.tagName === "INPUT") return;
   if (e.key === "h" || e.key === "H") document.body.classList.toggle("clean");
@@ -1148,6 +1343,7 @@ $("btnStart").onclick = async () => {
     running = camSel;
     $("setup").classList.add("hidden");
     applyOpts();
+    startLesson();
   } catch (e) {
     $("msg").textContent = e && e.name === "NotAllowedError" ? "A böngésző nem engedte a kamerát. Kattints a címsorban a kamera jelre, és engedélyezd." : (e.message || String(e));
   }
@@ -1155,7 +1351,7 @@ $("btnStart").onclick = async () => {
 };
 // test hooks: ?video=URL plays a file, ?demo=1 runs the demo poses
 if (params.get("video")) { $("setup").classList.add("hidden"); running = "video"; loadModel().then(() => startFile(params.get("video"))); }
-else if (params.get("demo")) { demo = true; running = "demo"; $("setup").classList.add("hidden"); }
+else if (params.get("demo")) { demo = true; running = "demo"; $("setup").classList.add("hidden"); if (params.get("lesson")) { startLesson(); lesson.t = Number(params.get("lesson")); } }
 
 setInterval(() => {
   if (demo) setStatus("Bemutató – így mozog a kis barátod", "#6aa85a");
@@ -1188,10 +1384,15 @@ let prev = performance.now(), slowTime = 0, renderAvg = 16;
 renderer.setAnimationLoop(() => {
   const now = performance.now();
   const dt = Math.min(Math.max((now - prev) / 1000, 0), 0.1); prev = now; clock += dt;
-  if (demo) demoFrame(clock); else detect(now);
+  updateLesson(dt);
+  if (demo && lessonUsed && !(lesson && lesson.t < 0)) followTeacher(); else if (demo) demoFrame(clock); else detect(now);
   applyRig(animal, 1 - Math.exp(-S.follow * dt));
   idle(animal, clock);
+  applyRig(teacher, 1 - Math.exp(-3.2 * dt));
+  idle(teacher, clock);
   rewards(animal, dt);
+  placeTag($("tagMe"), animal, userName() || "Te");
+  placeTag($("tagTeacher"), teacher, charName(teacher.id) + " tanár");
   updateFallers(dt, clock);
   for (const b of butterflies) {
     const u = b.userData, t = clock * u.sp + u.phase;
