@@ -142,9 +142,13 @@
   .prof .col .foot { margin-top: 18px; } .prof .albumrow { margin-top: 16px; }
   #btnTechBack { display: none !important; } .prof.closed .cols { grid-template-columns: 1fr; } .prof.closed .side { display: none; }
   #sideTog svg { transition: transform .25s; } .prof.closed #sideTog svg { transform: rotate(180deg); }
-  .shots { max-height: 62vh; overflow-y: auto; padding: 4px; margin-top: 8px; }
+  .shots { max-height: 62vh; min-height: min(340px, 62vh); overflow-y: auto; padding: 4px; margin-top: 8px; }
   .shots h2 { margin: 14px 0 2px; font-size: 20px; } .shots h2:first-child { margin-top: 0; }
   .shots p { margin: 0 0 10px; color: var(--soft); }
+  .pager { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 10px; } .pager[hidden] { display: none; }
+  .pg { width: 46px; height: 46px; border-radius: 50%; border: 0; background: rgba(255,255,255,.75); color: var(--ink); display: grid; place-items: center; cursor: pointer; padding: 0; }
+  .pg svg { width: 24px; height: 24px; stroke: currentColor; } .pg:disabled { opacity: .3; cursor: default; }
+  #pgDots { display: flex; gap: 7px; } #pgDots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(38,50,68,.2); } #pgDots i.on { background: var(--accent); }
   .shots .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
   .shots button { border: 0; padding: 6px 6px 4px; background: #fff; border-radius: 6px; box-shadow: 0 4px 14px rgba(20,35,60,.18); cursor: pointer; font: inherit; color: var(--soft); font-size: 14px; }
   .shots button:focus-visible, .shots button:hover { outline: 3px solid var(--accent); }
@@ -214,6 +218,7 @@
     <button class="iconbtn l" id="albumBack"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h1 data-t="album"></h1>
     <div class="shots" id="shots"></div>
+    <div class="pager" id="pager"><button class="pg" id="pgPrev"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span id="pgDots"></span><button class="pg" id="pgNext"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
   </div>
 </div>
 <div class="overlay" id="setup">
@@ -1551,19 +1556,38 @@ function monthNote(ym, log, days) {
   if (lang === "en") return `This month we exercised together on ${n} ${n === 1 ? "day" : "days"}.` + (best ? ` What went best: ${best}.` : "");
   return `Ebben a hónapban ${n} napot tornáztunk együtt.` + (best ? ` A legjobban ${/^[aáeéiíoóöőuúüű„]/i.test(best) ? "az" : "a"} ${best} ment.` : "");
 }
-function fillAlbum() {
+const ALBUM_PER_PAGE = 8;
+let albumPage = 0;
+function fillAlbum(page = 0) {
+  albumPage = page;
   const box = $("shots"), album = store.get("album", []).slice().reverse(), log = store.get("moveLog", {});
   const days = [...new Set([...store.get("gardenDays", []), ...Object.keys(log)])];
   const local = (iso) => new Date(iso).toLocaleDateString("sv");
   const months = [...new Set([...album.map((a) => local(a.d).slice(0, 7)), ...days.map((d) => d.slice(0, 7))])].sort().reverse();
-  box.innerHTML = "";
+  box.innerHTML = ""; $("pager").hidden = true;
   if (!months.length) { box.innerHTML = `<div class="empty">${t("albumEmpty")}</div>`; return; }
+  const pages = [[]];
   for (const ym of months) {
+    const shots = album.filter((a) => local(a.d).startsWith(ym));
+    if (!shots.length) { pages.at(-1).push({ ym, shots }); continue; }
+    for (let i = 0; i < shots.length;) {
+      let cur = pages.at(-1), used = cur.reduce((n, m) => n + m.shots.length, 0);
+      if (used >= ALBUM_PER_PAGE) { pages.push((cur = [])); used = 0; }
+      const take = shots.slice(i, i + ALBUM_PER_PAGE - used); cur.push({ ym, shots: take, more: i > 0 }); i += take.length;
+    }
+  }
+  albumPage = Math.max(0, Math.min(pages.length - 1, page));
+  if (pages.length > 1) {
+    $("pager").hidden = false; $("pgPrev").disabled = albumPage === 0; $("pgNext").disabled = albumPage === pages.length - 1;
+    $("pgDots").innerHTML = pages.map((_, i) => `<i class="${i === albumPage ? "on" : ""}"></i>`).join("");
+  }
+  box.scrollTop = 0;
+  for (const { ym, shots, more } of pages[albumPage]) {
     const h = document.createElement("h2"), note = document.createElement("p"), grid = document.createElement("div");
     h.textContent = new Date(ym + "-15").toLocaleDateString(lang === "en" ? "en-GB" : "hu-HU", { year: "numeric", month: "long" });
     note.textContent = monthNote(ym, log, days); grid.className = "grid";
-    box.append(h); if (note.textContent) box.append(note); box.append(grid);
-    for (const a of album.filter((a) => local(a.d).startsWith(ym))) {
+    box.append(h); if (note.textContent && !more) box.append(note); box.append(grid);
+    for (const a of shots) {
       const b = document.createElement("button"); b.innerHTML = `<img alt=""><span></span>`;
       b.querySelector("img").src = a.img; b.querySelector("span").textContent = dateLabel(a.d);
       b.onclick = () => { $("albumBig").querySelector("img").src = a.img; $("albumBig").hidden = false; };
@@ -1896,6 +1920,7 @@ setSide(store.get("sideOpen", false)); $("sideTog").onclick = () => setSide(!sto
 $("btnAlbum").onclick = () => showScreen("album");
 $("albumBack").onclick = () => showScreen("profile");
 $("albumBig").onclick = () => { $("albumBig").hidden = true; };
+$("pgPrev").onclick = () => fillAlbum(albumPage - 1); $("pgNext").onclick = () => fillAlbum(albumPage + 1);
 $("btnTechBack").onclick = $("btnNext").onclick = () => { store.set("profileDone", true); applyOpts(); showScreen("setup"); };
 function chips(box, items, cur, pick) {
   $(box).innerHTML = "";
