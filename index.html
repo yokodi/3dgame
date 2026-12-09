@@ -71,9 +71,8 @@
   .slot b { display: block; font-weight: 600; font-size: 16px; white-space: nowrap; }
   .slot.on { background: #fff; box-shadow: 0 0 0 2.5px var(--ring), 0 6px 16px rgba(255,111,145,.25); }
   #coach { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(420px, 70vw); border-radius: 18px; padding: 8px 14px; text-align: center; z-index: 5; }
-  #bubble { position: fixed; z-index: 4; max-width: min(340px, 40vw); background: #fff; color: var(--ink); border-radius: 22px; padding: 10px 16px; font-size: clamp(16px, 2vw, 21px); font-weight: 500; line-height: 1.25; text-align: center; box-shadow: 0 8px 24px rgba(30,45,70,.18); transform: translate(-50%, -100%) scale(.9); opacity: 0; transition: opacity .35s, transform .35s; pointer-events: none; }
-  #bubble::after { content: ""; position: absolute; left: 50%; bottom: -9px; margin-left: -10px; border: 10px solid transparent; border-bottom: 0; border-top-color: #fff; }
-  #bubble.show { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+  #bubble { position: fixed; z-index: 4; left: 50%; top: 14px; max-width: min(760px, calc(100vw - 340px)); min-width: 200px; background: rgba(255,255,255,.92); color: var(--ink); border-radius: 26px; padding: 12px 26px; font-size: clamp(22px, 3.2vw, 36px); font-weight: 500; line-height: 1.2; text-align: center; box-shadow: 0 8px 28px rgba(30,45,70,.18); transform: translate(-50%, -8px); opacity: 0; transition: opacity .35s, transform .35s; pointer-events: none; }
+  #bubble.show { opacity: 1; transform: translate(-50%, 0); }
   #bubble.praise { color: #e2557c; }
   .bar { height: 6px; border-radius: 3px; background: rgba(38,50,68,.12); overflow: hidden; }
   .bar i { display: block; height: 100%; width: 0; background: var(--accent); }
@@ -256,14 +255,14 @@ function paintGround(a, b) {
   col.needsUpdate = true;
 }
 // tree stumps to sit on: you on the right, the teacher on the left
-const SEATS = { me: 0.98, teacher: -0.98 };
+const SEATS = { me: 0.98, teacher: -0.98 }, STUMPS = [], stumpCaps = [];
 for (const x of Object.values(SEATS)) {
   const st = new THREE.Group(); st.position.x = x;
   st.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, 0.45, 20), std(0x8d5f3e)), 0, 0.225, 0));
   st.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.02, 20), std(0xe2c08d)), 0, 0.455, 0));
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.012, 6, 24), std(0xc49a68));
   ring.rotation.x = Math.PI / 2; ring.position.y = 0.468; st.add(ring);
-  scene.add(shadowAll(st));
+  scene.add(shadowAll(st)); STUMPS.push(st);
 }
 
 // ---------------------------------------------------------------- seasons
@@ -428,6 +427,7 @@ function setSeason(id) {
   seasonId = id;
   if (seasonGroup) { scene.remove(seasonGroup); seasonGroup.traverse((o) => { o.geometry?.dispose(); if (o.material) { o.material.map?.dispose(); o.material.dispose(); } }); }
   fallers = null; butterflies.length = 0; twinkles.length = 0;
+  for (const c of stumpCaps) { c.parent?.remove(c); c.geometry.dispose(); } stumpCaps.length = 0;
   const g = seasonGroup = new THREE.Group(); scene.add(g);
   skyMat.uniforms.top.value.set(P.sky[0]); skyMat.uniforms.bottom.value.set(P.sky[1]);
   scene.fog.color.set(P.fog); hemi.color.set(P.hemi[0]); hemi.groundColor.set(P.hemi[1]); sun.color.set(P.sun); sun.intensity = P.sunI;
@@ -449,7 +449,7 @@ function setSeason(id) {
     christmasTree(g, 2.5, -1.9, 0.85); snowman(g, -2.6, -1.5, 0.8);
     const snow = std(0xffffff, 0.8), mg = new THREE.SphereGeometry(0.3, 14, 10);
     scatter(g, 26, () => { const m = new THREE.Mesh(mg, snow); m.scale.set(1 + Math.random(), 0.25, 1 + Math.random()); return m; });
-    for (const x of Object.values(SEATS)) { const cap = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.04, 8, 28), snow); cap.rotation.x = Math.PI / 2; cap.position.set(x, 0.465, 0); g.add(cap); }
+    for (const st of STUMPS) { const cap = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.04, 8, 28), snow); cap.rotation.x = Math.PI / 2; cap.position.y = 0.465; st.add(cap); stumpCaps.push(cap); }
   }
   if (P.fall) makeFallers(g, P.fall);
   if (P.butterflies) makeButterflies(g);
@@ -737,7 +737,7 @@ function makeAnimal(id) {
     sh.add(mesh(sph(0.088, 14), M.leg));
     A.legs[side] = { hip, th, sh, cur: null, goal: null, w: 0, gw: 0, seen: -100 };
   }
-  A.standY = 0.455 - (0.56 - (shortLegs ? 0.26 + 0.14 : 0.32 + 0.23) - 0.06);   // feet on the stump top
+  A.standY = -(0.56 - (shortLegs ? 0.26 + 0.14 : 0.32 + 0.23) - 0.06);   // feet on the ground
   shadowAll(root);
   root.traverse((c) => { if (c.isMesh && c.material === blushMat) c.castShadow = false; });
   return A;
@@ -1193,9 +1193,6 @@ function placeBubble() {
   if (uiOpen()) { b.style.visibility = "hidden"; return; }
   b.style.visibility = "";
   if (bubblePraiseUntil && clock > bubblePraiseUntil) { bubblePraiseUntil = 0; bubble(bubbleText); }
-  const T = teacher, tall = { bunny: 0.25, reindeer: 0.2, santa: 0.15, mrsclaus: 0.15, snowman: 0.2 }[T.id] || 0;
-  bubV.set(T.root.position.x, T.root.position.y + 1.72 + tall, 0).project(camera);
-  b.style.left = Math.max(120, (bubV.x + 1) / 2 * innerWidth).toFixed(0) + "px"; b.style.top = Math.max(70, (1 - bubV.y) / 2 * innerHeight).toFixed(0) + "px";
 }
 // the settings panel always fits the window, no scroll bar
 function fitPanel() {
@@ -1519,7 +1516,7 @@ setInterval(() => {
 // ---------------------------------------------------------------- loop
 function resize() { renderer.setSize(innerWidth, innerHeight, false); canvas.style.width = innerWidth + "px"; canvas.style.height = innerHeight + "px"; camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < 1 ? 52 : 36; camera.updateProjectionMatrix(); }
 addEventListener("resize", resize); resize();
-let prev = performance.now(), slowTime = 0, renderAvg = 16;
+let stumpSink = 0, prev = performance.now(), slowTime = 0, renderAvg = 16;
 renderer.setAnimationLoop(() => {
   const now = performance.now();
   const dt = Math.min(Math.max((now - prev) / 1000, 0), 0.1); prev = now; clock += dt;
@@ -1534,6 +1531,8 @@ renderer.setAnimationLoop(() => {
   placeTag($("tagTeacher"), teacher, charName(teacher.id));
   placeBubble();
   updateFallers(dt, clock);
+  stumpSink += ((standing ? 1 : 0) - stumpSink) * Math.min(1, dt * 2.5);
+  for (const st of STUMPS) { st.position.y = -0.5 * stumpSink; st.visible = stumpSink < 0.97; }
   for (const b of butterflies) {
     const u = b.userData, t = clock * u.sp + u.phase;
     b.position.set(Math.cos(t) * u.r, u.h + Math.sin(t * 2.3) * 0.25, Math.sin(t) * u.r * 0.6 - 0.8);
