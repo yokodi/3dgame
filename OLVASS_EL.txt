@@ -21,8 +21,8 @@ api:
 FRISSÍTÉSKOR: csak a www/jatek.html fájlt kell kicserélni.
 
 A JÁTÉKBAN
-  - Válassz egy kis barátot (13 figura közül).
-  - Évszak: a „Mindig a mostani” magától a naptárhoz igazodik. Télen karácsonyi.
+  - Válassz egy kis barátot (14 figura közül).
+  - Évszak: a „Magától” magától a naptárhoz igazodik. Télen karácsonyi.
   - Kamera: „+ Új kamera” gombbal több kamerát is elmenthetsz névvel. Az ✕ törli.
     Kamera címe pl.: rtsp://192.168.0.122:8554/cam
   - Kezdjük! ▶
