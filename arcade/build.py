@@ -27,6 +27,20 @@ rep('<script type="importmap">', '<script>window.ARCADE = true;\ntry { window.lo
 for u in ("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm",
           "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task"):
     rep(u, "")
+import re
+# camera-free build: no webcam, network camera (WebRTC/go2rtc) or pose model code at all
+for fn, stub in (("startWebcam", "async function startWebcam() { throw new Error(\"no camera\"); }"),
+                 ("whepCandidates", "function whepCandidates() { return []; }"),
+                 ("whep", "async function whep() { throw new Error(\"no camera\"); }"),
+                 ("go2rtcBase", "function go2rtcBase() { return null; }"),
+                 ("startPlayer", "async function startPlayer() { throw new Error(\"no camera\"); }"),
+                 ("loadModel", "async function loadModel() { throw new Error(\"no camera\"); }")):
+    m = re.search(r"\n(async )?function " + fn + r"\(.*?\n}\n", s, re.S)
+    assert m, fn
+    s = s[:m.start()] + "\n" + stub + "\n" + s[m.end():]
+rep('fetch("/api/streams")', "Promise.resolve(null)")
+for bad in ("/api/webrtc", "fetch(", "RTCPeerConnection", "getUserMedia(", "VideoRTC", "application/sdp", "PoseLandmarker"):
+    assert bad not in s, bad
 (dist / "index.html").write_text(s)
 
 for d in ("hang", "matrica"):
