@@ -22,9 +22,20 @@
   .glass { background: var(--glass); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); border: 1px solid var(--line); box-shadow: 0 10px 40px rgba(30, 45, 70, .16); }
 
   .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10; background: radial-gradient(ellipse at center, rgba(255,255,255,.05), rgba(20,35,60,.25)); }
-  .overlay.hidden { display: none; }
+  .overlay { transition: opacity .4s ease, transform .45s ease, visibility .45s; }
+  .overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; transform: translateX(16vw); }
+  .overlay.hidden.left { transform: translateX(-16vw); }
   .panel { position: relative; width: min(560px, 96vw); border-radius: 26px; padding: 18px 22px 16px; transform-origin: center; }
-  .prof h1 { padding-right: 110px; }
+  .prof, .tech { text-align: center; }
+  .prof h1, .tech h1 { padding: 0 52px; }
+  .prof .who { justify-content: center; }
+  .prof .who .name { flex: 0 1 260px; align-items: center; }
+  .prof .who .name input { width: 100%; box-sizing: border-box; text-align: center; }
+  .prof .chips, .tech .chips, .prof .foot, .tech .foot, .tech .opts { justify-content: center; }
+  .iconbtn { position: absolute; top: 14px; width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(255,255,255,.6); color: var(--soft); display: grid; place-items: center; cursor: pointer; padding: 0; }
+  .iconbtn:hover { background: rgba(255,255,255,.95); color: var(--ink); }
+  .iconbtn svg { width: 22px; height: 22px; stroke: currentColor; }
+  .iconbtn.r { right: 14px; } .iconbtn.l { left: 14px; }
   .textlink { margin-left: auto; border: 0; background: none; color: var(--soft); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 6px 4px; }
   .textlink:hover { color: var(--ink); }
   #btnTechDone::after { display: none; }
@@ -128,19 +139,22 @@
 
 <div class="overlay hidden" id="profile">
   <div class="panel glass prof">
-    <div class="langsw" id="langs"></div>
+    <button class="iconbtn r" id="btnTech"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     <h1 data-t="profileTitle"></h1>
     <div class="who"><label class="name"><span data-t="name"></span><input id="userName" maxlength="18" autocomplete="off" spellcheck="false"></label></div>
     <h2 data-t="meQ"></h2>
     <div class="chars small" id="charsMe"></div>
     <h2 data-t="season"></h2>
     <div class="chips" id="seasons"></div>
-    <div class="foot"><button class="go" id="btnNext" data-t="next"></button><button class="textlink" id="btnTech" data-t="tech"></button></div>
+    <div class="foot"><button class="go" id="btnNext" data-t="next"></button></div>
   </div>
 </div>
 <div class="overlay hidden" id="tech">
-  <div class="panel glass">
+  <div class="panel glass tech">
+    <button class="iconbtn l" id="btnTechBack"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h1 data-t="tech"></h1>
+    <h2 data-t="lang"></h2>
+    <div class="chips" id="langs"></div>
     <h2 data-t="workout"></h2>
     <div class="chips" id="auds"></div>
     <h2 data-t="camera"></h2>
@@ -181,7 +195,7 @@ const I18N = {
   hu: {
     profileTitle: "Szia! Ismerkedjünk meg", profileLead: "Ezt csak egyszer kell beállítani, a játék megjegyzi.", name: "Hogy hívnak?", namePh: "",
     lang: "Nyelv", audience: "Kinek szól?", senior: "Nyugodt torna", student: "Frissítő szünet", meQ: "Melyik figurát választod?", season: "Évszak", camera: "Kamera",
-    preview: "Kamerakép a sarokban", sound: "Hangok", next: "Tovább", settings: "Profil", tech: "Beállítások", workout: "Torna", ok: "Kész", hi: "Szia!", hiName: "Szia, {n}!",
+    preview: "Kamerakép a sarokban", sound: "Hangok", next: "Tovább", settings: "Profil", tech: "Beállítások", workout: "Torna", back: "Vissza", ok: "Kész", hi: "Szia!", hiName: "Szia, {n}!",
     dailyQ: "Kivel szeretnél tornázni ma?", start: "Kezdjük!", cont: "Folytassuk", wait: "Egy pillanat…", again: "Még egyszer", you: "Te",
     soon: "Mindjárt kezdünk!", doneH: "Kész is vagyunk! Ma {h} szívecskét gyűjtöttél.", done0: "Kész is vagyunk! Holnap is tornázunk?",
     webcam: "Webkamera", noCam: "Kamera nélkül", addCam: "+ Új kamera", camPh: "Neve, pl. Nappali", save: "Mentés", del: "Törlés", pcCam: "Gép kamerája",
@@ -194,7 +208,7 @@ const I18N = {
   en: {
     profileTitle: "Hi! Let's get to know you", profileLead: "You only need to set this once, the game remembers it.", name: "What's your name?", namePh: "",
     lang: "Language", audience: "Who is it for?", senior: "Calm exercise", student: "Refreshing break", meQ: "Which character do you choose?", season: "Season", camera: "Camera",
-    preview: "Camera picture in the corner", sound: "Sounds", next: "Next", settings: "Profile", tech: "Settings", workout: "Exercise", ok: "Done", hi: "Hi!", hiName: "Hi, {n}!",
+    preview: "Camera picture in the corner", sound: "Sounds", next: "Next", settings: "Profile", tech: "Settings", workout: "Exercise", back: "Back", ok: "Done", hi: "Hi!", hiName: "Hi, {n}!",
     dailyQ: "Who would you like to exercise with today?", start: "Let's start!", cont: "Let's continue", wait: "Just a moment…", again: "Once more", you: "You",
     soon: "Starting in a moment!", doneH: "All done! You collected {h} hearts today.", done0: "All done! Shall we exercise again tomorrow?",
     webcam: "Webcam", noCam: "No camera", addCam: "+ Add camera", camPh: "Name, e.g. Living room", save: "Save", del: "Delete", pcCam: "Computer camera",
@@ -1457,13 +1471,15 @@ const applyOpts = () => { $("previewBox").style.display = $("optPreview").checke
 $("optPreview").onchange = applyOpts; $("optSound").onchange = applyOpts;
 const startLabel = () => { $("btnStart").textContent = running && lesson ? t("cont") : t("start"); };
 const showScreen = (id) => {
-  for (const x of SCREENS) $(x).classList.toggle("hidden", x !== id);
+  const at = SCREENS.indexOf(id);
+  $("btnSettings").style.visibility = id ? "hidden" : "";
+  for (const [i, x] of SCREENS.entries()) { $(x).classList.toggle("hidden", x !== id); if (id) $(x).classList.toggle("left", i < at); }
   if (!id) return;
   startLabel(); fitPanel(); if (voiceEl) voiceEl.pause();
   $({ profile: "userName", tech: "btnTechDone", setup: "btnStart" }[id]).focus({ preventScroll: true });
 };
 $("btnTech").onclick = () => showScreen("tech");
-$("btnTechDone").onclick = () => { applyOpts(); showScreen("profile"); };
+$("btnTechDone").onclick = $("btnTechBack").onclick = () => { applyOpts(); showScreen("profile"); };
 $("btnSettings").onclick = () => showScreen("setup");
 $("btnProfile").onclick = () => showScreen("profile");
 $("btnNext").onclick = () => { store.set("profileDone", true); applyOpts(); showScreen("setup"); };
@@ -1474,16 +1490,17 @@ function chips(box, items, cur, pick) {
 function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-t]").forEach((e) => (e.textContent = t(e.dataset.t)));
+  $("btnTech").title = $("btnTech").ariaLabel = t("tech"); $("btnTechBack").title = $("btnTechBack").ariaLabel = t("back");
   $("userName").placeholder = t("namePh"); $("camName").placeholder = t("camPh"); $("camSave").textContent = t("save");
   document.querySelectorAll(".char").forEach((b) => (b.querySelector(".nm").textContent = charName(b.dataset.animal)));
   document.querySelectorAll("[data-season]").forEach((b) => { const k = b.dataset.season; b.lastChild.textContent = lang === "en" ? EN_SEASONS[k] : SEASONS[k].name; });
-  chips("langs", [["hu", "HU"], ["en", "EN"]], lang, (k) => { lang = k; store.set("lang", k); applyLang(); });
+  chips("langs", [["hu", "Magyar"], ["en", "English"]], lang, (k) => { lang = k; store.set("lang", k); applyLang(); });
   chips("auds", [["senior", t("senior")], ["student", t("student")]], audience, (k) => { audience = k; store.set("aud", k); applyLang(); });
   renderCams(); updateHello(); startLabel(); fitPanel();
 }
 applyLang();
 if (!store.get("profileDone", false) && !params.get("demo") && !params.get("video")) showScreen("profile");
-else if (uiOpen()) $("btnStart").focus({ preventScroll: true });
+else if (uiOpen()) { $("btnStart").focus({ preventScroll: true }); $("btnSettings").style.visibility = "hidden"; }
 // TV remote / keyboard: arrows move between buttons, OK (Enter) chooses, Back returns
 function navMove(dir) {
   const root = SCREENS.map($).find((el) => !el.classList.contains("hidden"));
